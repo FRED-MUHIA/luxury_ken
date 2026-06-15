@@ -1,0 +1,84 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import api from '../api';
+import ProductCard from '../components/ProductCard.vue';
+
+const data = ref({ banners: [], categories: [], best_sellers: [], new_arrivals: [], special_offers: [], brands: [], testimonials: [] });
+const activeSlide = ref(0);
+const content = computed(() => data.value.content?.home || {});
+
+onMounted(async () => {
+  data.value = (await api.get('/home')).data;
+  setInterval(() => {
+    if (data.value.banners.length) activeSlide.value = (activeSlide.value + 1) % data.value.banners.length;
+  }, 5000);
+});
+</script>
+
+<template>
+  <section class="hero-shell">
+    <div v-if="data.banners.length" class="hero">
+      <button class="hero-arrow hero-arrow-left" @click="activeSlide = activeSlide === 0 ? data.banners.length - 1 : activeSlide - 1" title="Previous slide">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button class="hero-arrow hero-arrow-right" @click="activeSlide = (activeSlide + 1) % data.banners.length" title="Next slide">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div class="container hero-content">
+        <div class="hero-copy">
+          <h1>{{ data.banners[activeSlide].title }}</h1>
+          <h2>{{ content.hero_subtitle || 'BIHI TOWERS' }}</h2>
+          <p v-for="line in (content.hero_address || 'along Moi Avenue,\n5th Floor, Shop. No.9').split('\n')" :key="line">{{ line }}</p>
+          <p>{{ content.hero_phone_label || 'Call Us/Whatsapp Us:' }}<br><strong>{{ data.content?.header?.phone || '+254 700 123 456' }}</strong></p>
+          <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>
+        </div>
+        <div class="hero-products" aria-hidden="true">
+          <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
+          <div class="device-card printer"><i class="fa-solid fa-print"></i><span>Printers</span></div>
+          <div class="device-card laptop"><i class="fa-solid fa-laptop"></i><span>Laptops</span></div>
+          <div class="device-card router"><i class="fa-solid fa-wifi"></i><span>Networking</span></div>
+          <div class="device-card toner"><i class="fa-solid fa-fill-drip"></i><span>Toners</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="section-head"><h2>{{ content.featured_categories_title || 'Featured Categories' }}</h2><RouterLink to="/shop">{{ content.featured_categories_link || 'View all' }}</RouterLink></div>
+    <div class="category-grid">
+      <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`" class="category-card">
+        <img :src="category.image" :alt="category.name" loading="lazy">
+        <strong>{{ category.name }}</strong><span>{{ category.products_count }} products</span>
+      </RouterLink>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="section-head"><h2>{{ content.best_sellers_title || 'Best Selling Products' }}</h2><RouterLink to="/shop?sort=best_selling">{{ content.best_sellers_link || 'Browse deals' }}</RouterLink></div>
+    <div class="product-grid"><ProductCard v-for="product in data.best_sellers" :key="product.id" :product="product" /></div>
+  </section>
+  <section class="band">
+    <div class="container">
+      <div class="section-head"><h2>{{ content.offers_title || 'Special Offers' }}</h2><span>{{ content.offers_label || 'Countdown promotions' }}</span></div>
+      <div class="offer-grid">
+        <article v-for="offer in data.special_offers" :key="offer.id" class="offer-card">
+          <img :src="offer.product.primary_image" :alt="offer.product.name">
+          <div><p>Ends {{ new Date(offer.ends_at).toLocaleDateString() }}</p><h3>{{ offer.product.name }}</h3><RouterLink :to="`/product/${offer.product.slug}`">Claim offer</RouterLink></div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="section-head"><h2>{{ content.new_arrivals_title || 'New Arrivals' }}</h2><RouterLink to="/shop?sort=newest">{{ content.new_arrivals_link || 'Newest stock' }}</RouterLink></div>
+    <div class="carousel-row"><ProductCard v-for="product in data.new_arrivals" :key="product.id" :product="product" /></div>
+  </section>
+  <section class="container section">
+    <div class="brand-strip">
+      <RouterLink v-for="brand in data.brands" :key="brand.id" :to="{ path: '/shop', query: { brand: brand.slug } }" class="brand-tile">
+        <img v-if="brand.logo" :src="brand.logo" :alt="`${brand.name} logo`" loading="lazy">
+        <span>{{ brand.name }}</span>
+      </RouterLink>
+    </div>
+    <div class="testimonial-grid">
+      <blockquote v-for="item in data.testimonials" :key="item.id"><span>★★★★★</span><p>{{ item.message }}</p><strong>{{ item.name }}</strong><small>{{ item.company }}</small></blockquote>
+    </div>
+  </section>
+</template>
