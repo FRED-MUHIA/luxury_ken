@@ -9,6 +9,7 @@ const dashboard = ref(null);
 const products = ref({ data: [] });
 const catalogueCategories = ref({ data: [] });
 const catalogueBrands = ref({ data: [] });
+const banners = ref({ data: [] });
 const posProducts = ref([]);
 const clients = ref({ data: [] });
 const orders = ref({ data: [] });
@@ -17,6 +18,7 @@ const brands = ref([]);
 const editingId = ref(null);
 const editingCategoryId = ref(null);
 const editingBrandId = ref(null);
+const editingBannerId = ref(null);
 const selectedClientId = ref('');
 const documentClientId = ref('');
 const posSearch = ref('');
@@ -62,6 +64,17 @@ const brandForm = reactive({
   status: true,
 });
 
+const bannerForm = reactive({
+  title: '',
+  subtitle: '',
+  image: '',
+  button_text: '',
+  button_url: '',
+  placement: 'home_hero',
+  sort_order: 0,
+  active: true,
+});
+
 const clientForm = reactive({
   name: '',
   email: '',
@@ -105,6 +118,12 @@ const pageBuilder = reactive({
     hero_address: '',
     hero_phone_label: '',
     hero_button_text: '',
+    hero_features: [
+      { label: 'Printers', icon: 'fa-solid fa-print' },
+      { label: 'Laptops', icon: 'fa-solid fa-laptop' },
+      { label: 'Networking', icon: 'fa-solid fa-wifi' },
+      { label: 'Toners', icon: 'fa-solid fa-fill-drip' },
+    ],
     featured_categories_title: '',
     featured_categories_link: '',
     best_sellers_title: '',
@@ -150,7 +169,7 @@ onMounted(async () => {
 });
 
 async function loadAll() {
-  await Promise.all([loadDashboard(), loadProducts(), loadCatalogues(), loadMeta(), loadPosProducts(), loadClients(), loadOrders(), loadPageBuilder()]);
+  await Promise.all([loadDashboard(), loadProducts(), loadCatalogues(), loadBanners(), loadMeta(), loadPosProducts(), loadClients(), loadOrders(), loadPageBuilder()]);
 }
 
 async function loadDashboard() {
@@ -168,6 +187,10 @@ async function loadCatalogues() {
   ]);
   catalogueCategories.value = categoryResponse.data;
   catalogueBrands.value = brandResponse.data;
+}
+
+async function loadBanners() {
+  banners.value = (await api.get('/admin/banners')).data;
 }
 
 async function loadMeta() {
@@ -194,6 +217,7 @@ async function loadPageBuilder() {
   Object.assign(pageBuilder.home, data.home);
   Object.assign(pageBuilder.footer, data.footer);
   pageBuilder.header.nav_links = data.header.nav_links || [];
+  pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
   pageBuilder.footer.shop_links = data.footer.shop_links || [];
   pageBuilder.footer.support_links = data.footer.support_links || [];
 }
@@ -374,6 +398,59 @@ async function deleteBrand(brand) {
   await Promise.all([loadCatalogues(), loadMeta(), loadDashboard()]);
 }
 
+function resetBanner() {
+  editingBannerId.value = null;
+  Object.assign(bannerForm, {
+    title: '',
+    subtitle: '',
+    image: '',
+    button_text: '',
+    button_url: '',
+    placement: 'home_hero',
+    sort_order: banners.value.data?.length || 0,
+    active: true,
+  });
+}
+
+function editBanner(banner) {
+  editingBannerId.value = banner.id;
+  Object.assign(bannerForm, {
+    title: banner.title,
+    subtitle: banner.subtitle || '',
+    image: banner.image || '',
+    button_text: banner.button_text || '',
+    button_url: banner.button_url || '',
+    placement: banner.placement || 'home_hero',
+    sort_order: banner.sort_order ?? 0,
+    active: Boolean(banner.active),
+  });
+  tab.value = 'page-builder';
+}
+
+async function saveBanner() {
+  clearMessages();
+  const payload = { ...bannerForm, sort_order: Number(bannerForm.sort_order || 0) };
+
+  if (editingBannerId.value) {
+    await api.put(`/admin/banners/${editingBannerId.value}`, payload);
+    notice.value = 'Slider image updated.';
+  } else {
+    await api.post('/admin/banners', payload);
+    notice.value = 'Slider image added.';
+  }
+
+  resetBanner();
+  await loadBanners();
+}
+
+async function deleteBanner(banner) {
+  if (!confirm(`Delete slider image "${banner.title}"?`)) return;
+  clearMessages();
+  await api.delete(`/admin/banners/${banner.id}`);
+  notice.value = 'Slider image deleted.';
+  await loadBanners();
+}
+
 function addBuilderLink(list, defaults = {}) {
   list.push({ label: '', url: '/', icon: '', dropdown: false, ...defaults });
 }
@@ -389,6 +466,7 @@ async function savePageBuilder() {
   Object.assign(pageBuilder.home, data.home);
   Object.assign(pageBuilder.footer, data.footer);
   pageBuilder.header.nav_links = data.header.nav_links || [];
+  pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
   pageBuilder.footer.shop_links = data.footer.shop_links || [];
   pageBuilder.footer.support_links = data.footer.support_links || [];
   shop.siteContent = data;
@@ -618,6 +696,38 @@ function clearMessages() {
       </section>
 
       <section v-if="tab === 'page-builder'" class="page-builder-layout">
+        <form class="admin-panel page-builder-panel" @submit.prevent="saveBanner">
+          <div class="panel-head">
+            <h2>{{ editingBannerId ? 'Edit Slider Image' : 'Add Slider Image' }}</h2>
+            <button type="button" class="btn-light" @click="resetBanner">Reset</button>
+          </div>
+          <div class="form-grid">
+            <label>Title<input v-model="bannerForm.title" required placeholder="Business Laptop Deals"></label>
+            <label>Subtitle<input v-model="bannerForm.subtitle" placeholder="Latitude, ThinkPad and Aspire notebooks"></label>
+            <label>Image URL<input v-model="bannerForm.image" required placeholder="https://..."></label>
+            <label>Button Text<input v-model="bannerForm.button_text" placeholder="Shop now"></label>
+            <label>Button URL<input v-model="bannerForm.button_url" placeholder="/category/laptops"></label>
+            <label>Sort Order<input v-model.number="bannerForm.sort_order" type="number" min="0"></label>
+            <label>Placement<input v-model="bannerForm.placement" placeholder="home_hero"></label>
+            <label class="check-line"><input v-model="bannerForm.active" type="checkbox"> Active</label>
+          </div>
+          <button class="btn-primary">{{ editingBannerId ? 'Update Slider' : 'Add Slider' }}</button>
+        </form>
+
+        <div class="admin-panel">
+          <h2>Homepage Slider</h2>
+          <article v-for="banner in banners.data" :key="banner.id" class="admin-list-row">
+            <img :src="banner.image" :alt="banner.title">
+            <div>
+              <strong>{{ banner.title }}</strong>
+              <small>{{ banner.placement || 'home_hero' }} · Order {{ banner.sort_order || 0 }} · {{ banner.active ? 'Active' : 'Hidden' }}</small>
+            </div>
+            <button class="btn-light" @click="editBanner(banner)">Edit</button>
+            <button class="btn-danger" @click="deleteBanner(banner)">Delete</button>
+          </article>
+          <p v-if="!banners.data?.length" class="empty-state">No slider images yet.</p>
+        </div>
+
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
             <h2>Header Content</h2>
@@ -663,6 +773,14 @@ function clearMessages() {
             <label>New Arrivals Link<input v-model="pageBuilder.home.new_arrivals_link" required></label>
           </div>
           <label>Hero Address<textarea v-model="pageBuilder.home.hero_address" rows="3" required></textarea></label>
+
+          <div class="repeat-head">
+            <h3>Hero Feature Cards</h3>
+          </div>
+          <div v-for="(feature, index) in pageBuilder.home.hero_features" :key="index" class="builder-link-row">
+            <input v-model="feature.label" placeholder="Label">
+            <input v-model="feature.icon" placeholder="fa-solid fa-print">
+          </div>
         </form>
 
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
@@ -744,7 +862,7 @@ function clearMessages() {
           <h2>Categories</h2>
           <article v-for="category in catalogueCategories.data" :key="category.id" class="admin-list-row">
             <img :src="category.image" :alt="category.name">
-            <div><strong>{{ category.name }}</strong><small>{{ category.slug }} · {{ category.products_count || 0 }} products · {{ category.status ? 'Active' : 'Hidden' }}</small></div>
+            <div><strong>{{ category.name }}</strong><small>{{ category.slug }} · {{ category.products_count || 0 }} products · {{ category.featured ? 'Featured' : 'Not featured' }} · {{ category.status ? 'Active' : 'Hidden' }}</small></div>
             <button class="btn-light" @click="editCategory(category)">Edit</button>
             <button class="btn-danger" @click="deleteCategory(category)">Delete</button>
           </article>

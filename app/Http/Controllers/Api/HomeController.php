@@ -16,7 +16,12 @@ class HomeController extends Controller
     public function index()
     {
         return response()->json([
-            'banners' => Banner::where('active', true)->orderBy('sort_order')->get(),
+            'banners' => Banner::where('active', true)
+                ->where(function ($query) {
+                    $query->where('placement', 'home_hero')->orWhereNull('placement');
+                })
+                ->orderBy('sort_order')
+                ->get(),
             'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
             'best_sellers' => Product::active()->with(['brand', 'category', 'images'])->orderByDesc('sold_count')->limit(8)->get(),
             'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),

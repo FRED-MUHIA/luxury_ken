@@ -113,6 +113,12 @@ const fallbackData = {
       hero_address: 'along Moi Avenue,\n5th Floor, Shop. No.9',
       hero_phone_label: 'Call Us/Whatsapp Us:',
       hero_button_text: 'Shop now',
+      hero_features: [
+        { label: 'Printers', icon: 'fa-solid fa-print' },
+        { label: 'Laptops', icon: 'fa-solid fa-laptop' },
+        { label: 'Networking', icon: 'fa-solid fa-wifi' },
+        { label: 'Toners', icon: 'fa-solid fa-fill-drip' },
+      ],
     },
   },
 };
@@ -138,6 +144,7 @@ const withFallbacks = (payload = {}) => {
 const data = ref(withFallbacks());
 const activeSlide = ref(0);
 const content = computed(() => data.value.content?.home || {});
+const heroFeatureClasses = ['printer', 'laptop', 'router', 'toner'];
 
 onMounted(async () => {
   try {
@@ -173,10 +180,9 @@ onMounted(async () => {
         </div>
         <div class="hero-products" aria-hidden="true">
           <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
-          <div class="device-card printer"><i class="fa-solid fa-print"></i><span>Printers</span></div>
-          <div class="device-card laptop"><i class="fa-solid fa-laptop"></i><span>Laptops</span></div>
-          <div class="device-card router"><i class="fa-solid fa-wifi"></i><span>Networking</span></div>
-          <div class="device-card toner"><i class="fa-solid fa-fill-drip"></i><span>Toners</span></div>
+          <div v-for="(feature, index) in content.hero_features" :key="feature.label" class="device-card" :class="heroFeatureClasses[index] || 'printer'">
+            <i :class="feature.icon"></i><span>{{ feature.label }}</span>
+          </div>
         </div>
       </div>
     </div>

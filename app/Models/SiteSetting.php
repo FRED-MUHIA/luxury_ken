@@ -51,6 +51,12 @@ class SiteSetting extends Model
                 'hero_address' => "along Moi Avenue,\n5th Floor, Shop. No.9",
                 'hero_phone_label' => 'Call Us/Whatsapp Us:',
                 'hero_button_text' => 'Shop now',
+                'hero_features' => [
+                    ['label' => 'Printers', 'icon' => 'fa-solid fa-print'],
+                    ['label' => 'Laptops', 'icon' => 'fa-solid fa-laptop'],
+                    ['label' => 'Networking', 'icon' => 'fa-solid fa-wifi'],
+                    ['label' => 'Toners', 'icon' => 'fa-solid fa-fill-drip'],
+                ],
                 'featured_categories_title' => 'Featured Categories',
                 'featured_categories_link' => 'View all',
                 'best_sellers_title' => 'Best Selling Products',

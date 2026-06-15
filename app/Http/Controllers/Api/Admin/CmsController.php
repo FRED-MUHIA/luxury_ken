@@ -14,7 +14,15 @@ class CmsController extends Controller
 {
     public function index(Request $request)
     {
-        return response()->json($this->model($request)->latest()->paginate(50));
+        $query = $this->model($request);
+
+        if ($this->modelClass($request) === Banner::class) {
+            $query->orderBy('sort_order')->orderByDesc('id');
+        } else {
+            $query->latest();
+        }
+
+        return response()->json($query->paginate(50));
     }
 
     public function store(Request $request)
