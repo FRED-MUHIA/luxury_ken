@@ -4,7 +4,7 @@ import api from '../api';
 import { useShopStore } from '../stores/shop';
 
 const shop = useShopStore();
-const login = reactive({ email: 'admin@corelix.test', password: 'password' });
+const login = reactive({ email: '', password: '' });
 const dashboard = ref(null);
 const loading = ref(false);
 const error = ref('');
@@ -35,8 +35,8 @@ onMounted(loadDashboard);
   <section class="container account">
     <form v-if="!shop.user" class="auth-panel" @submit.prevent="loginAndLoad">
       <h1>Customer Account</h1>
-      <input v-model="login.email" type="email" placeholder="Email">
-      <input v-model="login.password" type="password" placeholder="Password">
+      <input v-model="login.email" type="email" placeholder="Email" autocomplete="email" required>
+      <input v-model="login.password" type="password" placeholder="Password" autocomplete="current-password" required>
       <button class="btn-primary">Login</button>
     </form>
 
