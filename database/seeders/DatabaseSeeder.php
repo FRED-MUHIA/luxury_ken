@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
     {
         $admin = User::updateOrCreate(
             ['email' => 'admin@corelix.test'],
-            ['name' => 'CORELIX Admin', 'phone' => '+254700000001', 'role' => 'admin', 'password' => Hash::make('password')]
+            ['name' => 'CORELIX Admin', 'phone' => '+254700000001', 'role' => 'admin', 'password' => Hash::make('Corelix@2024')]
         );
 
         User::updateOrCreate(

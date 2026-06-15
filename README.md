@@ -20,7 +20,7 @@ npm run dev
 php artisan serve
 ```
 
-Seeded local admin login: `admin@corelix.test` / `password`.
+Seeded local admin login: `admin@corelix.test` / `Corelix@2024`.
 
 ## Key Areas
 
