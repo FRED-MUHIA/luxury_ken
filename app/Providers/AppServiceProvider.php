@@ -11,6 +11,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $databaseConnection = config('database.default');
+        $mysqlDatabase = config('database.connections.mysql.database');
+
+        if (
+            $databaseConnection === 'msql'
+            || ($databaseConnection === 'sqlite' && $mysqlDatabase && $mysqlDatabase !== 'laravel')
+        ) {
+            config(['database.default' => 'mysql']);
+        }
+
         if (config('session.driver') === 'database') {
             config(['session.driver' => 'file']);
         }

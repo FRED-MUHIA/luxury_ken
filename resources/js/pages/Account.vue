@@ -7,6 +7,7 @@ const shop = useShopStore();
 const login = reactive({ email: '', password: '' });
 const dashboard = ref(null);
 const loading = ref(false);
+const loginLoading = ref(false);
 const error = ref('');
 
 async function loadDashboard() {
@@ -24,8 +25,19 @@ async function loadDashboard() {
 }
 
 async function loginAndLoad() {
-  await shop.login(login);
-  await loadDashboard();
+  loginLoading.value = true;
+  error.value = '';
+
+  try {
+    await shop.login(login);
+    await loadDashboard();
+  } catch (err) {
+    error.value = err.response?.data?.message
+      || err.response?.data?.errors?.email?.[0]
+      || 'Unable to login. Please check your credentials and try again.';
+  } finally {
+    loginLoading.value = false;
+  }
 }
 
 onMounted(loadDashboard);
@@ -35,9 +47,10 @@ onMounted(loadDashboard);
   <section class="container account">
     <form v-if="!shop.user" class="auth-panel" @submit.prevent="loginAndLoad">
       <h1>Customer Account</h1>
+      <p v-if="error" class="admin-error">{{ error }}</p>
       <input v-model="login.email" type="email" placeholder="Email" autocomplete="email" required>
       <input v-model="login.password" type="password" placeholder="Password" autocomplete="current-password" required>
-      <button class="btn-primary">Login</button>
+      <button class="btn-primary" :disabled="loginLoading">{{ loginLoading ? 'Logging in...' : 'Login' }}</button>
     </form>
 
     <div v-else class="account-grid">
