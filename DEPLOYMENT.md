@@ -34,10 +34,12 @@ APP_URL=https://your-domain.example
 DB_CONNECTION=mysql
 DB_DATABASE=corelix
 CACHE_STORE=redis
-SESSION_DRIVER=redis
+SESSION_DRIVER=file
 QUEUE_CONNECTION=redis
 SANCTUM_STATEFUL_DOMAINS=your-domain.example
 ```
+
+On shared hosting, keep `SESSION_DRIVER=file` unless Redis is available and configured. Database sessions require the database connection and the `sessions` table before the first page can render.
 
 ## Nginx Example
 
