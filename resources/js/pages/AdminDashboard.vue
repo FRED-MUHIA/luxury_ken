@@ -297,6 +297,30 @@ function addProductImage() {
   productForm.images.push({ image_path: '', alt_text: '', is_primary: false });
 }
 
+async function uploadImage(event, folder, setUrl) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  clearMessages();
+
+  try {
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('folder', folder);
+
+    const { data } = await api.post('/admin/uploads/images', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    setUrl(data.url);
+    notice.value = 'Image uploaded.';
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP or GIF under 5MB.';
+  } finally {
+    event.target.value = '';
+  }
+}
+
 function addProductSpec() {
   productForm.specifications.push({ attribute: '', value: '' });
 }
@@ -673,6 +697,7 @@ function clearMessages() {
             <input v-model="image.image_path" placeholder="Image URL">
             <input v-model="image.alt_text" placeholder="Alt text">
             <label><input v-model="image.is_primary" type="checkbox"> Primary</label>
+            <input type="file" accept="image/*" @change="uploadImage($event, 'products', (url) => (image.image_path = url))">
           </div>
 
           <div class="repeat-head"><h3>Features / Specifications</h3><button type="button" class="btn-light" @click="addProductSpec">Add Feature</button></div>
@@ -705,6 +730,7 @@ function clearMessages() {
             <label>Title<input v-model="bannerForm.title" required placeholder="Business Laptop Deals"></label>
             <label>Subtitle<input v-model="bannerForm.subtitle" placeholder="Latitude, ThinkPad and Aspire notebooks"></label>
             <label>Image URL<input v-model="bannerForm.image" required placeholder="https://..."></label>
+            <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (bannerForm.image = url))"></label>
             <label>Button Text<input v-model="bannerForm.button_text" placeholder="Shop now"></label>
             <label>Button URL<input v-model="bannerForm.button_url" placeholder="/category/laptops"></label>
             <label>Sort Order<input v-model.number="bannerForm.sort_order" type="number" min="0"></label>
@@ -836,6 +862,7 @@ function clearMessages() {
               </select>
             </label>
             <label>Image URL<input v-model="categoryForm.image" placeholder="https://..."></label>
+            <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'categories', (url) => (categoryForm.image = url))"></label>
             <label class="check-line"><input v-model="categoryForm.featured" type="checkbox"> Featured</label>
             <label class="check-line"><input v-model="categoryForm.status" type="checkbox"> Active</label>
           </div>
@@ -852,6 +879,7 @@ function clearMessages() {
             <label>Name<input v-model="brandForm.name" required placeholder="HP"></label>
             <label>Slug<input v-model="brandForm.slug" placeholder="hp"></label>
             <label>Logo URL<input v-model="brandForm.logo" placeholder="https://..."></label>
+            <label>Upload Logo<input type="file" accept="image/*" @change="uploadImage($event, 'brands', (url) => (brandForm.logo = url))"></label>
             <label class="check-line"><input v-model="brandForm.featured" type="checkbox"> Featured</label>
             <label class="check-line"><input v-model="brandForm.status" type="checkbox"> Active</label>
           </div>

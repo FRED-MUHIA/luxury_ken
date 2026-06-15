@@ -77,5 +77,5 @@ For Apache, point the virtual host document root to `public/` and enable `mod_re
 - Run `php artisan queue:work --tries=3` under Supervisor.
 - Run the scheduler every minute: `* * * * * cd /var/www/corelix && php artisan schedule:run >> /dev/null 2>&1`.
 - Configure real merchant credentials by replacing the stub logic in `App\Services\PaymentGatewayService`.
-- Use object storage or a CDN for uploaded product images.
+- Uploaded admin images are stored in `public/uploads`; make sure that directory is writable. Use object storage or a CDN later if the catalogue grows heavily.
 - Keep `APP_DEBUG=false`, enforce HTTPS and change the seeded admin password immediately.

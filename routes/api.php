@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/dashboard', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'index']);
+        Route::post('/uploads/images', [\App\Http\Controllers\Api\Admin\UploadController::class, 'image']);
         Route::get('/page-builder', [\App\Http\Controllers\Api\Admin\PageBuilderController::class, 'show']);
         Route::put('/page-builder', [\App\Http\Controllers\Api\Admin\PageBuilderController::class, 'update']);
         Route::apiResource('products', \App\Http\Controllers\Api\Admin\ProductController::class);
