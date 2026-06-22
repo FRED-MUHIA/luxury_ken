@@ -8,6 +8,7 @@ use App\Models\BlogPost;
 use App\Models\Page;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CmsController extends Controller
@@ -29,6 +30,7 @@ class CmsController extends Controller
     {
         $class = $this->modelClass($request);
         $item = $class::create($this->data($request));
+        Cache::forget('home_page_data');
 
         return response()->json($item, 201);
     }
@@ -42,6 +44,7 @@ class CmsController extends Controller
     {
         $item = $this->model($request)->findOrFail($id);
         $item->update($this->data($request, (int) $id));
+        Cache::forget('home_page_data');
 
         return response()->json($item);
     }
@@ -49,6 +52,7 @@ class CmsController extends Controller
     public function destroy(Request $request, string $id)
     {
         $this->model($request)->findOrFail($id)->delete();
+        Cache::forget('home_page_data');
 
         return response()->json(['message' => 'CMS item deleted.']);
     }

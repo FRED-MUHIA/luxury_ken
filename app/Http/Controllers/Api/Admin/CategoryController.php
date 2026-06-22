@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -16,6 +17,8 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
+        Cache::forget('home_page_data');
+
         return response()->json(Category::create($this->data($request)), 201);
     }
 
@@ -27,6 +30,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $category->update($this->data($request, $category->id));
+        Cache::forget('home_page_data');
 
         return response()->json($category);
     }
@@ -34,6 +38,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
+        Cache::forget('home_page_data');
 
         return response()->json(['message' => 'Category deleted.']);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class PageBuilderController extends Controller
 {
@@ -62,6 +63,8 @@ class PageBuilderController extends Controller
             'footer.newsletter_title' => ['required', 'string', 'max:80'],
             'footer.newsletter_placeholder' => ['required', 'string', 'max:120'],
         ]);
+
+        Cache::forget('home_page_data');
 
         return response()->json(SiteSetting::savePageBuilder($data));
     }

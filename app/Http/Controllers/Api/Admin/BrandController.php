@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class BrandController extends Controller
@@ -16,6 +17,8 @@ class BrandController extends Controller
 
     public function store(Request $request)
     {
+        Cache::forget('home_page_data');
+
         return response()->json(Brand::create($this->data($request)), 201);
     }
 
@@ -27,6 +30,7 @@ class BrandController extends Controller
     public function update(Request $request, Brand $brand)
     {
         $brand->update($this->data($request, $brand->id));
+        Cache::forget('home_page_data');
 
         return response()->json($brand);
     }
@@ -34,6 +38,7 @@ class BrandController extends Controller
     public function destroy(Brand $brand)
     {
         $brand->delete();
+        Cache::forget('home_page_data');
 
         return response()->json(['message' => 'Brand deleted.']);
     }

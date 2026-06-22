@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -48,6 +49,7 @@ class ProductController extends Controller
     {
         $product = Product::create($this->data($request));
         $this->syncNested($product, $request);
+        Cache::forget('home_page_data');
 
         return response()->json($product->load(['brand', 'category', 'images', 'specifications']), 201);
     }
@@ -61,6 +63,7 @@ class ProductController extends Controller
     {
         $product->update($this->data($request, $product->id));
         $this->syncNested($product, $request);
+        Cache::forget('home_page_data');
 
         return response()->json($product->load(['brand', 'category', 'images', 'specifications']));
     }
@@ -68,6 +71,7 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete();
+        Cache::forget('home_page_data');
 
         return response()->json(['message' => 'Product deleted.']);
     }

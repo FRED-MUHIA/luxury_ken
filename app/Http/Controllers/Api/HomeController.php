@@ -10,45 +10,50 @@ use App\Models\FlashSale;
 use App\Models\Product;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $content = SiteSetting::pageBuilder();
-        $selectedBestSellerIds = collect($content['home']['best_seller_product_ids'] ?? [])
-            ->map(fn ($id) => (int) $id)
-            ->filter()
-            ->values();
+        $data = Cache::remember('home_page_data', 3600, function () {
+            $content = SiteSetting::pageBuilder();
+            $selectedBestSellerIds = collect($content['home']['best_seller_product_ids'] ?? [])
+                ->map(fn ($id) => (int) $id)
+                ->filter()
+                ->values();
 
-        $bestSellers = Product::active()
-            ->with(['brand', 'category', 'images'])
-            ->when(
-                $selectedBestSellerIds->isNotEmpty(),
-                fn ($query) => $query->whereIn('id', $selectedBestSellerIds),
-                fn ($query) => $query->orderByDesc('sold_count')->limit(8)
-            )
-            ->get();
+            $bestSellers = Product::active()
+                ->with(['brand', 'category', 'images'])
+                ->when(
+                    $selectedBestSellerIds->isNotEmpty(),
+                    fn ($query) => $query->whereIn('id', $selectedBestSellerIds),
+                    fn ($query) => $query->orderByDesc('sold_count')->limit(8)
+                )
+                ->get();
 
-        if ($selectedBestSellerIds->isNotEmpty()) {
-            $positions = $selectedBestSellerIds->flip();
-            $bestSellers = $bestSellers->sortBy(fn ($product) => $positions[$product->id] ?? PHP_INT_MAX)->values();
-        }
+            if ($selectedBestSellerIds->isNotEmpty()) {
+                $positions = $selectedBestSellerIds->flip();
+                $bestSellers = $bestSellers->sortBy(fn ($product) => $positions[$product->id] ?? PHP_INT_MAX)->values();
+            }
 
-        return response()->json([
-            'banners' => Banner::where('active', true)
-                ->where(function ($query) {
-                    $query->where('placement', 'home_hero')->orWhereNull('placement');
-                })
-                ->orderBy('sort_order')
-                ->get(),
-            'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
-            'best_sellers' => $bestSellers,
-            'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),
-            'special_offers' => FlashSale::where('active', true)->where('ends_at', '>', now())->with('product.images', 'product.brand')->limit(6)->get(),
-            'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
-            'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
-            'content' => $content,
-        ]);
+            return [
+                'banners' => Banner::where('active', true)
+                    ->where(function ($query) {
+                        $query->where('placement', 'home_hero')->orWhereNull('placement');
+                    })
+                    ->orderBy('sort_order')
+                    ->get(),
+                'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
+                'best_sellers' => $bestSellers,
+                'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),
+                'special_offers' => FlashSale::where('active', true)->where('ends_at', '>', now())->with('product.images', 'product.brand')->limit(6)->get(),
+                'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
+                'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
+                'content' => $content,
+            ];
+        });
+
+        return response()->json($data);
     }
 }
