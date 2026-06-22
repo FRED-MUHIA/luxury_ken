@@ -43,11 +43,11 @@
   .topbar a { @apply border-b border-white/80; }
   .header-main { @apply grid grid-cols-1 gap-3 py-3 lg:min-h-20 lg:items-center; }
   .brand { @apply flex shrink-0 items-center gap-2 text-slate-800; }
-  .brand strong { @apply block text-3xl font-semibold leading-none tracking-wide; color: var(--corelix-blue); }
+  .brand strong { @apply block text-4xl font-semibold leading-none tracking-wide; color: var(--corelix-blue); }
   .brand strong em { @apply not-italic; color: var(--corelix-green); }
-  .brand small { @apply block text-base font-normal leading-none tracking-[0.16em] text-slate-500; }
-  .brand-mark { @apply grid h-12 w-12 place-items-center overflow-hidden text-lg font-semibold text-white; border-radius: 16px; background: radial-gradient(circle at 72% 24%, var(--corelix-green), transparent 30%), linear-gradient(135deg, var(--corelix-navy), var(--corelix-sky)); text-shadow: 0 1px 2px rgb(0 0 0 / 0.24); }
-  .brand-logo { @apply h-14 w-auto max-w-64 object-contain; }
+  .brand small { @apply block text-lg font-normal leading-none tracking-[0.16em] text-slate-500; }
+  .brand-mark { @apply grid h-14 w-14 place-items-center overflow-hidden text-xl font-semibold text-white; border-radius: 16px; background: radial-gradient(circle at 72% 24%, var(--corelix-green), transparent 30%), linear-gradient(135deg, var(--corelix-navy), var(--corelix-sky)); text-shadow: 0 1px 2px rgb(0 0 0 / 0.24); }
+  .brand-logo { @apply h-16 w-auto max-w-72 object-contain; }
   .footer-logo { @apply h-16 w-auto max-w-64 object-contain; }
   .search-wrap { @apply relative grid min-w-0 overflow-visible bg-slate-100; grid-template-columns: 158px minmax(0, 1fr) 56px; border-radius: 0; border: 0; }
   .search-wrap select, .search-wrap input { @apply h-13 border-0 bg-slate-100 text-lg font-semibold text-slate-500; }
@@ -444,9 +444,9 @@
 @media (max-width: 900px) {
   .topbar { @apply min-h-9 flex-wrap gap-x-4 gap-y-1 py-1 text-xs leading-tight; }
   .header-main { @apply gap-3; }
-  .brand-mark { @apply h-12 w-12 text-lg; border-radius: 14px; }
-  .brand strong { @apply text-2xl; }
-  .brand small { @apply text-base; }
+  .brand-mark { @apply h-13 w-13 text-lg; border-radius: 14px; }
+  .brand strong { @apply text-3xl; }
+  .brand small { @apply text-lg; }
   .signin-block { @apply gap-2; }
   .signin-block > i { @apply text-xl; }
   .signin-block small { @apply text-sm; }
@@ -480,8 +480,8 @@
   .topbar { @apply min-h-10 gap-2 text-xs; }
   .header-main { @apply grid-cols-1 py-2; }
   .brand { @apply justify-center; }
-  .brand strong { @apply text-2xl; }
-  .brand small { @apply text-sm; }
+  .brand strong { @apply text-3xl; }
+  .brand small { @apply text-base; }
   .search-wrap { @apply order-none col-span-1; }
   .search-wrap { grid-template-columns: 1fr 52px; }
   .search-wrap select { display: none; }
@@ -524,9 +524,9 @@
   .topbar strong { @apply w-full; }
   .topbar span { @apply hidden; }
   .brand { @apply justify-start; }
-  .brand-mark { @apply h-11 w-11 text-base; border-radius: 12px; }
-  .brand strong { @apply text-xl tracking-normal; }
-  .brand small { @apply text-xs; }
+  .brand-mark { @apply h-12 w-12 text-base; border-radius: 12px; }
+  .brand strong { @apply text-2xl tracking-normal; }
+  .brand small { @apply text-sm; }
   .search-wrap input { @apply text-base; }
   .header-actions { @apply justify-between gap-2; }
   .signin-block { @apply min-w-0 flex-1; }
@@ -573,7 +573,7 @@
 
 @media (max-width: 390px) {
   .topbar { @apply px-2 text-[11px]; }
-  .brand strong { @apply text-lg; }
+  .brand strong { @apply text-xl; }
   .brand small { @apply hidden; }
   .search-wrap input { @apply text-sm; }
   .signin-block small { @apply hidden; }
@@ -592,7 +592,7 @@
 @media (max-height: 760px) and (min-width: 901px) {
   .topbar { @apply min-h-8 text-xs; }
   .header-main { @apply py-2 lg:min-h-16; }
-  .brand-mark { @apply h-11 w-11; }
+  .brand-mark { @apply h-12 w-12; }
   .search-wrap select, .search-wrap input, .search-wrap button { @apply h-12; }
   .navline { @apply py-1; font-size: 1.0625rem; }
   .hero { min-height: 470px; }
