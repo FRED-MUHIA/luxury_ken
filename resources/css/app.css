@@ -95,7 +95,7 @@
   .hero-mini-logo strong { @apply text-3xl font-semibold leading-none; color: var(--corelix-blue); }
   .hero-mini-logo strong em { @apply not-italic; color: var(--corelix-green); }
   .hero-mini-logo small { @apply text-lg font-normal leading-none tracking-[0.16em] text-slate-500; }
-  .hero-content h1 { @apply max-w-2xl font-normal leading-tight text-slate-950; font-size: clamp(2rem, 3vw, 3rem); }
+  .hero-content h1 { @apply max-w-2xl font-extrabold leading-tight bg-clip-text text-transparent; font-size: clamp(2rem, 3vw, 3rem); background: linear-gradient(135deg, var(--corelix-navy), var(--corelix-blue) 55%, var(--corelix-sky)); -webkit-background-clip: text; }
   .hero-content h2 { @apply my-4 font-semibold tracking-wide text-slate-950; font-size: clamp(1.35rem, 1.8vw, 1.85rem); }
   .hero-content p { @apply mb-4 font-normal leading-tight text-slate-800; font-size: clamp(1.1rem, 1.55vw, 1.5rem); }
   .hero-products { @apply relative mx-auto grid w-full max-w-2xl place-items-center; min-height: clamp(300px, 38vh, 350px); }
