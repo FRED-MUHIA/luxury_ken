@@ -67,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/pos/invoices/{order}', [\App\Http\Controllers\Api\Admin\PosController::class, 'invoice']);
         Route::post('/pos/invoices/{order}/email', [\App\Http\Controllers\Api\Admin\PosController::class, 'emailInvoice']);
         Route::get('/customers', [\App\Http\Controllers\Api\Admin\DashboardController::class, 'customers']);
+        Route::apiResource('flash-sales', \App\Http\Controllers\Api\Admin\FlashSaleController::class);
         Route::apiResource('banners', \App\Http\Controllers\Api\Admin\CmsController::class)->parameters(['banners' => 'banner']);
         Route::apiResource('testimonials', \App\Http\Controllers\Api\Admin\CmsController::class)->parameters(['testimonials' => 'testimonial']);
         Route::apiResource('pages', \App\Http\Controllers\Api\Admin\CmsController::class)->parameters(['pages' => 'page']);

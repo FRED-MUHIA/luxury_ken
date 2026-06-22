@@ -28,6 +28,15 @@ const documentClientId = ref('');
 const posSearch = ref('');
 const productSearch = ref('');
 const pageBuilderSaving = ref(false);
+const flashSales = ref({ data: [] });
+const editingFlashSaleId = ref(null);
+const flashSaleForm = reactive({
+  product_id: '',
+  sale_price: '',
+  starts_at: '',
+  ends_at: '',
+  active: true,
+});
 const posCart = ref([]);
 const documentItems = ref([]);
 const invoice = ref(null);
@@ -186,7 +195,7 @@ onMounted(async () => {
 });
 
 async function loadAll() {
-  await Promise.all([loadDashboard(), loadProducts(), loadCatalogues(), loadBanners(), loadMeta(), loadPosProducts(), loadClients(), loadOrders(), loadPageBuilder()]);
+  await Promise.all([loadDashboard(), loadProducts(), loadCatalogues(), loadBanners(), loadFlashSales(), loadMeta(), loadPosProducts(), loadClients(), loadOrders(), loadPageBuilder()]);
 }
 
 async function loadDashboard() {
@@ -219,6 +228,10 @@ async function loadCatalogues() {
 
 async function loadBanners() {
   banners.value = (await api.get('/admin/banners')).data;
+}
+
+async function loadFlashSales() {
+  flashSales.value = (await api.get('/admin/flash-sales')).data;
 }
 
 async function loadMeta() {
@@ -534,6 +547,47 @@ async function deleteBanner(banner) {
   publishStorefrontUpdate();
   notice.value = 'Slider image deleted.';
   await loadBanners();
+}
+
+function resetFlashSale() {
+  editingFlashSaleId.value = null;
+  Object.assign(flashSaleForm, { product_id: '', sale_price: '', starts_at: '', ends_at: '', active: true });
+}
+
+function editFlashSale(sale) {
+  clearMessages();
+  editingFlashSaleId.value = sale.id;
+  flashSaleForm.product_id = sale.product_id;
+  flashSaleForm.sale_price = sale.sale_price;
+  flashSaleForm.starts_at = sale.starts_at ? sale.starts_at.slice(0, 16) : '';
+  flashSaleForm.ends_at = sale.ends_at ? sale.ends_at.slice(0, 16) : '';
+  flashSaleForm.active = sale.active;
+  tab.value = 'offers';
+}
+
+async function saveFlashSale() {
+  clearMessages();
+  const isEditing = editingFlashSaleId.value;
+  const payload = { ...flashSaleForm, active: flashSaleForm.active ? 1 : 0 };
+  if (isEditing) {
+    await api.put(`/admin/flash-sales/${editingFlashSaleId.value}`, payload);
+    notice.value = 'Flash sale updated.';
+  } else {
+    await api.post('/admin/flash-sales', payload);
+    notice.value = 'Flash sale created.';
+  }
+  publishStorefrontUpdate();
+  resetFlashSale();
+  await loadFlashSales();
+}
+
+async function deleteFlashSale(sale) {
+  if (!confirm(`Delete this flash sale for "${sale.product?.name || sale.product_id}"?`)) return;
+  clearMessages();
+  await api.delete(`/admin/flash-sales/${sale.id}`);
+  publishStorefrontUpdate();
+  notice.value = 'Flash sale deleted.';
+  await loadFlashSales();
 }
 
 function addBuilderLink(list, defaults = {}) {
@@ -868,6 +922,7 @@ function clearMessages() {
         <button :class="{ active: tab === 'pos' }" @click="tab = 'pos'"><i class="fa-solid fa-cash-register"></i> Point of Sale</button>
         <button :class="{ active: tab === 'clients' }" @click="tab = 'clients'"><i class="fa-solid fa-users"></i> Clients</button>
         <button :class="{ active: tab === 'invoices' }" @click="tab = 'invoices'"><i class="fa-solid fa-file-invoice"></i> Invoices</button>
+        <button :class="{ active: tab === 'offers' }" @click="tab = 'offers'"><i class="fa-solid fa-tag"></i> Special Offers</button>
       </nav>
 
       <section v-if="tab === 'overview' && dashboard">
@@ -1244,6 +1299,28 @@ function clearMessages() {
             <div><strong>{{ client.name }}</strong><small>{{ client.email || 'No email' }} · {{ client.phone || 'No phone' }}</small></div>
             <button class="btn-light" type="button" @click="editClient(client)">Edit</button>
             <button class="btn-danger" type="button" @click="deleteClient(client)">Delete</button>
+          </article>
+        </div>
+      </section>
+
+      <section v-if="tab === 'offers'" class="admin-workspace">
+        <form class="admin-panel" @submit.prevent="saveFlashSale">
+          <div class="panel-head"><h2>{{ editingFlashSaleId ? 'Edit Flash Sale' : 'Add Flash Sale' }}</h2><button v-if="editingFlashSaleId" class="btn-light" type="button" @click="resetFlashSale">Cancel</button></div>
+          <div class="form-grid">
+            <label>Product<select v-model="flashSaleForm.product_id" required><option value="">Select product</option><option v-for="p in products.data" :key="p.id" :value="p.id">{{ p.name }} ({{ p.sku }})</option></select></label>
+            <label>Sale Price<input v-model="flashSaleForm.sale_price" type="number" min="0" step="0.01" required></label>
+            <label>Starts At<input v-model="flashSaleForm.starts_at" type="datetime-local" required></label>
+            <label>Ends At<input v-model="flashSaleForm.ends_at" type="datetime-local" required></label>
+            <label class="check-line"><input v-model="flashSaleForm.active" type="checkbox"> Active</label>
+          </div>
+          <button class="btn-primary">{{ editingFlashSaleId ? 'Update Flash Sale' : 'Save Flash Sale' }}</button>
+        </form>
+        <div class="admin-panel">
+          <h2>Flash Sales</h2>
+          <article v-for="sale in flashSales.data" :key="sale.id" class="admin-list-row no-image">
+            <div><strong>{{ sale.product?.name || 'Deleted product' }}</strong><small>{{ shop.money(sale.sale_price) }} · Starts {{ formatDate(sale.starts_at) }} · Ends {{ formatDate(sale.ends_at) }} · {{ sale.active ? 'Active' : 'Inactive' }}</small></div>
+            <button class="btn-light" type="button" @click="editFlashSale(sale)">Edit</button>
+            <button class="btn-danger" type="button" @click="deleteFlashSale(sale)">Delete</button>
           </article>
         </div>
       </section>
