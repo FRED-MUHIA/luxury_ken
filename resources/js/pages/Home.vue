@@ -94,7 +94,11 @@ onUnmounted(() => {
           <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>
         </div>
         <div class="hero-products" aria-hidden="true">
-          <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
+          <div class="hero-image-wrap" :key="'s-' + activeSlide">
+            <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
+            <i class="glitter g1"></i><i class="glitter g2"></i><i class="glitter g3"></i><i class="glitter g4"></i>
+            <i class="glitter g5"></i><i class="glitter g6"></i><i class="glitter g7"></i><i class="glitter g8"></i>
+          </div>
           <div v-for="(feature, index) in content.hero_features" :key="feature.label" class="device-card" :class="heroFeatureClasses[index] || 'printer'">
             <i :class="feature.icon"></i><span>{{ feature.label }}</span>
           </div>
