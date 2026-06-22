@@ -15,7 +15,7 @@ const shop = useShopStore();
       <p class="text-xs font-semibold uppercase text-slate-500">{{ product.brand?.name }} · {{ product.sku }}</p>
       <RouterLink :to="`/product/${product.slug}`" class="line-clamp-2 min-h-11 font-medium text-slate-950 hover:text-sky-700">{{ product.name }}</RouterLink>
       <div class="flex items-center gap-2 text-sm">
-        <span class="text-amber-500">★★★★★</span>
+        <span class="text-amber-500">{{ '★'.repeat(Math.round(product.average_rating || 0)) }}{{ '☆'.repeat(5 - Math.round(product.average_rating || 0)) }}</span>
         <span class="text-slate-500">{{ product.average_rating }}</span>
       </div>
       <div class="flex items-end justify-between gap-3">
