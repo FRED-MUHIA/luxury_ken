@@ -523,7 +523,7 @@
   .container { @apply px-3; }
   .topbar strong { @apply w-full; }
   .topbar span { @apply hidden; }
-  .brand { @apply justify-start; }
+  .brand { @apply justify-center; }
   .brand-mark { @apply h-12 w-12 text-base; border-radius: 12px; }
   .brand strong { @apply text-2xl tracking-normal; }
   .brand small { @apply text-sm; }
