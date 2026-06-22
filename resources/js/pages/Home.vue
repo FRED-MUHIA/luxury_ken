@@ -87,14 +87,15 @@ onUnmounted(() => {
       <button class="hero-arrow hero-arrow-right" @click="activeSlide = (activeSlide + 1) % data.banners.length" title="Next slide">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <div class="container hero-content">
+      <Transition name="hero-slide" mode="out-in">
+        <div class="container hero-content" :key="activeSlide">
         <div class="hero-copy">
           <h1>{{ data.banners[activeSlide].title }}</h1>
           <h2>{{ data.banners[activeSlide].subtitle || content.hero_subtitle || 'BIHI TOWERS' }}</h2>
           <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>
         </div>
         <div class="hero-products" aria-hidden="true">
-          <div class="hero-image-wrap" :key="'s-' + activeSlide">
+          <div class="hero-image-wrap">
             <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
             <i class="glitter g1"></i><i class="glitter g2"></i><i class="glitter g3"></i><i class="glitter g4"></i>
             <i class="glitter g5"></i><i class="glitter g6"></i><i class="glitter g7"></i><i class="glitter g8"></i>
@@ -104,6 +105,7 @@ onUnmounted(() => {
           </div>
         </div>
       </div>
+      </Transition>
     </div>
   </section>
   <section class="container section">
