@@ -96,7 +96,7 @@
   .hero-mini-logo strong em { @apply not-italic; color: var(--corelix-green); }
   .hero-mini-logo small { @apply text-lg font-normal leading-none tracking-[0.16em] text-slate-500; }
   .hero-content h1 { @apply max-w-2xl font-normal leading-tight text-slate-950; font-size: clamp(2rem, 3vw, 3rem); }
-  .hero-content h2 { @apply my-4 font-semibold tracking-wide text-slate-950; font-size: clamp(1.85rem, 2.4vw, 2.5rem); }
+  .hero-content h2 { @apply my-4 font-semibold tracking-wide text-slate-950; font-size: clamp(1.35rem, 1.8vw, 1.85rem); }
   .hero-content p { @apply mb-4 font-normal leading-tight text-slate-800; font-size: clamp(1.1rem, 1.55vw, 1.5rem); }
   .hero-products { @apply relative mx-auto grid w-full max-w-2xl place-items-center; min-height: clamp(300px, 38vh, 350px); }
   .hero-products img { @apply h-auto w-[88%] max-w-3xl object-contain; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; animation: heroImageIn 900ms ease-out both; }
@@ -429,7 +429,7 @@
   .hero-content { @apply grid-cols-1 gap-3 px-8 pt-8 pb-16; min-height: 650px; }
   .hero-copy { @apply mx-auto max-w-3xl px-0 text-center; }
   .hero-content h1 { @apply mx-auto text-4xl; }
-  .hero-content h2 { @apply my-4 text-3xl; }
+  .hero-content h2 { @apply my-4 text-2xl; }
   .hero-content p { @apply text-xl; }
   .hero-products { @apply max-w-3xl; }
   .hero-products img { @apply h-auto w-[82%]; }
@@ -496,7 +496,7 @@
   .hero-content { @apply pt-6; min-height: 590px; }
   .hero-copy { @apply px-4; }
   .hero-content h1 { @apply text-3xl; }
-  .hero-content h2 { @apply text-3xl; }
+  .hero-content h2 { @apply text-2xl; }
   .hero-content p { @apply text-lg; }
   .hero-products img { @apply h-auto w-[86%]; }
   .device-card { @apply h-18 w-18 min-w-0 p-2 text-xs; }
@@ -539,7 +539,7 @@
   .hero-content { @apply px-3 pb-14; min-height: 580px; }
   .hero-mini-logo { @apply mb-4; grid-template-columns: 48px 1fr; }
   .hero-content h1 { @apply text-3xl; }
-  .hero-content h2 { @apply my-3 text-2xl; }
+  .hero-content h2 { @apply my-3 text-xl; }
   .hero-content p { @apply mb-4 text-base; }
   .hero-products { @apply min-h-64; }
   .hero-products img { @apply h-auto w-[90%]; border-radius: 0; box-shadow: none; }
@@ -582,7 +582,7 @@
   .header-actions { @apply gap-1; }
   .navline { font-size: 0.6875rem; }
   .hero-content h1 { font-size: 1.65rem; }
-  .hero-content h2 { font-size: 1.45rem; }
+  .hero-content h2 { font-size: 1.2rem; }
   .hero-content p { font-size: 0.95rem; }
   .hero-products img { @apply h-auto; }
   .device-card span { @apply hidden; }
