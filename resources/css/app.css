@@ -508,7 +508,7 @@
   .hero-next-title { @apply bottom-3 text-4xl; }
   .section { @apply py-7; }
   .section-head { @apply items-start; }
-  .product-grid { @apply grid-cols-1; }
+  .product-grid { @apply grid-cols-2; }
   .offer-grid { @apply grid-cols-1; }
   .brand-strip { @apply grid-cols-2; }
   .testimonial-grid { @apply grid-cols-1; }
