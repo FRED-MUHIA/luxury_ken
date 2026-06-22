@@ -103,7 +103,7 @@
   .hero-slide-enter-from { opacity: 0; transform: translateY(70px); }
   .hero-slide-leave-to { opacity: 0; transform: translateY(-50px); }
   .hero-products { @apply relative mx-auto grid w-full max-w-2xl place-items-center; min-height: clamp(300px, 38vh, 350px); }
-  .hero-products img { @apply h-auto w-[88%] max-w-3xl object-contain; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; animation: heroImageIn 900ms ease-out both; }
+  .hero-products img { @apply h-auto w-[95%] max-w-3xl object-contain; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; animation: heroImageIn 900ms ease-out both; }
   .hero-image-wrap { @apply relative flex justify-center; }
   .glitter { @apply absolute pointer-events-none; width: 14px; height: 14px; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); animation: glitterBurst 1.2s ease-out both; filter: drop-shadow(0 0 4px rgba(255,255,255,0.5)); }
   .g1 { top: 8%; left: 18%; --tx: -90px; --ty: -100px; animation-delay: 30ms; background: #ffd700; width: 22px; height: 22px; }
@@ -452,7 +452,7 @@
   .hero-content h2 { @apply my-4 text-2xl; }
   .hero-content p { @apply text-xl; }
   .hero-products { @apply max-w-3xl; }
-  .hero-products img { @apply h-auto w-[82%]; }
+    .hero-products img { @apply h-auto w-[90%]; }
   .device-card.printer { @apply left-12 top-6; }
   .device-card.laptop { @apply right-12 top-10; }
   .device-card.router { @apply bottom-8 left-16; }
@@ -518,7 +518,7 @@
   .hero-content h1 { @apply text-3xl; }
   .hero-content h2 { @apply text-2xl; }
   .hero-content p { @apply text-lg; }
-  .hero-products img { @apply h-auto w-[86%]; }
+    .hero-products img { @apply h-auto w-[92%]; }
   .device-card { @apply h-18 w-18 min-w-0 p-2 text-xs; }
   .device-card.printer { @apply left-2 top-2; }
   .device-card.laptop { @apply right-2 top-8; }
@@ -562,7 +562,7 @@
   .hero-content h2 { @apply my-3 text-xl; }
   .hero-content p { @apply mb-4 text-base; }
   .hero-products { @apply min-h-64; }
-  .hero-products img { @apply h-auto w-[90%]; border-radius: 0; box-shadow: none; }
+    .hero-products img { @apply h-auto w-[95%]; border-radius: 0; box-shadow: none; }
   .device-card { @apply h-14 w-14 min-w-0 p-2 text-[11px] shadow-lg; }
   .device-card i { @apply text-lg; }
   .hero-next-title { @apply text-3xl; }
