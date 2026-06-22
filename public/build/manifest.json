@@ -1,6 +1,6 @@
 {
-  "_jspdf.es.min-DX_q9S9s.js": {
-    "file": "assets/jspdf.es.min-DX_q9S9s.js",
+  "_jspdf.es.min-CMLOZHU0.js": {
+    "file": "assets/jspdf.es.min-CMLOZHU0.js",
     "name": "jspdf.es.min",
     "isDynamicEntry": true,
     "imports": [
@@ -29,12 +29,12 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-BT6qRuUn.js",
+    "file": "assets/index.es-CQdAeXXQ.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
-      "_jspdf.es.min-DX_q9S9s.js",
+      "_jspdf.es.min-CMLOZHU0.js",
       "resources/js/app.js"
     ]
   },
@@ -66,13 +66,13 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-C87XIZJ5.js",
+    "file": "assets/app-B9q2bhhT.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "node_modules/html2canvas-pro/dist/html2canvas-pro.esm.js",
-      "_jspdf.es.min-DX_q9S9s.js"
+      "_jspdf.es.min-CMLOZHU0.js"
     ],
     "css": [
       "assets/app-CACh5-cS.css"

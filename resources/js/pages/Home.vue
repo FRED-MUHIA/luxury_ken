@@ -69,7 +69,7 @@ onMounted(async () => {
   stopStorefrontSync = onStorefrontUpdate(loadHome);
   rotationTimer = setInterval(() => {
     if (data.value.banners.length) activeSlide.value = (activeSlide.value + 1) % data.value.banners.length;
-  }, 5000);
+  }, 7000);
 });
 
 onUnmounted(() => {
