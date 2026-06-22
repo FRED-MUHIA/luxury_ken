@@ -811,12 +811,15 @@ async function downloadInvoice() {
     const margin = 8;
     const pageWidth = pdf.internal.pageSize.getWidth() - margin * 2;
     const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2;
-    const imageHeight = (canvas.height * pageWidth) / canvas.width;
+    let imageHeight = (canvas.height * pageWidth) / canvas.width;
     const image = canvas.toDataURL('image/jpeg', 0.96);
 
-    for (let offset = 0, page = 0; offset < imageHeight; offset += pageHeight, page += 1) {
-      if (page > 0) pdf.addPage();
-      pdf.addImage(image, 'JPEG', margin, margin - offset, pageWidth, imageHeight, undefined, 'FAST');
+    if (imageHeight > pageHeight) {
+      const scale = pageHeight / imageHeight;
+      const sw = pageWidth * scale;
+      pdf.addImage(image, 'JPEG', margin + (pageWidth - sw) / 2, margin, sw, pageHeight, undefined, 'FAST');
+    } else {
+      pdf.addImage(image, 'JPEG', margin, margin, pageWidth, imageHeight, undefined, 'FAST');
     }
 
     const filename = `${invoice.value.title || 'Invoice'}-${invoice.value.number || invoice.value.id || 'document'}`
