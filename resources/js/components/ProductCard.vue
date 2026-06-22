@@ -1,8 +1,11 @@
 <script setup>
+import { useRouter } from 'vue-router';
 import { useShopStore } from '../stores/shop';
 
-defineProps({ product: { type: Object, required: true } });
+const props = defineProps({ product: { type: Object, required: true } });
+const router = useRouter();
 const shop = useShopStore();
+function openProduct() { router.push(`/product/${props.product.slug}`); }
 </script>
 
 <template>
@@ -27,7 +30,7 @@ const shop = useShopStore();
       </div>
       <div class="mt-3 grid grid-cols-[1fr_42px_42px] gap-2">
         <button class="btn-primary" @click="shop.addToCart(product)"><i class="fa-solid fa-cart-plus"></i> Add</button>
-        <button class="icon-btn" title="Quick view"><i class="fa-regular fa-eye"></i></button>
+        <button class="icon-btn" title="Quick view" @click="openProduct"><i class="fa-regular fa-eye"></i></button>
         <button class="icon-btn" title="Compare" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button>
       </div>
     </div>
