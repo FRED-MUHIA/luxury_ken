@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../api';
 import { useShopStore } from '../stores/shop';
@@ -10,6 +10,7 @@ const q = ref('');
 const category = ref('');
 const suggestions = ref([]);
 const navProducts = ref({});
+const dropdownPos = reactive({ top: 'auto', left: 'auto', width: 'auto' });
 let timer;
 const fallbackNav = [
   { label: 'Printers', url: '/category/printers', icon: 'fa-solid fa-print', dropdown: true },
@@ -66,6 +67,18 @@ function search() {
   router.push({ path: category.value ? `/category/${category.value}` : '/shop', query: q.value ? { q: q.value } : {} });
   suggestions.value = [];
 }
+
+function onNavEnter(event, label) {
+  if (window.innerWidth > 900) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  dropdownPos.top = `${rect.bottom}px`;
+  dropdownPos.left = `${rect.left}px`;
+  dropdownPos.width = `${Math.max(rect.width, 320)}px`;
+}
+
+function dropdownStyle(label) {
+  return window.innerWidth <= 900 ? { top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width } : {};
+}
 </script>
 
 <template>
@@ -108,11 +121,11 @@ function search() {
       </div>
     </div>
     <nav class="navline">
-      <div v-for="link in navLinks" :key="`${link.label}-${link.url}`" class="nav-item">
+      <div v-for="link in navLinks" :key="`${link.label}-${link.url}`" class="nav-item" ref="navItems" @mouseenter="onNavEnter($event, link.label)">
         <RouterLink class="nav-parent" :to="link.url">
           <i :class="link.icon || 'fa-solid fa-circle'"></i> {{ link.label }} <i v-if="(navProducts[categorySlugFromUrl(link.url)] || []).length" class="fa-solid fa-chevron-down"></i>
         </RouterLink>
-        <div v-if="(navProducts[categorySlugFromUrl(link.url)] || []).length" class="nav-dropdown">
+        <div v-if="(navProducts[categorySlugFromUrl(link.url)] || []).length" class="nav-dropdown" :style="dropdownStyle(link.label)">
           <RouterLink v-for="product in navProducts[categorySlugFromUrl(link.url)]" :key="product.id" :to="`/product/${product.slug}`" class="nav-product">
             <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
             <span>

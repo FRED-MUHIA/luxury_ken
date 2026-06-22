@@ -456,7 +456,7 @@
   .search-wrap select, .search-wrap input, .search-wrap button { @apply h-12; }
   .suggestions { @apply top-14; }
   .navline { @apply gap-4 overflow-x-auto px-4 py-2; font-size: 0.9375rem; }
-  .nav-dropdown { @apply max-h-[60vh] w-80 overflow-y-auto; }
+  .nav-dropdown { @apply fixed max-h-[60vh] w-80 overflow-y-auto; margin-top: 0; transform: none; }
   .hero { min-height: 680px; }
   .hero-content { @apply px-5; min-height: 630px; }
   .hero-mini-logo { @apply mb-5; }
