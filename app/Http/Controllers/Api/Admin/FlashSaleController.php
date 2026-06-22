@@ -11,7 +11,7 @@ class FlashSaleController extends Controller
 {
     public function index()
     {
-        return FlashSale::with('product:id,name,slug,primary_image')->latest()->paginate(50);
+        return FlashSale::with('product.images')->latest()->paginate(50);
     }
 
     public function store(Request $request)
@@ -27,12 +27,12 @@ class FlashSaleController extends Controller
         $flashSale = FlashSale::create($data);
         Cache::forget('home_page_data');
 
-        return response()->json($flashSale->load('product:id,name,slug,primary_image'), 201);
+        return response()->json($flashSale->load('product.images'), 201);
     }
 
     public function show(FlashSale $flashSale)
     {
-        return $flashSale->load('product:id,name,slug,primary_image');
+        return $flashSale->load('product.images');
     }
 
     public function update(Request $request, FlashSale $flashSale)
@@ -48,7 +48,7 @@ class FlashSaleController extends Controller
         $flashSale->update($data);
         Cache::forget('home_page_data');
 
-        return response()->json($flashSale->load('product:id,name,slug,primary_image'));
+        return response()->json($flashSale->load('product.images'));
     }
 
     public function destroy(FlashSale $flashSale)
