@@ -104,7 +104,7 @@
   .hero-slide-leave-to { opacity: 0; transform: translateY(-50px); }
   .hero-products { @apply relative mx-auto grid w-full max-w-2xl place-items-center; min-height: clamp(300px, 38vh, 350px); }
   .hero-products img { @apply h-auto w-[88%] max-w-3xl object-contain; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; animation: heroImageIn 900ms ease-out both; }
-  .hero-image-wrap { @apply relative; }
+  .hero-image-wrap { @apply relative flex justify-center; }
   .glitter { @apply absolute pointer-events-none; width: 14px; height: 14px; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); animation: glitterBurst 1.2s ease-out both; filter: drop-shadow(0 0 4px rgba(255,255,255,0.5)); }
   .g1 { top: 8%; left: 18%; --tx: -90px; --ty: -100px; animation-delay: 30ms; background: #ffd700; width: 22px; height: 22px; }
   .g2 { top: 3%; left: 48%; --tx: 0px; --ty: -110px; animation-delay: 130ms; background: #fff; width: 14px; height: 14px; }
