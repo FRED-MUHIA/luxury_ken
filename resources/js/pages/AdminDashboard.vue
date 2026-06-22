@@ -569,25 +569,33 @@ async function saveFlashSale() {
   clearMessages();
   const isEditing = editingFlashSaleId.value;
   const payload = { ...flashSaleForm, active: flashSaleForm.active ? 1 : 0 };
-  if (isEditing) {
-    await api.put(`/admin/flash-sales/${editingFlashSaleId.value}`, payload);
-    notice.value = 'Flash sale updated.';
-  } else {
-    await api.post('/admin/flash-sales', payload);
-    notice.value = 'Flash sale created.';
+  try {
+    if (isEditing) {
+      await api.put(`/admin/flash-sales/${editingFlashSaleId.value}`, payload);
+      notice.value = 'Flash sale updated.';
+    } else {
+      await api.post('/admin/flash-sales', payload);
+      notice.value = 'Flash sale created.';
+    }
+    publishStorefrontUpdate();
+    resetFlashSale();
+    await loadFlashSales();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to save the flash sale.';
   }
-  publishStorefrontUpdate();
-  resetFlashSale();
-  await loadFlashSales();
 }
 
 async function deleteFlashSale(sale) {
   if (!confirm(`Delete this flash sale for "${sale.product?.name || sale.product_id}"?`)) return;
   clearMessages();
-  await api.delete(`/admin/flash-sales/${sale.id}`);
-  publishStorefrontUpdate();
-  notice.value = 'Flash sale deleted.';
-  await loadFlashSales();
+  try {
+    await api.delete(`/admin/flash-sales/${sale.id}`);
+    publishStorefrontUpdate();
+    notice.value = 'Flash sale deleted.';
+    await loadFlashSales();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to delete the flash sale.';
+  }
 }
 
 function addBuilderLink(list, defaults = {}) {
