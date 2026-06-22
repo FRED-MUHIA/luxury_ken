@@ -100,8 +100,12 @@
   .hero-content p { @apply mb-4 font-normal leading-tight text-slate-800; font-size: clamp(1.1rem, 1.55vw, 1.5rem); }
   .hero-products { @apply relative mx-auto grid w-full max-w-2xl place-items-center; min-height: clamp(300px, 38vh, 350px); }
   .hero-products img { @apply h-auto w-[88%] max-w-3xl object-contain; aspect-ratio: 16 / 9; border-radius: 0; box-shadow: none; animation: heroImageIn 900ms ease-out both; }
-  .device-card { @apply absolute grid min-w-28 place-items-center gap-2 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-xl ring-1 ring-slate-200; border-radius: 8px; animation: deviceFloat 4.8s ease-in-out infinite; }
-  .device-card i { @apply text-2xl; color: var(--corelix-blue); }
+  .device-card { @apply absolute grid h-28 w-28 min-w-0 place-items-center gap-1 rounded-full bg-white p-3 text-center text-sm font-semibold text-slate-800 shadow-xl ring-1 ring-slate-200; animation: deviceFloat 4.8s ease-in-out infinite; }
+  .device-card i { @apply text-2xl; }
+  .device-card.printer i { color: #087bb5; }
+  .device-card.laptop i { color: #16a34a; }
+  .device-card.router i { color: #7c3aed; }
+  .device-card.toner i { color: #e11d48; }
   .device-card.printer { @apply left-4 top-10; animation-delay: 120ms; }
   .device-card.laptop { @apply right-4 top-20; animation-delay: 520ms; }
   .device-card.router { @apply bottom-12 left-12; animation-delay: 900ms; }
@@ -193,6 +197,8 @@
   .review-list article > div { @apply flex flex-wrap items-center justify-between gap-2; }
   .review-list article p { @apply mt-2 whitespace-pre-line text-sm text-slate-700; }
   .review-stars { @apply text-amber-500; }
+  .review-actions { @apply flex flex-wrap items-center gap-3; }
+  .review-delete { @apply inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:text-rose-900 disabled:opacity-50; }
   .cart-page, .checkout, .account-grid { @apply grid gap-6 py-8 lg:grid-cols-[1fr_360px]; }
   .cart-item { @apply mt-3 grid grid-cols-[72px_1fr_78px_auto_44px] items-center gap-3 border border-slate-200 bg-white p-3; border-radius: 8px; }
   .cart-item img { @apply h-16 w-16 object-cover; border-radius: 6px; }
@@ -334,7 +340,8 @@
   .pos-sale-complete strong, .pos-sale-complete small { @apply block; }
   .pos-sale-complete small { @apply text-xs text-green-800; }
   .invoice-preview { @apply relative overflow-hidden p-0; }
-  .invoice-print-btn { @apply absolute right-4 top-4 z-10; }
+  .invoice-actions { @apply absolute right-4 top-4 z-10 flex flex-wrap justify-end gap-2; }
+  .invoice-actions .btn-light { @apply bg-white; }
   .invoice-sheet { @apply overflow-hidden bg-white text-slate-800; border-radius: 8px; }
   .invoice-hero { @apply grid gap-5 p-6 text-white md:grid-cols-[1fr_auto]; background: linear-gradient(115deg, var(--corelix-navy), var(--corelix-blue) 54%, var(--corelix-sky)); }
   .invoice-brand { @apply flex items-center gap-3; }
@@ -392,7 +399,7 @@
     .hero-products img, .device-card { animation: none !important; }
   }
   @media print {
-    header, footer, .section-head, .admin-tabs, .admin-notice, .admin-error, .admin-panel:not(.invoice-preview), .floating-contact, .invoice-print-btn { display: none !important; }
+    header, footer, .section-head, .admin-tabs, .admin-notice, .admin-error, .admin-panel:not(.invoice-preview), .floating-contact, .invoice-actions { display: none !important; }
     .admin, .container, .invoice-layout, .document-side { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
     .invoice-preview { display: block !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
     .invoice-sheet { border-radius: 0 !important; }
@@ -457,7 +464,7 @@
   .hero-mini-logo strong { @apply text-2xl; }
   .hero-mini-logo small { @apply text-base; }
   .hero-products img { @apply h-auto w-[84%]; }
-  .device-card { @apply min-w-24 px-3 py-2 text-xs; }
+  .device-card { @apply h-24 w-24 min-w-0 p-2 text-xs; }
   .catalog { @apply grid-cols-1; }
   .filters { @apply grid gap-3 sm:grid-cols-2; }
   .filters h2 { @apply sm:col-span-2; }
@@ -492,7 +499,7 @@
   .hero-content h2 { @apply text-3xl; }
   .hero-content p { @apply text-lg; }
   .hero-products img { @apply h-auto w-[86%]; }
-  .device-card { @apply min-w-20 px-3 py-2 text-xs; }
+  .device-card { @apply h-20 w-20 min-w-0 p-2 text-xs; }
   .device-card.printer { @apply left-2 top-2; }
   .device-card.laptop { @apply right-2 top-8; }
   .device-card.router { @apply bottom-8 left-4; }
@@ -535,7 +542,7 @@
   .hero-content p { @apply mb-4 text-base; }
   .hero-products { @apply min-h-64; }
   .hero-products img { @apply h-auto w-[90%]; border-radius: 0; box-shadow: none; }
-  .device-card { @apply min-w-0 px-2 py-2 text-[11px] shadow-lg; }
+  .device-card { @apply h-16 w-16 min-w-0 p-2 text-[11px] shadow-lg; }
   .device-card i { @apply text-lg; }
   .hero-next-title { @apply text-3xl; }
   .category-grid { @apply grid-cols-2 gap-2; }
@@ -578,7 +585,7 @@
   .hero-content p { font-size: 0.95rem; }
   .hero-products img { @apply h-auto; }
   .device-card span { @apply hidden; }
-  .device-card { @apply min-w-10 p-2; }
+  .device-card { @apply h-12 w-12 min-w-0 p-2; }
   .hero-next-title { @apply text-2xl; }
 }
 

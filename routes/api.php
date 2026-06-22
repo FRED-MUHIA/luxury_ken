@@ -43,7 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('account/addresses', AccountController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('wishlist', WishlistController::class)->only(['index', 'store', 'destroy']);
     Route::post('/wishlist/{wishlist}/move-to-cart', [WishlistController::class, 'moveToCart']);
-    Route::apiResource('reviews', ReviewController::class)->only(['store']);
+    Route::apiResource('reviews', ReviewController::class)->only(['store', 'destroy']);
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
 

@@ -74,6 +74,58 @@ class ProductReviewTest extends TestCase
             ->assertJsonPath('product.reviews.0.review', 'Visible review');
     }
 
+    public function test_customer_can_delete_their_review_and_rating_is_recalculated(): void
+    {
+        $product = $this->product();
+        $customer = User::factory()->create();
+        $otherCustomer = User::factory()->create();
+        $review = Review::create([
+            'product_id' => $product->id,
+            'user_id' => $customer->id,
+            'rating' => 2,
+            'review' => 'Remove this review',
+            'approved' => true,
+        ]);
+        Review::create([
+            'product_id' => $product->id,
+            'user_id' => $otherCustomer->id,
+            'rating' => 5,
+            'review' => 'Keep this review',
+            'approved' => true,
+        ]);
+        $product->update(['average_rating' => 3.5]);
+
+        Sanctum::actingAs($customer);
+        $this->deleteJson("/api/reviews/{$review->id}")
+            ->assertOk()
+            ->assertJsonPath('message', 'Review deleted.');
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+        $this->assertEquals(5.0, (float) $product->fresh()->average_rating);
+    }
+
+    public function test_admin_can_delete_any_review_but_other_customers_cannot(): void
+    {
+        $product = $this->product();
+        $owner = User::factory()->create();
+        $review = Review::create([
+            'product_id' => $product->id,
+            'user_id' => $owner->id,
+            'rating' => 1,
+            'review' => 'Unwanted review',
+            'approved' => true,
+        ]);
+
+        Sanctum::actingAs(User::factory()->create());
+        $this->deleteJson("/api/reviews/{$review->id}")->assertForbidden();
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+        $this->deleteJson("/api/reviews/{$review->id}")->assertOk();
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+        $this->assertEquals(0.0, (float) $product->fresh()->average_rating);
+    }
+
     private function product(): Product
     {
         $category = Category::create(['name' => 'Printers', 'slug' => 'printers']);

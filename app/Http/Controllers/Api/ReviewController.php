@@ -28,4 +28,21 @@ class ReviewController extends Controller
 
         return response()->json($review->load('user:id,name'), $wasCreated ? 201 : 200);
     }
+
+    public function destroy(Request $request, Review $review)
+    {
+        abort_unless(
+            $request->user()->id === $review->user_id || $request->user()->role === 'admin',
+            403,
+            'You can only delete your own review.'
+        );
+
+        $product = $review->product;
+        $review->delete();
+        $product->update([
+            'average_rating' => $product->reviews()->where('approved', true)->avg('rating') ?: 0,
+        ]);
+
+        return response()->json(['message' => 'Review deleted.']);
+    }
 }

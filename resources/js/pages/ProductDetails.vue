@@ -14,6 +14,7 @@ const active = ref('');
 const tab = ref('description');
 const hoveredRating = ref(0);
 const reviewSubmitting = ref(false);
+const reviewDeletingId = ref(null);
 const reviewNotice = ref('');
 const reviewError = ref('');
 const reviewForm = reactive({ rating: 0, review: '' });
@@ -66,6 +67,27 @@ async function submitReview() {
     reviewError.value = err.response?.data?.message || 'Unable to submit your review. Please try again.';
   } finally {
     reviewSubmitting.value = false;
+  }
+}
+
+function canDeleteReview(review) {
+  return Boolean(shop.user && (shop.isAdmin || review.user_id === shop.user.id));
+}
+
+async function deleteReview(review) {
+  if (!confirm('Delete this review and star rating?')) return;
+  reviewNotice.value = '';
+  reviewError.value = '';
+  reviewDeletingId.value = review.id;
+  try {
+    await api.delete(`/reviews/${review.id}`);
+    await loadProduct();
+    tab.value = 'reviews';
+    reviewNotice.value = 'Review deleted.';
+  } catch (err) {
+    reviewError.value = err.response?.data?.message || 'Unable to delete the review.';
+  } finally {
+    reviewDeletingId.value = null;
   }
 }
 
@@ -126,7 +148,7 @@ onUnmounted(() => stopStorefrontSync?.());
             <h3>Customer Reviews</h3>
             <p v-if="!product.reviews.length" class="empty-state">No reviews yet. Be the first to review this product.</p>
             <article v-for="review in product.reviews" :key="review.id">
-              <div><strong>{{ review.user?.name || 'Customer' }}</strong><span class="review-stars" :aria-label="`${review.rating} out of 5 stars`">{{ stars(review.rating) }}</span></div>
+              <div><strong>{{ review.user?.name || 'Customer' }}</strong><span class="review-actions"><span class="review-stars" :aria-label="`${review.rating} out of 5 stars`">{{ stars(review.rating) }}</span><button v-if="canDeleteReview(review)" class="review-delete" type="button" :disabled="reviewDeletingId === review.id" @click="deleteReview(review)"><i class="fa-regular fa-trash-can"></i> {{ reviewDeletingId === review.id ? 'Deleting...' : 'Delete' }}</button></span></div>
               <p>{{ review.review }}</p>
             </article>
           </div>

@@ -31,6 +31,8 @@ const pageBuilderSaving = ref(false);
 const posCart = ref([]);
 const documentItems = ref([]);
 const invoice = ref(null);
+const invoiceSheet = ref(null);
+const downloadingInvoice = ref(false);
 const notice = ref('');
 const error = ref('');
 
@@ -324,13 +326,18 @@ async function saveProduct() {
 
 async function deleteProduct(product) {
   if (!confirm(`Delete ${product.name}?`)) return;
-  await api.delete(`/admin/products/${product.id}`);
-  publishStorefrontUpdate();
-  notice.value = 'Product deleted.';
-  const targetPage = products.value.data?.length === 1 && products.value.current_page > 1
-    ? products.value.current_page - 1
-    : products.value.current_page || 1;
-  await Promise.all([loadProducts(targetPage), loadDashboard()]);
+  clearMessages();
+  try {
+    await api.delete(`/admin/products/${product.id}`);
+    publishStorefrontUpdate();
+    notice.value = 'Product deleted. Historical invoices were preserved.';
+    const targetPage = products.value.data?.length === 1 && products.value.current_page > 1
+      ? products.value.current_page - 1
+      : products.value.current_page || 1;
+    await Promise.all([loadProducts(targetPage), loadDashboard(), loadPosProducts()]);
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to delete the product.';
+  }
 }
 
 function addProductImage() {
@@ -780,6 +787,47 @@ async function emailInvoice(order) {
 
 function printInvoice() {
   window.print();
+}
+
+async function downloadInvoice() {
+  if (!invoice.value || !invoiceSheet.value) return;
+
+  clearMessages();
+  downloadingInvoice.value = true;
+  try {
+    await document.fonts?.ready;
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      import('html2canvas-pro'),
+      import('jspdf'),
+    ]);
+    const canvas = await html2canvas(invoiceSheet.value, {
+      backgroundColor: '#ffffff',
+      scale: Math.max(2, window.devicePixelRatio || 1),
+      useCORS: true,
+      logging: false,
+    });
+
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+    const margin = 8;
+    const pageWidth = pdf.internal.pageSize.getWidth() - margin * 2;
+    const pageHeight = pdf.internal.pageSize.getHeight() - margin * 2;
+    const imageHeight = (canvas.height * pageWidth) / canvas.width;
+    const image = canvas.toDataURL('image/jpeg', 0.96);
+
+    for (let offset = 0, page = 0; offset < imageHeight; offset += pageHeight, page += 1) {
+      if (page > 0) pdf.addPage();
+      pdf.addImage(image, 'JPEG', margin, margin - offset, pageWidth, imageHeight, undefined, 'FAST');
+    }
+
+    const filename = `${invoice.value.title || 'Invoice'}-${invoice.value.number || invoice.value.id || 'document'}`
+      .replace(/[^a-z0-9_-]+/gi, '-');
+    pdf.save(`${filename}.pdf`);
+    notice.value = `${invoice.value.title || 'Invoice'} downloaded as PDF.`;
+  } catch (err) {
+    error.value = 'Unable to generate the PDF. Please try again or use Print.';
+  } finally {
+    downloadingInvoice.value = false;
+  }
 }
 
 function formatDate(value) {
@@ -1279,9 +1327,12 @@ function clearMessages() {
           </div>
 
           <div v-if="invoice" class="admin-panel invoice-preview">
-            <button class="invoice-print-btn btn-light" @click="printInvoice"><i class="fa-solid fa-print"></i> Print</button>
+            <div class="invoice-actions">
+              <button class="btn-light" type="button" @click="printInvoice"><i class="fa-solid fa-print"></i> Print</button>
+              <button class="btn-light" type="button" :disabled="downloadingInvoice" @click="downloadInvoice"><i class="fa-solid fa-file-arrow-down"></i> {{ downloadingInvoice ? 'Creating PDF...' : 'Download PDF' }}</button>
+            </div>
 
-            <div class="invoice-sheet">
+            <div ref="invoiceSheet" class="invoice-sheet">
               <header class="invoice-hero">
                 <div class="invoice-brand">
                   <span class="invoice-logo">CX</span>
