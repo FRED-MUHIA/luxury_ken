@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
@@ -52,11 +53,11 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Lenovo', 'slug' => 'lenovo', 'featured' => true],
             ['name' => 'Epson', 'slug' => 'epson', 'featured' => true],
             ['name' => 'Canon', 'slug' => 'canon', 'featured' => true],
-            ['name' => 'Brother', 'slug' => 'brother', 'featured' => false],
-            ['name' => 'Cisco', 'slug' => 'cisco', 'featured' => false],
-            ['name' => 'Seagate', 'slug' => 'seagate', 'featured' => false],
-            ['name' => 'Logitech', 'slug' => 'logitech', 'featured' => false],
-            ['name' => 'Toshiba', 'slug' => 'toshiba', 'featured' => false],
+            ['name' => 'Brother', 'slug' => 'brother', 'featured' => true],
+            ['name' => 'Cisco', 'slug' => 'cisco', 'featured' => true],
+            ['name' => 'Seagate', 'slug' => 'seagate', 'featured' => true],
+            ['name' => 'Logitech', 'slug' => 'logitech', 'featured' => true],
+            ['name' => 'Toshiba', 'slug' => 'toshiba', 'featured' => true],
         ] as $brand) {
             $brands[$brand['slug']] = Brand::create($brand);
         }
@@ -158,6 +159,12 @@ class DatabaseSeeder extends Seeder
                 ]);
             }
         }
+
+        Banner::insert([
+            ['title' => 'Business Laptop Deals', 'subtitle' => 'Latitude, ThinkPad and EliteBook series', 'image' => '/images/banners/placeholder.svg', 'button_text' => 'Shop laptops', 'button_url' => '/category/laptops', 'placement' => 'home_hero', 'sort_order' => 0, 'active' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['title' => 'Printing Solutions', 'subtitle' => 'LaserJet, EcoTank and Maxify printers', 'image' => '/images/banners/placeholder.svg', 'button_text' => 'Browse printers', 'button_url' => '/category/printers', 'placement' => 'home_hero', 'sort_order' => 1, 'active' => true, 'created_at' => now(), 'updated_at' => now()],
+            ['title' => 'Networking Gear', 'subtitle' => 'Cisco switches, routers and accessories', 'image' => '/images/banners/placeholder.svg', 'button_text' => 'Shop networking', 'button_url' => '/category/networking', 'placement' => 'home_hero', 'sort_order' => 2, 'active' => true, 'created_at' => now(), 'updated_at' => now()],
+        ]);
 
         SiteSetting::updateOrCreate(
             ['key' => 'page_builder'],
