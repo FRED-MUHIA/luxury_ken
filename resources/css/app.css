@@ -528,9 +528,10 @@
   .brand strong { @apply text-2xl tracking-normal; }
   .brand small { @apply text-sm; }
   .search-wrap input { @apply text-base; }
-  .header-actions { @apply justify-between gap-2; }
+  .header-actions { @apply justify-between gap-1; }
   .signin-block { @apply min-w-0 flex-1; }
   .signin-block strong { @apply whitespace-normal leading-tight; }
+  .signin-block span { @apply hidden; }
   .header-actions .icon-link, .header-actions .cart-link { @apply h-9 w-9 text-lg; }
   .navline { @apply gap-3 px-3; font-size: 0.8125rem; }
   .navline a { @apply gap-1; }
