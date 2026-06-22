@@ -63,7 +63,7 @@
   .signin-block > i { @apply text-2xl; color: var(--corelix-blue); }
   .signin-block small { @apply block text-base font-medium leading-none text-slate-500; }
   .signin-block strong { @apply block whitespace-nowrap text-base font-semibold leading-tight text-slate-950; }
-  .icon-link, .cart-link, .account-pill, .icon-btn { @apply inline-flex h-11 items-center justify-center border border-slate-300 bg-white text-slate-800; border-radius: 6px; }
+  .icon-link, .cart-link, .account-pill, .icon-btn { @apply inline-flex h-10 items-center justify-center border border-slate-300 bg-white text-slate-800; border-radius: 6px; }
   .header-actions .icon-link, .header-actions .cart-link { @apply relative h-10 w-10 border-0 bg-transparent text-2xl; color: var(--corelix-blue); }
   .icon-link span, .cart-link span { @apply absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center px-1 text-xs font-semibold text-white; border-radius: 999px; background: var(--corelix-green); }
   .account-pill { @apply gap-2 px-3 text-sm font-semibold; }
@@ -114,7 +114,7 @@
   .hero-arrow-left { @apply left-8; }
   .hero-arrow-right { @apply right-8; }
   .hero-next-title { @apply absolute bottom-2 left-1/2 -translate-x-1/2 text-center text-4xl font-medium md:text-5xl; color: var(--corelix-green); }
-  .hero-btn, .btn-primary, .btn-dark { @apply inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold; border-radius: 6px; }
+  .hero-btn, .btn-primary, .btn-dark { @apply inline-flex min-h-10 items-center gap-2 px-3 text-sm font-semibold; border-radius: 6px; }
   .hero-btn, .btn-primary { @apply text-white; background: linear-gradient(135deg, var(--corelix-blue), var(--corelix-deep-green)); }
   .hero-btn:hover, .btn-primary:hover { filter: brightness(0.92); }
   .btn-dark { @apply bg-slate-950 text-white hover:bg-slate-800; }
@@ -134,7 +134,7 @@
   .product-body { @apply p-4; }
   .stock { @apply whitespace-nowrap px-2 py-1 text-xs font-semibold; border-radius: 4px; color: var(--corelix-deep-green); background: rgb(122 200 30 / 0.14); }
   .stock-out { @apply bg-rose-50 text-rose-700; }
-  .icon-btn { @apply w-11; }
+  .icon-btn { @apply w-10; }
   .icon-btn:hover { border-color: var(--corelix-blue); color: var(--corelix-blue); }
   .band { @apply bg-slate-900 py-10 text-white; }
   .band h2 { @apply text-white; }
@@ -239,7 +239,7 @@
   .admin-workspace { @apply grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,.9fr)]; }
   .product-editor { @apply grid gap-4; }
   .panel-head { @apply mb-4 flex flex-wrap items-center justify-between gap-3; }
-  .btn-light, .btn-danger { @apply inline-flex min-h-10 items-center justify-center px-3 text-sm font-semibold; border-radius: 6px; }
+  .btn-light, .btn-danger { @apply inline-flex min-h-9 items-center justify-center px-2.5 text-sm font-semibold; border-radius: 6px; }
   .btn-light { @apply border border-slate-300 bg-white text-slate-700 hover:text-sky-700; }
   .btn-light:hover { border-color: var(--corelix-blue); }
   .btn-danger { @apply bg-rose-50 text-rose-700 hover:bg-rose-100; }
