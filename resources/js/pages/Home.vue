@@ -91,8 +91,6 @@ onUnmounted(() => {
         <div class="hero-copy">
           <h1>{{ data.banners[activeSlide].title }}</h1>
           <h2>{{ data.banners[activeSlide].subtitle || content.hero_subtitle || 'BIHI TOWERS' }}</h2>
-          <p v-for="line in (content.hero_address || 'along Moi Avenue,\n5th Floor, Shop. No.9').split('\n')" :key="line">{{ line }}</p>
-          <p>{{ content.hero_phone_label || 'Call Us/Whatsapp Us:' }}<br><strong>{{ data.content?.header?.phone || '+254 700 123 456' }}</strong></p>
           <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>
         </div>
         <div class="hero-products" aria-hidden="true">
