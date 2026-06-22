@@ -87,7 +87,7 @@ onUnmounted(() => {
       <button class="hero-arrow hero-arrow-right" @click="activeSlide = (activeSlide + 1) % data.banners.length" title="Next slide">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
-      <Transition name="hero-slide" mode="out-in">
+      <Transition name="hero-slide" mode="out-in" appear>
         <div class="container hero-content" :key="activeSlide">
         <div class="hero-copy">
           <h1>{{ data.banners[activeSlide].title }}</h1>
