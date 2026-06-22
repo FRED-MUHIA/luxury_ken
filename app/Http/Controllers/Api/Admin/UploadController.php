@@ -11,7 +11,7 @@ class UploadController extends Controller
     public function image(Request $request)
     {
         $data = $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
+            'image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,ico', 'max:5120'],
             'folder' => ['nullable', 'string', 'max:40'],
         ]);
 
@@ -23,7 +23,7 @@ class UploadController extends Controller
         }
 
         $file = $request->file('image');
-        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+        $filename = Str::uuid().'.'.$file->extension();
         $file->move($directory, $filename);
 
         $path = 'uploads/'.$folder.'/'.$filename;

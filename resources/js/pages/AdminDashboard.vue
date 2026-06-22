@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import api from '../api';
+import { publishStorefrontUpdate } from '../storefrontSync';
 import { useShopStore } from '../stores/shop';
 
 const shop = useShopStore();
@@ -19,9 +20,14 @@ const editingId = ref(null);
 const editingCategoryId = ref(null);
 const editingBrandId = ref(null);
 const editingBannerId = ref(null);
+const editingClientId = ref(null);
+const savingBanner = ref(false);
+const checkoutSaving = ref(false);
 const selectedClientId = ref('');
 const documentClientId = ref('');
 const posSearch = ref('');
+const productSearch = ref('');
+const pageBuilderSaving = ref(false);
 const posCart = ref([]);
 const documentItems = ref([]);
 const invoice = ref(null);
@@ -36,6 +42,7 @@ const productForm = reactive({
   slug: '',
   short_description: '',
   description: '',
+  shipping_information: '',
   price: '',
   sale_price: '',
   stock_quantity: 0,
@@ -90,6 +97,7 @@ const posForm = reactive({
   coupon_code: '',
   discount_total: 0,
   payment_method: 'cash',
+  amount_tendered: 0,
   send_email: true,
 });
 
@@ -106,6 +114,8 @@ const documentForm = reactive({
 
 const pageBuilder = reactive({
   header: {
+    logo: '',
+    favicon: '',
     topbar_text: '',
     phone_label: '',
     phone: '',
@@ -128,6 +138,7 @@ const pageBuilder = reactive({
     featured_categories_link: '',
     best_sellers_title: '',
     best_sellers_link: '',
+    best_seller_product_ids: [],
     offers_title: '',
     offers_label: '',
     new_arrivals_title: '',
@@ -147,7 +158,11 @@ const pageBuilder = reactive({
 });
 
 const posSubtotal = computed(() => posCart.value.reduce((sum, item) => sum + item.quantity * item.price, 0));
-const posTotal = computed(() => Math.max(0, posSubtotal.value - Number(posForm.discount_total || 0)));
+const posDiscount = computed(() => Math.min(posSubtotal.value, Math.max(0, Number(posForm.discount_total || 0))));
+const posTotal = computed(() => Math.max(0, posSubtotal.value - posDiscount.value));
+const posChange = computed(() => Math.max(0, Number(posForm.amount_tendered || 0) - posTotal.value));
+const posItemCount = computed(() => posCart.value.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+const selectedPosClient = computed(() => clients.value.data?.find((client) => String(client.id) === String(selectedClientId.value)) || null);
 const documentSubtotal = computed(() => documentItems.value.reduce((sum, item) => sum + item.quantity * item.price, 0));
 const documentTotal = computed(() => Math.max(0, documentSubtotal.value - Number(documentForm.discount_total || 0)));
 const todayLabel = computed(() => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date()));
@@ -177,7 +192,18 @@ async function loadDashboard() {
 }
 
 async function loadProducts(page = 1) {
-  products.value = (await api.get('/admin/products', { params: { page, per_page: 10 } })).data;
+  products.value = (await api.get('/admin/products', {
+    params: { all: 1, q: productSearch.value.trim() || undefined },
+  })).data;
+}
+
+async function searchProducts() {
+  await loadProducts(1);
+}
+
+async function clearProductSearch() {
+  productSearch.value = '';
+  await loadProducts(1);
 }
 
 async function loadCatalogues() {
@@ -204,7 +230,7 @@ async function loadPosProducts() {
 }
 
 async function loadClients(page = 1) {
-  clients.value = (await api.get('/admin/pos/clients', { params: { page } })).data;
+  clients.value = (await api.get('/admin/pos/clients', { params: { all: 1 } })).data;
 }
 
 async function loadOrders(page = 1) {
@@ -232,6 +258,7 @@ function resetProduct() {
     slug: '',
     short_description: '',
     description: '',
+    shipping_information: '',
     price: '',
     sale_price: '',
     stock_quantity: 0,
@@ -254,6 +281,7 @@ async function editProduct(product) {
     slug: data.slug,
     short_description: data.short_description || '',
     description: data.description || '',
+    shipping_information: data.shipping_information || '',
     price: data.price,
     sale_price: data.sale_price || '',
     stock_quantity: data.stock_quantity,
@@ -268,29 +296,41 @@ async function editProduct(product) {
 
 async function saveProduct() {
   clearMessages();
+  const isEditing = Boolean(editingId.value);
+  const targetPage = isEditing ? products.value.current_page || 1 : 1;
   const payload = {
     ...productForm,
     images: productForm.images.filter((img) => img.image_path),
     specifications: productForm.specifications.filter((spec) => spec.attribute && spec.value),
   };
 
-  if (editingId.value) {
-    await api.put(`/admin/products/${editingId.value}`, payload);
-    notice.value = 'Product updated and storefront data refreshed.';
-  } else {
-    await api.post('/admin/products', payload);
-    notice.value = 'Product added and available to the storefront.';
-  }
+  try {
+    if (isEditing) {
+      await api.put(`/admin/products/${editingId.value}`, payload);
+      notice.value = 'Product updated and storefront data refreshed.';
+    } else {
+      await api.post('/admin/products', payload);
+      productSearch.value = '';
+      notice.value = 'Product added and available to the storefront.';
+    }
 
-  resetProduct();
-  await Promise.all([loadProducts(), loadPosProducts(), loadDashboard()]);
+    publishStorefrontUpdate();
+    resetProduct();
+    await Promise.all([loadProducts(targetPage), loadPosProducts(), loadDashboard()]);
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to save the product. Check the form and try again.';
+  }
 }
 
 async function deleteProduct(product) {
   if (!confirm(`Delete ${product.name}?`)) return;
   await api.delete(`/admin/products/${product.id}`);
+  publishStorefrontUpdate();
   notice.value = 'Product deleted.';
-  await Promise.all([loadProducts(), loadDashboard()]);
+  const targetPage = products.value.data?.length === 1 && products.value.current_page > 1
+    ? products.value.current_page - 1
+    : products.value.current_page || 1;
+  await Promise.all([loadProducts(targetPage), loadDashboard()]);
 }
 
 function addProductImage() {
@@ -313,9 +353,9 @@ async function uploadImage(event, folder, setUrl) {
     });
 
     setUrl(data.url);
-    notice.value = 'Image uploaded.';
+    notice.value = 'Image uploaded. Save this form to publish the change.';
   } catch (err) {
-    error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP or GIF under 5MB.';
+    error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP, GIF or ICO under 5MB.';
   } finally {
     event.target.value = '';
   }
@@ -364,6 +404,7 @@ async function saveCategory() {
     notice.value = 'Catalogue category added.';
   }
 
+  publishStorefrontUpdate();
   resetCategory();
   await Promise.all([loadCatalogues(), loadMeta(), loadDashboard()]);
 }
@@ -372,6 +413,7 @@ async function deleteCategory(category) {
   if (!confirm(`Delete ${category.name}? Products using it may block deletion.`)) return;
   clearMessages();
   await api.delete(`/admin/categories/${category.id}`);
+  publishStorefrontUpdate();
   notice.value = 'Catalogue category deleted.';
   await Promise.all([loadCatalogues(), loadMeta(), loadDashboard()]);
 }
@@ -410,6 +452,7 @@ async function saveBrand() {
     notice.value = 'Brand catalogue added.';
   }
 
+  publishStorefrontUpdate();
   resetBrand();
   await Promise.all([loadCatalogues(), loadMeta(), loadDashboard()]);
 }
@@ -418,6 +461,7 @@ async function deleteBrand(brand) {
   if (!confirm(`Delete ${brand.name}? Products using it may block deletion.`)) return;
   clearMessages();
   await api.delete(`/admin/brands/${brand.id}`);
+  publishStorefrontUpdate();
   notice.value = 'Brand deleted.';
   await Promise.all([loadCatalogues(), loadMeta(), loadDashboard()]);
 }
@@ -454,23 +498,33 @@ function editBanner(banner) {
 async function saveBanner() {
   clearMessages();
   const payload = { ...bannerForm, sort_order: Number(bannerForm.sort_order || 0) };
+  const isEditing = Boolean(editingBannerId.value);
 
-  if (editingBannerId.value) {
-    await api.put(`/admin/banners/${editingBannerId.value}`, payload);
-    notice.value = 'Slider image updated.';
-  } else {
-    await api.post('/admin/banners', payload);
-    notice.value = 'Slider image added.';
+  savingBanner.value = true;
+  try {
+    if (isEditing) {
+      await api.put(`/admin/banners/${editingBannerId.value}`, payload);
+      notice.value = 'Homepage slider changes saved.';
+    } else {
+      await api.post('/admin/banners', payload);
+      notice.value = 'Homepage slider added and saved.';
+    }
+
+    publishStorefrontUpdate();
+    await loadBanners();
+    resetBanner();
+  } catch (err) {
+    error.value = err.response?.data?.message || `Unable to ${isEditing ? 'update' : 'add'} the homepage slider.`;
+  } finally {
+    savingBanner.value = false;
   }
-
-  resetBanner();
-  await loadBanners();
 }
 
 async function deleteBanner(banner) {
   if (!confirm(`Delete slider image "${banner.title}"?`)) return;
   clearMessages();
   await api.delete(`/admin/banners/${banner.id}`);
+  publishStorefrontUpdate();
   notice.value = 'Slider image deleted.';
   await loadBanners();
 }
@@ -485,30 +539,78 @@ function removeBuilderLink(list, index) {
 
 async function savePageBuilder() {
   clearMessages();
-  const { data } = await api.put('/admin/page-builder', pageBuilder);
-  Object.assign(pageBuilder.header, data.header);
-  Object.assign(pageBuilder.home, data.home);
-  Object.assign(pageBuilder.footer, data.footer);
-  pageBuilder.header.nav_links = data.header.nav_links || [];
-  pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
-  pageBuilder.footer.shop_links = data.footer.shop_links || [];
-  pageBuilder.footer.support_links = data.footer.support_links || [];
-  shop.siteContent = data;
-  notice.value = 'Page builder content saved and published.';
+  pageBuilderSaving.value = true;
+
+  try {
+    const { data } = await api.put('/admin/page-builder', pageBuilder);
+    Object.assign(pageBuilder.header, data.header);
+    Object.assign(pageBuilder.home, data.home);
+    Object.assign(pageBuilder.footer, data.footer);
+    pageBuilder.header.nav_links = data.header.nav_links || [];
+    pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
+    pageBuilder.footer.shop_links = data.footer.shop_links || [];
+    pageBuilder.footer.support_links = data.footer.support_links || [];
+    shop.siteContent = data;
+    publishStorefrontUpdate();
+    notice.value = 'Website changes saved and published.';
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to save the website changes. Check the fields and try again.';
+  } finally {
+    pageBuilderSaving.value = false;
+  }
 }
 
 async function saveClient() {
   clearMessages();
-  const { data } = await api.post('/admin/pos/clients', clientForm);
-  selectedClientId.value = data.id;
+  try {
+    const { data } = editingClientId.value
+      ? await api.patch(`/admin/pos/clients/${editingClientId.value}`, clientForm)
+      : await api.post('/admin/pos/clients', clientForm);
+    selectedClientId.value = data.id;
+    notice.value = editingClientId.value ? 'Client updated.' : 'Client added.';
+    resetClient();
+    await loadClients();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to save the client.';
+  }
+}
+
+function editClient(client) {
+  editingClientId.value = client.id;
+  Object.keys(clientForm).forEach((key) => (clientForm[key] = client[key] || ''));
+}
+
+function resetClient() {
+  editingClientId.value = null;
   Object.keys(clientForm).forEach((key) => (clientForm[key] = ''));
-  notice.value = 'Client added.';
-  await loadClients();
+}
+
+async function deleteClient(client) {
+  if (!confirm(`Delete client ${client.name}?`)) return;
+  clearMessages();
+  try {
+    await api.delete(`/admin/pos/clients/${client.id}`);
+    if (String(selectedClientId.value) === String(client.id)) selectedClientId.value = '';
+    if (editingClientId.value === client.id) resetClient();
+    notice.value = 'Client deleted.';
+    await loadClients();
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to delete the client.';
+  }
 }
 
 function addToPos(product) {
+  clearMessages();
+  if (product.stock_quantity < 1) {
+    error.value = `${product.name} is out of stock.`;
+    return;
+  }
   const existing = posCart.value.find((item) => item.product_id === product.id);
   if (existing) {
+    if (existing.quantity >= existing.stock) {
+      error.value = `Only ${existing.stock} unit${existing.stock === 1 ? '' : 's'} of ${existing.name} are available.`;
+      return;
+    }
     existing.quantity += 1;
     return;
   }
@@ -522,8 +624,40 @@ function addToPos(product) {
   });
 }
 
+function changePosQuantity(item, change) {
+  const next = Math.max(1, Math.min(item.stock, Number(item.quantity || 1) + change));
+  item.quantity = next;
+}
+
+function validatePosQuantity(item) {
+  item.quantity = Math.max(1, Math.min(item.stock, Number(item.quantity || 1)));
+}
+
+function quickAddPosProduct() {
+  const term = posSearch.value.trim().toLowerCase();
+  const product = posProducts.value.find((item) => item.sku.toLowerCase() === term)
+    || (posProducts.value.length === 1 ? posProducts.value[0] : null);
+  if (!product) return;
+  addToPos(product);
+  posSearch.value = '';
+  loadPosProducts();
+}
+
 function removePosItem(index) {
   posCart.value.splice(index, 1);
+}
+
+function resetPosSale() {
+  posCart.value = [];
+  selectedClientId.value = '';
+  Object.assign(posForm, {
+    coupon_code: '',
+    discount_total: 0,
+    payment_method: 'cash',
+    amount_tendered: 0,
+    send_email: true,
+  });
+  clearMessages();
 }
 
 function addToDocument(product) {
@@ -553,22 +687,45 @@ async function checkoutPos() {
     return;
   }
 
+  if (posCart.value.some((item) => item.quantity < 1 || item.quantity > item.stock)) {
+    error.value = 'Check product quantities. One or more items exceed available stock.';
+    return;
+  }
+  if (posForm.payment_method === 'cash' && Number(posForm.amount_tendered || 0) < posTotal.value) {
+    error.value = 'Amount tendered must cover the sale total.';
+    return;
+  }
+
+  const isOnlineSale = selectedClientId.value === 'online';
+  const hasSavedClient = Boolean(selectedClientId.value) && !isOnlineSale;
   const payload = {
-    client_id: selectedClientId.value || undefined,
-    client: selectedClientId.value ? undefined : { name: 'Walk-in Client', email: '', phone: '' },
+    client_id: hasSavedClient ? selectedClientId.value : undefined,
+    client: hasSavedClient ? undefined : { name: isOnlineSale ? 'Online Customer' : 'Walk-in Client', email: '', phone: '' },
+    sale_channel: isOnlineSale ? 'online' : 'in_store',
     items: posCart.value.map((item) => ({ product_id: item.product_id, quantity: item.quantity, price: item.price })),
     coupon_code: posForm.coupon_code || undefined,
     discount_total: Number(posForm.discount_total || 0),
     payment_method: posForm.payment_method,
     payment_status: 'paid',
+    amount_tendered: posForm.payment_method === 'cash' ? Number(posForm.amount_tendered || 0) : undefined,
     send_email: posForm.send_email,
   };
 
-  const { data } = await api.post('/admin/pos/checkout', payload);
-  invoice.value = data.invoice;
-  posCart.value = [];
-  notice.value = data.email_sent ? 'Sale completed and receipt emailed.' : 'Sale completed.';
-  await Promise.all([loadDashboard(), loadProducts(), loadPosProducts(), loadOrders()]);
+  checkoutSaving.value = true;
+  try {
+    const { data } = await api.post('/admin/pos/checkout', payload);
+    publishStorefrontUpdate();
+    invoice.value = data.invoice;
+    posCart.value = [];
+    selectedClientId.value = '';
+    Object.assign(posForm, { coupon_code: '', discount_total: 0, amount_tendered: 0 });
+    notice.value = data.email_sent ? 'Sale completed and receipt emailed.' : 'Sale completed.';
+    await Promise.all([loadDashboard(), loadProducts(), loadPosProducts(), loadOrders()]);
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Unable to complete the sale. Check the cart and try again.';
+  } finally {
+    checkoutSaving.value = false;
+  }
 }
 
 async function createDocument() {
@@ -594,6 +751,7 @@ async function createDocument() {
   };
 
   const { data } = await api.post('/admin/pos/documents', payload);
+  publishStorefrontUpdate();
   invoice.value = data.invoice;
   documentItems.value = [];
   documentClientId.value = '';
@@ -689,8 +847,21 @@ function clearMessages() {
             <label>Status<select v-model="productForm.status"><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option></select></label>
             <label class="check-line"><input v-model="productForm.featured" type="checkbox"> Featured</label>
           </div>
-          <label>Short Description<textarea v-model="productForm.short_description"></textarea></label>
-          <label>Description<textarea v-model="productForm.description" rows="4"></textarea></label>
+          <label>Short Description<textarea v-model="productForm.short_description" rows="2"></textarea></label>
+
+          <div class="product-tab-editor">
+            <h3>Product Detail Tabs</h3>
+            <label>Description Tab<textarea v-model="productForm.description" rows="5" placeholder="Full product description shown to customers"></textarea></label>
+
+            <div class="repeat-head"><h3>Specifications Tab</h3><button type="button" class="btn-light" @click="addProductSpec">Add Specification</button></div>
+            <div v-for="(spec, index) in productForm.specifications" :key="index" class="repeat-row two">
+              <input v-model="spec.attribute" placeholder="Feature e.g. Memory">
+              <input v-model="spec.value" placeholder="Value e.g. 16GB DDR5">
+            </div>
+
+            <label>Shipping Tab<textarea v-model="productForm.shipping_information" rows="4" placeholder="Delivery areas, timelines, charges and collection details"></textarea></label>
+            <p class="admin-help"><strong>Reviews Tab:</strong> signed-in customers submit reviews and select a rating from 1 to 5 stars.</p>
+          </div>
 
           <div class="repeat-head"><h3>Product Images</h3><button type="button" class="btn-light" @click="addProductImage">Add Image</button></div>
           <div v-for="(image, index) in productForm.images" :key="index" class="repeat-row">
@@ -700,23 +871,35 @@ function clearMessages() {
             <input type="file" accept="image/*" @change="uploadImage($event, 'products', (url) => (image.image_path = url))">
           </div>
 
-          <div class="repeat-head"><h3>Features / Specifications</h3><button type="button" class="btn-light" @click="addProductSpec">Add Feature</button></div>
-          <div v-for="(spec, index) in productForm.specifications" :key="index" class="repeat-row two">
-            <input v-model="spec.attribute" placeholder="Feature e.g. Memory">
-            <input v-model="spec.value" placeholder="Value e.g. 16GB DDR5">
-          </div>
-
           <button class="btn-primary">{{ editingId ? 'Update Product' : 'Add Product' }}</button>
         </form>
 
-        <div class="admin-panel">
-          <h2>Products</h2>
-          <article v-for="product in products.data" :key="product.id" class="admin-list-row">
-            <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
-            <div><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.brand?.name }} · {{ shop.money(product.effective_price) }}</small></div>
-            <button class="btn-light" @click="editProduct(product)">Edit</button>
-            <button class="btn-danger" @click="deleteProduct(product)">Delete</button>
-          </article>
+        <div class="admin-panel product-list-panel">
+          <div class="panel-head product-list-head">
+            <div>
+              <h2>All Products</h2>
+              <small>{{ products.total || 0 }} product{{ products.total === 1 ? '' : 's' }}</small>
+            </div>
+            <form class="admin-product-search" @submit.prevent="searchProducts">
+              <input v-model="productSearch" type="search" placeholder="Search name, SKU, brand..." aria-label="Search products">
+              <button class="btn-light" type="submit">Search</button>
+              <button v-if="productSearch" class="btn-light" type="button" @click="clearProductSearch">Clear</button>
+            </form>
+          </div>
+          <div class="admin-product-list">
+            <p v-if="!products.data?.length" class="empty-state">No products found.</p>
+            <article v-for="product in products.data" :key="product.id" class="admin-list-row">
+              <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
+              <div><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.brand?.name }} · {{ product.status }} · {{ shop.money(product.effective_price) }}</small></div>
+              <button class="btn-light" type="button" @click="editProduct(product)">Edit</button>
+              <button class="btn-danger" type="button" @click="deleteProduct(product)">Delete</button>
+            </article>
+          </div>
+          <div v-if="products.last_page > 1" class="pager">
+            <button type="button" :disabled="products.current_page <= 1" @click="loadProducts(products.current_page - 1)">Previous</button>
+            <span>Page {{ products.current_page }} of {{ products.last_page }}</span>
+            <button type="button" :disabled="products.current_page >= products.last_page" @click="loadProducts(products.current_page + 1)">Next</button>
+          </div>
         </div>
       </section>
 
@@ -734,10 +917,16 @@ function clearMessages() {
             <label>Button Text<input v-model="bannerForm.button_text" placeholder="Shop now"></label>
             <label>Button URL<input v-model="bannerForm.button_url" placeholder="/category/laptops"></label>
             <label>Sort Order<input v-model.number="bannerForm.sort_order" type="number" min="0"></label>
-            <label>Placement<input v-model="bannerForm.placement" placeholder="home_hero"></label>
+            <label>Placement<select v-model="bannerForm.placement"><option value="home_hero">Homepage Hero</option></select></label>
             <label class="check-line"><input v-model="bannerForm.active" type="checkbox"> Active</label>
           </div>
-          <button class="btn-primary">{{ editingBannerId ? 'Update Slider' : 'Add Slider' }}</button>
+          <div v-if="bannerForm.image" class="slider-preview">
+            <img :src="bannerForm.image" :alt="bannerForm.title || 'Slider preview'">
+            <div><strong>{{ bannerForm.title || 'Slider title' }}</strong><span>{{ bannerForm.subtitle }}</span></div>
+          </div>
+          <button class="btn-primary" :disabled="savingBanner">
+            {{ savingBanner ? 'Saving...' : editingBannerId ? 'Save Slider Changes' : 'Add Homepage Slider' }}
+          </button>
         </form>
 
         <div class="admin-panel">
@@ -757,9 +946,21 @@ function clearMessages() {
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
             <h2>Header Content</h2>
-            <button class="btn-primary">Save Page Builder</button>
+            <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
           </div>
           <div class="form-grid">
+            <label>Logo URL<input v-model="pageBuilder.header.logo" placeholder="Upload or enter an image URL"></label>
+            <label>Upload Logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.logo = url))"></label>
+            <label>Favicon URL<input v-model="pageBuilder.header.favicon" placeholder="Upload or enter an icon URL"></label>
+            <label>Upload Favicon<input type="file" accept=".ico,image/x-icon,image/png,image/webp" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.favicon = url))"></label>
+            <div v-if="pageBuilder.header.logo" class="branding-preview">
+              <span>Logo preview</span>
+              <img :src="pageBuilder.header.logo" alt="Uploaded logo preview">
+            </div>
+            <div v-if="pageBuilder.header.favicon" class="branding-preview favicon-preview">
+              <span>Favicon preview</span>
+              <img :src="pageBuilder.header.favicon" alt="Uploaded favicon preview">
+            </div>
             <label>Top Bar Text<input v-model="pageBuilder.header.topbar_text" required></label>
             <label>Phone Label<input v-model="pageBuilder.header.phone_label" required></label>
             <label>Phone Number<input v-model="pageBuilder.header.phone" required></label>
@@ -783,7 +984,7 @@ function clearMessages() {
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
             <h2>Homepage Content</h2>
-            <button class="btn-primary">Save Page Builder</button>
+            <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
           </div>
           <div class="form-grid">
             <label>Hero Subtitle<input v-model="pageBuilder.home.hero_subtitle" required></label>
@@ -797,6 +998,23 @@ function clearMessages() {
             <label>Offers Label<input v-model="pageBuilder.home.offers_label" required></label>
             <label>New Arrivals Title<input v-model="pageBuilder.home.new_arrivals_title" required></label>
             <label>New Arrivals Link<input v-model="pageBuilder.home.new_arrivals_link" required></label>
+          </div>
+          <div class="homepage-product-picker">
+            <div class="repeat-head">
+              <div><h3>Best Selling Products</h3><small>Select up to 8 products. Leave empty to use products with the highest sales.</small></div>
+              <span>{{ pageBuilder.home.best_seller_product_ids.length }}/8 selected</span>
+            </div>
+            <p v-if="!products.data?.length" class="empty-state">Add products first, then select them here.</p>
+            <label v-for="product in products.data" :key="product.id" class="homepage-product-option">
+              <input
+                v-model="pageBuilder.home.best_seller_product_ids"
+                type="checkbox"
+                :value="product.id"
+                :disabled="!pageBuilder.home.best_seller_product_ids.includes(product.id) && pageBuilder.home.best_seller_product_ids.length >= 8"
+              >
+              <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
+              <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>
+            </label>
           </div>
           <label>Hero Address<textarea v-model="pageBuilder.home.hero_address" rows="3" required></textarea></label>
 
@@ -812,7 +1030,7 @@ function clearMessages() {
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
             <h2>Footer Content</h2>
-            <button class="btn-primary">Save Page Builder</button>
+            <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
           </div>
           <div class="form-grid">
             <label>Footer Tagline<input v-model="pageBuilder.footer.tagline" required></label>
@@ -909,39 +1127,54 @@ function clearMessages() {
 
       <section v-if="tab === 'pos'" class="pos-layout">
         <div class="admin-panel">
-          <div class="panel-head"><h2>Point of Sale</h2><input v-model="posSearch" placeholder="Search product or SKU" @input="loadPosProducts"></div>
+          <div class="panel-head pos-products-head">
+            <div><h2>Point of Sale</h2><small>{{ posProducts.length }} matching product{{ posProducts.length === 1 ? '' : 's' }}</small></div>
+            <input v-model="posSearch" type="search" placeholder="Search or scan SKU, then press Enter" @input="loadPosProducts" @keydown.enter.prevent="quickAddPosProduct">
+          </div>
           <div class="pos-products">
-            <button v-for="product in posProducts" :key="product.id" class="pos-product" @click="addToPos(product)">
+            <button v-for="product in posProducts" :key="product.id" class="pos-product" :class="{ 'out-of-stock': product.stock_quantity < 1 }" type="button" :disabled="product.stock_quantity < 1" @click="addToPos(product)">
               <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
               <span>{{ product.name }}</span>
               <small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small>
+              <small :class="product.stock_quantity > 0 ? 'pos-stock' : 'pos-stock-empty'">{{ product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : 'Out of stock' }}</small>
             </button>
           </div>
+          <p v-if="!posProducts.length" class="empty-state">No products match this search.</p>
         </div>
 
         <div class="admin-panel pos-cart">
-          <h2>Receipt</h2>
-          <label>Client<select v-model="selectedClientId"><option value="">Walk-in Client</option><option v-for="client in clients.data" :key="client.id" :value="client.id">{{ client.name }} {{ client.email ? `(${client.email})` : '' }}</option></select></label>
+          <div class="panel-head"><div><h2>Current Sale</h2><small>{{ posItemCount }} item{{ posItemCount === 1 ? '' : 's' }}</small></div><button v-if="posCart.length" class="btn-light" type="button" @click="resetPosSale">Clear Sale</button></div>
+          <label>Client<select v-model="selectedClientId"><option value="">Walk-in Client</option><option value="online">Online Customer</option><option v-for="client in clients.data" :key="client.id" :value="client.id">{{ client.name }} {{ client.email ? `(${client.email})` : '' }}</option></select></label>
+          <p v-if="selectedClientId === 'online'" class="pos-client-summary"><i class="fa-solid fa-globe"></i> This sale will be recorded as an online order.</p>
+          <p v-if="selectedPosClient" class="pos-client-summary">{{ selectedPosClient.phone || 'No phone' }} · {{ selectedPosClient.email || 'No email' }}</p>
+          <p v-if="!posCart.length" class="empty-state pos-empty-cart">Select a product to begin a sale.</p>
           <article v-for="(item, index) in posCart" :key="item.product_id" class="pos-line">
             <div><strong>{{ item.name }}</strong><small>{{ item.sku }}</small></div>
-            <input v-model.number="item.quantity" type="number" min="1" :max="item.stock">
-            <input v-model.number="item.price" type="number" min="0">
-            <button class="icon-btn" @click="removePosItem(index)"><i class="fa-solid fa-xmark"></i></button>
+            <div class="pos-quantity"><button type="button" @click="changePosQuantity(item, -1)">−</button><input v-model.number="item.quantity" type="number" min="1" :max="item.stock" @change="validatePosQuantity(item)"><button type="button" @click="changePosQuantity(item, 1)">+</button></div>
+            <input v-model.number="item.price" type="number" min="0" aria-label="Unit price">
+            <strong class="pos-line-total">{{ shop.money(item.quantity * item.price) }}</strong>
+            <button class="icon-btn" type="button" title="Remove item" @click="removePosItem(index)"><i class="fa-solid fa-xmark"></i></button>
           </article>
           <div class="form-grid">
             <label>Coupon<input v-model="posForm.coupon_code"></label>
-            <label>Discount<input v-model.number="posForm.discount_total" type="number" min="0"></label>
+            <label>Manual Discount<input v-model.number="posForm.discount_total" type="number" min="0" :max="posSubtotal"></label>
             <label>Payment<select v-model="posForm.payment_method"><option value="cash">Cash</option><option value="mpesa">M-Pesa</option><option value="airtel_money">Airtel Money</option><option value="card">Card</option><option value="bank_transfer">Bank Transfer</option></select></label>
             <label class="check-line"><input v-model="posForm.send_email" type="checkbox"> Email receipt</label>
+            <label v-if="posForm.payment_method === 'cash'">Amount Tendered<input v-model.number="posForm.amount_tendered" type="number" min="0"></label>
           </div>
-          <div class="receipt-totals"><span>Subtotal</span><b>{{ shop.money(posSubtotal) }}</b><span>Total</span><b>{{ shop.money(posTotal) }}</b></div>
-          <button class="btn-primary w-full justify-center" @click="checkoutPos">Complete Sale</button>
+          <div class="receipt-totals"><span>Subtotal</span><b>{{ shop.money(posSubtotal) }}</b><span>Discount</span><b>− {{ shop.money(posDiscount) }}</b><span>Total</span><b>{{ shop.money(posTotal) }}</b><template v-if="posForm.payment_method === 'cash'"><span>Change</span><b>{{ shop.money(posChange) }}</b></template></div>
+          <button class="btn-primary w-full justify-center" type="button" :disabled="checkoutSaving || !posCart.length" @click="checkoutPos">{{ checkoutSaving ? 'Completing Sale...' : 'Complete Sale' }}</button>
+          <div v-if="invoice && !posCart.length" class="pos-sale-complete">
+            <i class="fa-solid fa-circle-check"></i>
+            <div><strong>{{ invoice.title }} {{ invoice.number }}</strong><small>Total {{ shop.money(invoice.total) }}<template v-if="invoice.change_due"> · Change {{ shop.money(invoice.change_due) }}</template></small></div>
+            <button class="btn-light" type="button" @click="tab = 'invoices'">View / Print</button>
+          </div>
         </div>
       </section>
 
       <section v-if="tab === 'clients'" class="admin-workspace">
         <form class="admin-panel" @submit.prevent="saveClient">
-          <h2>Add Client</h2>
+          <div class="panel-head"><h2>{{ editingClientId ? 'Edit Client' : 'Add Client' }}</h2><button v-if="editingClientId" class="btn-light" type="button" @click="resetClient">Cancel</button></div>
           <div class="form-grid">
             <label>Name<input v-model="clientForm.name" required></label>
             <label>Email<input v-model="clientForm.email" type="email"></label>
@@ -952,12 +1185,14 @@ function clearMessages() {
             <label>County<input v-model="clientForm.county"></label>
           </div>
           <label>Notes<textarea v-model="clientForm.notes"></textarea></label>
-          <button class="btn-primary">Save Client</button>
+          <button class="btn-primary">{{ editingClientId ? 'Update Client' : 'Save Client' }}</button>
         </form>
         <div class="admin-panel">
           <h2>Clients</h2>
           <article v-for="client in clients.data" :key="client.id" class="admin-list-row no-image">
             <div><strong>{{ client.name }}</strong><small>{{ client.email || 'No email' }} · {{ client.phone || 'No phone' }}</small></div>
+            <button class="btn-light" type="button" @click="editClient(client)">Edit</button>
+            <button class="btn-danger" type="button" @click="deleteClient(client)">Delete</button>
           </article>
         </div>
       </section>
@@ -1107,6 +1342,7 @@ function clearMessages() {
                   <h3>Payment Methods</h3>
                   <p>Cash, M-Pesa, Airtel Money, Card, Bank Transfer</p>
                   <p>Payment method: <strong>{{ invoice.payment_method }}</strong></p>
+                  <p>Sale channel: <strong>{{ invoice.sale_channel === 'online' ? 'Online' : 'In store' }}</strong></p>
                   <div class="payment-badges">
                     <span>M-Pesa</span>
                     <span>Visa</span>
@@ -1121,6 +1357,8 @@ function clearMessages() {
                   <p><span>Discount:</span><strong>{{ shop.money(invoice.discount_total) }}</strong></p>
                   <p><span>Tax VAT:</span><strong>Included</strong></p>
                   <p class="invoice-grand-total"><span>Total:</span><strong>{{ shop.money(invoice.total) }}</strong></p>
+                  <p v-if="invoice.amount_tendered"><span>Amount Tendered:</span><strong>{{ shop.money(invoice.amount_tendered) }}</strong></p>
+                  <p v-if="invoice.change_due"><span>Change:</span><strong>{{ shop.money(invoice.change_due) }}</strong></p>
                   <div class="invoice-signature">
                     <span>CORELIX</span>
                     <strong>Authorized Signature</strong>

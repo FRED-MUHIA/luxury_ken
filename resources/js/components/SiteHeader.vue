@@ -49,6 +49,8 @@ async function loadNavProducts() {
   navProducts.value = Object.fromEntries(responses);
 }
 
+watch(navLinks, loadNavProducts, { deep: true });
+
 watch(q, (value) => {
   clearTimeout(timer);
   if (value.length < 2) {
@@ -75,8 +77,11 @@ function search() {
     </div>
     <div class="container header-main">
       <RouterLink to="/" class="brand">
-        <span class="brand-mark">CX</span>
-        <span class="brand-word"><strong><span>CORE</span><em>LIX</em></strong><small>{{ headerContent.tagline || 'Office Solutions' }}</small></span>
+        <img v-if="headerContent.logo" class="brand-logo" :src="headerContent.logo" alt="CORELIX">
+        <template v-else>
+          <span class="brand-mark">CX</span>
+          <span class="brand-word"><strong><span>CORE</span><em>LIX</em></strong><small>{{ headerContent.tagline || 'Office Solutions' }}</small></span>
+        </template>
       </RouterLink>
       <form class="search-wrap" @submit.prevent="search">
         <select v-model="category" aria-label="Search category">

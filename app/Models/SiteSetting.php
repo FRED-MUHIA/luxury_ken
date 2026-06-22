@@ -30,6 +30,8 @@ class SiteSetting extends Model
     {
         return [
             'header' => [
+                'logo' => '',
+                'favicon' => '',
                 'topbar_text' => 'Official CORELIX Store - Bihi Towers',
                 'phone_label' => 'Call Us:',
                 'phone' => '+254 700 123 456',
@@ -61,6 +63,7 @@ class SiteSetting extends Model
                 'featured_categories_link' => 'View all',
                 'best_sellers_title' => 'Best Selling Products',
                 'best_sellers_link' => 'Browse deals',
+                'best_seller_product_ids' => [],
                 'offers_title' => 'Special Offers',
                 'offers_label' => 'Countdown promotions',
                 'new_arrivals_title' => 'New Arrivals',

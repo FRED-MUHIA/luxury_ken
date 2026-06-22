@@ -21,10 +21,11 @@ class ReviewController extends Controller
             ['product_id' => $data['product_id'], 'user_id' => $request->user()->id],
             ['rating' => $data['rating'], 'review' => $data['review'], 'approved' => true]
         );
+        $wasCreated = $review->wasRecentlyCreated;
 
         $product = Product::find($data['product_id']);
         $product->update(['average_rating' => $product->reviews()->where('approved', true)->avg('rating') ?: 0]);
 
-        return response()->json($review->load('user'), 201);
+        return response()->json($review->load('user:id,name'), $wasCreated ? 201 : 200);
     }
 }

@@ -38,9 +38,14 @@ class ProductController extends Controller
     public function show(string $product)
     {
         $product = Product::active()
-            ->with(['brand', 'category', 'images', 'specifications', 'reviews.user'])
-            ->where('slug', $product)
-            ->orWhere('id', $product)
+            ->with([
+                'brand',
+                'category',
+                'images',
+                'specifications',
+                'reviews' => fn ($query) => $query->where('approved', true)->latest()->with('user:id,name'),
+            ])
+            ->where(fn ($query) => $query->where('slug', $product)->orWhere('id', $product))
             ->firstOrFail();
 
         $related = Product::active()

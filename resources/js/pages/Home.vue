@@ -1,110 +1,16 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import api from '../api';
 import ProductCard from '../components/ProductCard.vue';
-
-const fallbackProducts = [
-  {
-    id: 'fallback-printer',
-    name: 'HP LaserJet Pro Office Bundle',
-    slug: 'hp-laserjet-pro-office-bundle',
-    sku: 'CORELIX-PRINT',
-    primary_image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=900&q=80',
-    brand: { name: 'HP' },
-    price: 74500,
-    sale_price: 68900,
-    effective_price: 68900,
-    discount_percent: 8,
-    stock_quantity: 12,
-    stock_status: 'In stock',
-    average_rating: 4.8,
-  },
-  {
-    id: 'fallback-laptop',
-    name: 'Business Laptop Setup Package',
-    slug: 'business-laptop-setup-package',
-    sku: 'CORELIX-LAPTOP',
-    primary_image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80',
-    brand: { name: 'Dell' },
-    price: 148000,
-    sale_price: 139500,
-    effective_price: 139500,
-    discount_percent: 6,
-    stock_quantity: 8,
-    stock_status: 'In stock',
-    average_rating: 4.7,
-  },
-  {
-    id: 'fallback-network',
-    name: 'Office Networking Starter Kit',
-    slug: 'office-networking-starter-kit',
-    sku: 'CORELIX-NET',
-    primary_image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=80',
-    brand: { name: 'TP-Link' },
-    price: 41500,
-    sale_price: 37900,
-    effective_price: 37900,
-    discount_percent: 9,
-    stock_quantity: 15,
-    stock_status: 'In stock',
-    average_rating: 4.6,
-  },
-  {
-    id: 'fallback-toner',
-    name: 'Printer Consumables Restock Pack',
-    slug: 'printer-consumables-restock-pack',
-    sku: 'CORELIX-TONER',
-    primary_image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
-    brand: { name: 'Canon' },
-    price: 18500,
-    sale_price: 16900,
-    effective_price: 16900,
-    discount_percent: 9,
-    stock_quantity: 24,
-    stock_status: 'In stock',
-    average_rating: 4.5,
-  },
-];
+import { onStorefrontUpdate } from '../storefrontSync';
 
 const fallbackData = {
-  banners: [
-    {
-      id: 'fallback-hero-printers',
-      title: 'Office Print Week',
-      image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=1600&q=85',
-      button_text: 'Shop printers',
-      button_url: '/category/printers',
-    },
-    {
-      id: 'fallback-hero-laptops',
-      title: 'Business Laptop Deals',
-      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=85',
-      button_text: 'Explore laptops',
-      button_url: '/category/laptops',
-    },
-    {
-      id: 'fallback-hero-network',
-      title: 'Network The Whole Office',
-      image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85',
-      button_text: 'Build network',
-      button_url: '/category/networking',
-    },
-  ],
-  categories: [
-    { id: 'fallback-cat-printers', name: 'Printers', slug: 'printers', image: 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=700&q=80', products_count: 16 },
-    { id: 'fallback-cat-laptops', name: 'Laptops', slug: 'laptops', image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80', products_count: 24 },
-    { id: 'fallback-cat-networking', name: 'Networking', slug: 'networking', image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=700&q=80', products_count: 12 },
-    { id: 'fallback-cat-consumables', name: 'Toners & Ink', slug: 'printer-consumables', image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80', products_count: 18 },
-  ],
-  best_sellers: fallbackProducts,
-  new_arrivals: fallbackProducts,
+  banners: [],
+  categories: [],
+  best_sellers: [],
+  new_arrivals: [],
   special_offers: [],
-  brands: [
-    { id: 'fallback-brand-hp', name: 'HP', slug: 'hp', logo: 'https://cdn.simpleicons.org/hp/0096D6' },
-    { id: 'fallback-brand-dell', name: 'Dell', slug: 'dell', logo: 'https://cdn.simpleicons.org/dell/0672CB' },
-    { id: 'fallback-brand-canon', name: 'Canon', slug: 'canon', logo: 'https://cdn.simpleicons.org/canon/CC0000' },
-    { id: 'fallback-brand-epson', name: 'Epson', slug: 'epson', logo: 'https://cdn.simpleicons.org/epson/003399' },
-  ],
+  brands: [],
   testimonials: [],
   content: {
     header: { phone: '+254 700 123 456' },
@@ -145,8 +51,10 @@ const data = ref(withFallbacks());
 const activeSlide = ref(0);
 const content = computed(() => data.value.content?.home || {});
 const heroFeatureClasses = ['printer', 'laptop', 'router', 'toner'];
+let rotationTimer;
+let stopStorefrontSync;
 
-onMounted(async () => {
+async function loadHome() {
   try {
     data.value = withFallbacks((await api.get('/home')).data);
     activeSlide.value = 0;
@@ -154,10 +62,19 @@ onMounted(async () => {
     console.error('Unable to load homepage API data. Showing storefront fallback content.', error);
     data.value = withFallbacks();
   }
+}
 
-  setInterval(() => {
+onMounted(async () => {
+  await loadHome();
+  stopStorefrontSync = onStorefrontUpdate(loadHome);
+  rotationTimer = setInterval(() => {
     if (data.value.banners.length) activeSlide.value = (activeSlide.value + 1) % data.value.banners.length;
   }, 5000);
+});
+
+onUnmounted(() => {
+  clearInterval(rotationTimer);
+  stopStorefrontSync?.();
 });
 </script>
 
@@ -173,7 +90,7 @@ onMounted(async () => {
       <div class="container hero-content">
         <div class="hero-copy">
           <h1>{{ data.banners[activeSlide].title }}</h1>
-          <h2>{{ content.hero_subtitle || 'BIHI TOWERS' }}</h2>
+          <h2>{{ data.banners[activeSlide].subtitle || content.hero_subtitle || 'BIHI TOWERS' }}</h2>
           <p v-for="line in (content.hero_address || 'along Moi Avenue,\n5th Floor, Shop. No.9').split('\n')" :key="line">{{ line }}</p>
           <p>{{ content.hero_phone_label || 'Call Us/Whatsapp Us:' }}<br><strong>{{ data.content?.header?.phone || '+254 700 123 456' }}</strong></p>
           <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>

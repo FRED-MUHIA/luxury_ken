@@ -14,10 +14,10 @@ class AppServiceProvider extends ServiceProvider
         $databaseConnection = config('database.default');
         $mysqlDatabase = config('database.connections.mysql.database');
 
-        if (
+        if (! $this->app->runningUnitTests() && (
             $databaseConnection === 'msql'
             || ($databaseConnection === 'sqlite' && $mysqlDatabase && $mysqlDatabase !== 'laravel')
-        ) {
+        )) {
             config(['database.default' => 'mysql']);
         }
 

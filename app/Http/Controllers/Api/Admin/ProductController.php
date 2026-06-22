@@ -11,7 +11,37 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        return response()->json(Product::with(['brand', 'category', 'images'])->latest()->paginate((int) $request->get('per_page', 20)));
+        $data = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'all' => ['nullable', 'boolean'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $query = Product::with(['brand', 'category', 'images'])->latest();
+
+        if ($search = trim($data['q'] ?? '')) {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('product_type', 'like', "%{$search}%")
+                    ->orWhereHas('brand', fn ($brand) => $brand->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('category', fn ($category) => $category->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        if ($data['all'] ?? false) {
+            $products = $query->get();
+
+            return response()->json([
+                'data' => $products,
+                'total' => $products->count(),
+                'current_page' => 1,
+                'last_page' => 1,
+            ]);
+        }
+
+        return response()->json($query->paginate($data['per_page'] ?? 20)->withQueryString());
     }
 
     public function store(Request $request)
@@ -52,6 +82,7 @@ class ProductController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug,'.$id],
             'short_description' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
+            'shipping_information' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'min:0'],
             'sale_price' => ['nullable', 'numeric', 'min:0'],
             'stock_quantity' => ['required', 'integer', 'min:0'],

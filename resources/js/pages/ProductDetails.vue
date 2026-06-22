@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import api from '../api';
 import ProductCard from '../components/ProductCard.vue';
+import { onStorefrontUpdate, publishStorefrontUpdate } from '../storefrontSync';
 import { useShopStore } from '../stores/shop';
 
 const route = useRoute();
@@ -11,13 +12,66 @@ const product = ref(null);
 const related = ref([]);
 const active = ref('');
 const tab = ref('description');
+const hoveredRating = ref(0);
+const reviewSubmitting = ref(false);
+const reviewNotice = ref('');
+const reviewError = ref('');
+const reviewForm = reactive({ rating: 0, review: '' });
+let stopStorefrontSync;
 
-onMounted(async () => {
+const customerReview = computed(() => product.value?.reviews?.find((review) => review.user_id === shop.user?.id));
+
+function stars(rating) {
+  const filled = Math.round(Number(rating || 0));
+  return `${'★'.repeat(filled)}${'☆'.repeat(5 - filled)}`;
+}
+
+function setExistingReview() {
+  if (!customerReview.value) return;
+  reviewForm.rating = customerReview.value.rating;
+  reviewForm.review = customerReview.value.review;
+}
+
+async function loadProduct() {
+  reviewForm.rating = 0;
+  reviewForm.review = '';
+  reviewNotice.value = '';
+  reviewError.value = '';
+
   const { data } = await api.get(`/products/${route.params.slug}`);
   product.value = data.product;
   related.value = data.related;
   active.value = product.value.primary_image || product.value.images?.[0]?.image_path;
-});
+  setExistingReview();
+}
+
+async function submitReview() {
+  reviewNotice.value = '';
+  reviewError.value = '';
+
+  if (!reviewForm.rating) {
+    reviewError.value = 'Choose a star rating before submitting.';
+    return;
+  }
+
+  reviewSubmitting.value = true;
+  try {
+    const wasUpdate = Boolean(customerReview.value);
+    await api.post('/reviews', { product_id: product.value.id, ...reviewForm });
+    publishStorefrontUpdate();
+    await loadProduct();
+    tab.value = 'reviews';
+    reviewNotice.value = wasUpdate ? 'Your review has been updated.' : 'Thanks for reviewing this product.';
+  } catch (err) {
+    reviewError.value = err.response?.data?.message || 'Unable to submit your review. Please try again.';
+  } finally {
+    reviewSubmitting.value = false;
+  }
+}
+
+watch(() => route.params.slug, loadProduct, { immediate: true });
+onMounted(() => { stopStorefrontSync = onStorefrontUpdate(loadProduct); });
+onUnmounted(() => stopStorefrontSync?.());
 </script>
 
 <template>
@@ -29,17 +83,55 @@ onMounted(async () => {
     <div class="detail-info">
       <p class="crumb">{{ product.category.name }} / {{ product.brand.name }} / {{ product.sku }}</p>
       <h1>{{ product.name }}</h1>
-      <div class="stars">★★★★★ <span>{{ product.average_rating }} rating</span></div>
+      <div class="stars" :aria-label="`${product.average_rating} out of 5 stars`">{{ stars(product.average_rating) }} <span>{{ product.average_rating }} from {{ product.reviews.length }} review{{ product.reviews.length === 1 ? '' : 's' }}</span></div>
       <p class="price">{{ shop.money(product.effective_price) }} <s v-if="product.sale_price">{{ shop.money(product.price) }}</s></p>
       <p>{{ product.short_description }}</p>
-      <p class="stock">{{ product.stock_status }} · {{ product.stock_quantity }} available</p>
+      <p class="stock">{{ product.stock_status }}</p>
       <div class="detail-actions"><button class="btn-primary" @click="shop.addToCart(product)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button><RouterLink class="btn-dark" to="/checkout">Buy Now</RouterLink><button class="icon-btn"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
-      <div class="tabs"><button v-for="name in ['description','specifications','reviews','shipping']" :class="{ active: tab === name }" @click="tab = name">{{ name }}</button></div>
+      <div class="tabs"><button v-for="name in ['description','specifications','reviews','shipping']" :key="name" :class="{ active: tab === name }" @click="tab = name">{{ name }}</button></div>
       <div class="tab-body">
-        <p v-if="tab === 'description'">{{ product.description }}</p>
-        <dl v-else-if="tab === 'specifications'"><template v-for="spec in product.specifications"><dt>{{ spec.attribute }}</dt><dd>{{ spec.value }}</dd></template></dl>
-        <div v-else-if="tab === 'reviews'"><p v-for="review in product.reviews" :key="review.id">{{ review.rating }} stars - {{ review.review }}</p></div>
-        <p v-else>Free Nairobi delivery above KES 50,000. County delivery is estimated at checkout and shared with tracking details after dispatch.</p>
+        <p v-if="tab === 'description'" class="tab-copy">{{ product.description || 'Product description coming soon.' }}</p>
+        <dl v-else-if="tab === 'specifications'"><template v-for="spec in product.specifications" :key="spec.id"><dt>{{ spec.attribute }}</dt><dd>{{ spec.value }}</dd></template></dl>
+        <div v-else-if="tab === 'reviews'" class="product-reviews">
+          <div v-if="shop.user" class="review-editor">
+            <h3>{{ customerReview ? 'Update your review' : 'Rate this product' }}</h3>
+            <div class="star-picker" role="radiogroup" aria-label="Product rating" @mouseleave="hoveredRating = 0">
+              <button
+                v-for="star in 5"
+                :key="star"
+                type="button"
+                role="radio"
+                :aria-checked="reviewForm.rating === star"
+                :aria-label="`${star} star${star === 1 ? '' : 's'}`"
+                :class="{ selected: star <= (hoveredRating || reviewForm.rating) }"
+                @mouseenter="hoveredRating = star"
+                @focus="hoveredRating = star"
+                @blur="hoveredRating = 0"
+                @click="reviewForm.rating = star"
+              >★</button>
+            </div>
+            <textarea v-model="reviewForm.review" rows="4" maxlength="2000" required placeholder="Share your experience with this product"></textarea>
+            <button class="btn-primary" type="button" :disabled="reviewSubmitting || !reviewForm.review.trim()" @click="submitReview">
+              {{ reviewSubmitting ? 'Submitting...' : customerReview ? 'Update Review' : 'Submit Review' }}
+            </button>
+            <p v-if="reviewNotice" class="review-notice">{{ reviewNotice }}</p>
+            <p v-if="reviewError" class="review-error">{{ reviewError }}</p>
+          </div>
+          <div v-else class="review-login">
+            <p>Log in to rate and review this product.</p>
+            <RouterLink class="btn-primary" to="/account">Log in</RouterLink>
+          </div>
+
+          <div class="review-list">
+            <h3>Customer Reviews</h3>
+            <p v-if="!product.reviews.length" class="empty-state">No reviews yet. Be the first to review this product.</p>
+            <article v-for="review in product.reviews" :key="review.id">
+              <div><strong>{{ review.user?.name || 'Customer' }}</strong><span class="review-stars" :aria-label="`${review.rating} out of 5 stars`">{{ stars(review.rating) }}</span></div>
+              <p>{{ review.review }}</p>
+            </article>
+          </div>
+        </div>
+        <p v-else class="tab-copy">{{ product.shipping_information || 'Free Nairobi delivery above KES 50,000. County delivery is estimated at checkout and shared with tracking details after dispatch.' }}</p>
       </div>
     </div>
   </section>

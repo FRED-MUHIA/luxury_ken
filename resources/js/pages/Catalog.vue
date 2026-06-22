@@ -1,21 +1,28 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import api from '../api';
 import ProductCard from '../components/ProductCard.vue';
+import { onStorefrontUpdate } from '../storefrontSync';
 import { useShopStore } from '../stores/shop';
 
 const route = useRoute();
 const shop = useShopStore();
 const products = ref({ data: [] });
 const filters = ref({ brand: '', min_price: '', max_price: '', availability: '', rating: '', type: '', sort: 'newest' });
+let stopStorefrontSync;
 
 async function load(page = 1) {
   const params = { ...filters.value, page, q: route.query.q, category: route.params.slug };
   products.value = (await api.get('/products', { params })).data;
 }
 
-onMounted(async () => { await shop.loadMeta(); await load(); });
+onMounted(async () => {
+  await shop.loadMeta();
+  await load();
+  stopStorefrontSync = onStorefrontUpdate(() => load(products.value.current_page || 1));
+});
+onUnmounted(() => stopStorefrontSync?.());
 watch(() => [route.params.slug, route.query.q], () => load());
 </script>
 

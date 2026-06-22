@@ -17,6 +17,8 @@ class PageBuilderController extends Controller
     {
         $data = $request->validate([
             'header' => ['required', 'array'],
+            'header.logo' => ['nullable', 'string', 'max:2048'],
+            'header.favicon' => ['nullable', 'string', 'max:2048'],
             'header.topbar_text' => ['required', 'string', 'max:255'],
             'header.phone_label' => ['required', 'string', 'max:80'],
             'header.phone' => ['required', 'string', 'max:40'],
@@ -39,6 +41,8 @@ class PageBuilderController extends Controller
             'home.featured_categories_link' => ['required', 'string', 'max:80'],
             'home.best_sellers_title' => ['required', 'string', 'max:120'],
             'home.best_sellers_link' => ['required', 'string', 'max:80'],
+            'home.best_seller_product_ids' => ['nullable', 'array', 'max:8'],
+            'home.best_seller_product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
             'home.offers_title' => ['required', 'string', 'max:120'],
             'home.offers_label' => ['required', 'string', 'max:120'],
             'home.new_arrivals_title' => ['required', 'string', 'max:120'],
