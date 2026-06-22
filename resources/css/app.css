@@ -456,7 +456,7 @@
   .search-wrap select, .search-wrap input, .search-wrap button { @apply h-12; }
   .suggestions { @apply top-14; }
   .navline { @apply gap-4 overflow-x-auto px-4 py-2; font-size: 0.9375rem; }
-  .nav-dropdown { @apply fixed left-4 right-4 top-44 mt-0 max-h-[60vh] w-auto overflow-y-auto; }
+  .nav-dropdown { @apply max-h-[60vh] w-80 overflow-y-auto; }
   .hero { min-height: 680px; }
   .hero-content { @apply px-5; min-height: 630px; }
   .hero-mini-logo { @apply mb-5; }
@@ -491,7 +491,7 @@
   .signin-block strong { @apply text-sm; }
   .signin-block { @apply max-w-[180px]; }
   .navline { @apply justify-start gap-4 overflow-x-auto; font-size: 0.9375rem; }
-  .nav-dropdown { @apply top-56; }
+  .nav-dropdown { @apply w-72; }
   .hero { min-height: 640px; }
   .hero-content { @apply pt-6; min-height: 590px; }
   .hero-copy { @apply px-4; }
