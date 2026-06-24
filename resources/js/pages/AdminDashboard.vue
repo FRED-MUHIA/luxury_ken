@@ -610,6 +610,14 @@ function removeBuilderLink(list, index) {
   list.splice(index, 1);
 }
 
+function moveBuilderLink(list, index, direction) {
+  const targetIndex = index + direction;
+  if (targetIndex < 0 || targetIndex >= list.length) return;
+
+  const [link] = list.splice(index, 1);
+  list.splice(targetIndex, 0, link);
+}
+
 async function savePageBuilder() {
   clearMessages();
   pageBuilderSaving.value = true;
@@ -1087,7 +1095,7 @@ function clearMessages() {
           </div>
 
           <div class="repeat-head">
-            <h3>Navigation Links</h3>
+            <div><h3>Navigation Links</h3><small>Use the arrows to set the storefront menu order.</small></div>
             <button type="button" class="btn-light" @click="addBuilderLink(pageBuilder.header.nav_links, { icon: 'fa-solid fa-circle' })">Add Nav Link</button>
           </div>
           <div v-for="(link, index) in pageBuilder.header.nav_links" :key="index" class="builder-link-row nav-link-row">
@@ -1095,6 +1103,10 @@ function clearMessages() {
             <input v-model="link.url" placeholder="/category/printers">
             <input v-model="link.icon" placeholder="fa-solid fa-print">
             <label><input v-model="link.dropdown" type="checkbox"> Dropdown</label>
+            <div class="menu-order-controls" :aria-label="`Reorder ${link.label || 'menu item'}`">
+              <button type="button" class="btn-light" :disabled="index === 0" title="Move up" @click="moveBuilderLink(pageBuilder.header.nav_links, index, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+              <button type="button" class="btn-light" :disabled="index === pageBuilder.header.nav_links.length - 1" title="Move down" @click="moveBuilderLink(pageBuilder.header.nav_links, index, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+            </div>
             <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.header.nav_links, index)">Remove</button>
           </div>
         </form>
