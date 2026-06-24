@@ -41,6 +41,39 @@ class PageBuilderBrandingTest extends TestCase
         }
     }
 
+    public function test_admin_can_upload_a_safe_svg_brand_logo(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><rect width="20" height="20" fill="#0b6ea8"/></svg>';
+        $path = null;
+
+        try {
+            $response = $this->post('/api/admin/uploads/images', [
+                'image' => UploadedFile::fake()->createWithContent('brand.svg', $svg),
+                'folder' => 'brands',
+            ])->assertCreated();
+
+            $path = public_path($response->json('path'));
+            $this->assertStringEndsWith('.svg', $path);
+            $this->assertFileExists($path);
+        } finally {
+            if ($path && is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    public function test_svg_upload_rejects_executable_content(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+
+        $this->post('/api/admin/uploads/images', [
+            'image' => UploadedFile::fake()->createWithContent('unsafe.svg', $svg),
+            'folder' => 'brands',
+        ])->assertSessionHasErrors('image');
+    }
+
     public function test_page_builder_changes_are_saved_across_all_sections(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'admin']));

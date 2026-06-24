@@ -378,7 +378,7 @@ async function uploadImage(event, folder, setUrl) {
     setUrl(data.url);
     notice.value = 'Image uploaded. Save this form to publish the change.';
   } catch (err) {
-    error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP, GIF or ICO under 5MB.';
+    error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP, GIF, SVG, AVIF, BMP or ICO under 10MB.';
   } finally {
     event.target.value = '';
   }
@@ -1083,9 +1083,9 @@ function clearMessages() {
           </div>
           <div class="form-grid">
             <label>Logo URL<input v-model="pageBuilder.header.logo" placeholder="Upload or enter an image URL"></label>
-            <label>Upload Logo<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.logo = url))"></label>
+            <label>Upload Logo<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.logo = url))"></label>
             <label>Favicon URL<input v-model="pageBuilder.header.favicon" placeholder="Upload or enter an icon URL"></label>
-            <label>Upload Favicon<input type="file" accept=".ico,image/x-icon,image/png,image/webp" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.favicon = url))"></label>
+            <label>Upload Favicon<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'branding', (url) => (pageBuilder.header.favicon = url))"></label>
             <div v-if="pageBuilder.header.logo" class="branding-preview">
               <span>Logo preview</span>
               <img :src="pageBuilder.header.logo" alt="Uploaded logo preview">
@@ -1343,7 +1343,7 @@ function clearMessages() {
           <div class="form-grid">
             <label>Poster Title<input v-model="posterForm.title" required placeholder="June office deals"></label>
             <label>Poster Image URL<input v-model="posterForm.image" required placeholder="Upload or enter an image URL"></label>
-            <label>Upload Poster<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadImage($event, 'posters', (url) => (posterForm.image = url))"></label>
+            <label>Upload Poster<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'posters', (url) => (posterForm.image = url))"></label>
             <label>Destination Link<input v-model="posterForm.link_url" placeholder="/shop or https://..."></label>
             <label>Starts At<input v-model="posterForm.starts_at" type="datetime-local" required></label>
             <label>Ends At<input v-model="posterForm.ends_at" type="datetime-local" required></label>
