@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import api from '../api';
 import { publishStorefrontUpdate } from '../storefrontSync';
 import { useShopStore } from '../stores/shop';
@@ -19,6 +19,7 @@ const brands = ref([]);
 const editingId = ref(null);
 const editingCategoryId = ref(null);
 const editingBrandId = ref(null);
+const brandEditor = ref(null);
 const editingBannerId = ref(null);
 const editingClientId = ref(null);
 const savingBanner = ref(false);
@@ -451,6 +452,11 @@ function resetBrand() {
   });
 }
 
+function startNewBrand() {
+  resetBrand();
+  nextTick(() => brandEditor.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+
 function editBrand(brand) {
   editingBrandId.value = brand.id;
   Object.assign(brandForm, {
@@ -461,6 +467,7 @@ function editBrand(brand) {
     status: Boolean(brand.status),
   });
   tab.value = 'catalogues';
+  nextTick(() => brandEditor.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 
 async function saveBrand() {
@@ -1218,7 +1225,7 @@ function clearMessages() {
           <button class="btn-primary">{{ editingCategoryId ? 'Update Category' : 'Add Category' }}</button>
         </form>
 
-        <form class="admin-panel catalogue-editor" @submit.prevent="saveBrand">
+        <form ref="brandEditor" class="admin-panel catalogue-editor" @submit.prevent="saveBrand">
           <div class="panel-head">
             <h2>{{ editingBrandId ? 'Edit Brand' : 'Add Brand' }}</h2>
             <button type="button" class="btn-light" @click="resetBrand">Reset</button>
@@ -1245,7 +1252,10 @@ function clearMessages() {
         </div>
 
         <div class="admin-panel">
-          <h2>Brands</h2>
+          <div class="panel-head">
+            <h2>Brands</h2>
+            <button class="btn-primary" type="button" @click="startNewBrand"><i class="fa-solid fa-plus"></i> Add New Brand</button>
+          </div>
           <article v-for="brand in catalogueBrands.data" :key="brand.id" class="admin-list-row">
             <img :src="brand.logo" :alt="brand.name">
             <div><strong>{{ brand.name }}</strong><small>{{ brand.slug }} · {{ brand.products_count || 0 }} products · {{ brand.status ? 'Active' : 'Hidden' }}</small></div>
