@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
-use App\Models\FlashSale;
 use App\Models\Product;
+use App\Models\PromotionalPoster;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use Illuminate\Support\Facades\Cache;
@@ -47,7 +47,12 @@ class HomeController extends Controller
                 'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
                 'best_sellers' => $bestSellers,
                 'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),
-                'special_offers' => FlashSale::where('active', true)->where('ends_at', '>', now())->with('product.images', 'product.brand')->limit(6)->get(),
+                'special_offers' => PromotionalPoster::where('active', true)
+                    ->where('starts_at', '<=', now())
+                    ->where('ends_at', '>', now())
+                    ->orderBy('sort_order')
+                    ->limit(6)
+                    ->get(),
                 'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
                 'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
                 'content' => $content,

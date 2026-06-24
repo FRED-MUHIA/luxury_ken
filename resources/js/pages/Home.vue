@@ -121,14 +121,20 @@ onUnmounted(() => {
     <div class="section-head"><h2>{{ content.best_sellers_title || 'Best Selling Products' }}</h2><RouterLink to="/shop?sort=best_selling">{{ content.best_sellers_link || 'Browse deals' }}</RouterLink></div>
     <div class="product-grid"><ProductCard v-for="product in data.best_sellers" :key="product.id" :product="product" /></div>
   </section>
-  <section class="band">
+  <section v-if="data.special_offers.length" class="band">
     <div class="container">
       <div class="section-head"><h2>{{ content.offers_title || 'Special Offers' }}</h2><span>{{ content.offers_label || 'Countdown promotions' }}</span></div>
       <div class="offer-grid">
-        <article v-for="offer in data.special_offers" :key="offer.id" class="offer-card">
-          <img :src="offer.product.primary_image" :alt="offer.product.name">
-          <div><p>Ends {{ new Date(offer.ends_at).toLocaleDateString() }}</p><h3>{{ offer.product.name }}</h3><RouterLink :to="`/product/${offer.product.slug}`">Claim offer</RouterLink></div>
-        </article>
+        <component
+          :is="offer.link_url ? 'a' : 'article'"
+          v-for="offer in data.special_offers"
+          :key="offer.id"
+          class="offer-poster"
+          :href="offer.link_url || undefined"
+          :aria-label="offer.link_url ? offer.title : undefined"
+        >
+          <img :src="offer.image" :alt="offer.title" loading="lazy">
+        </component>
       </div>
     </div>
   </section>

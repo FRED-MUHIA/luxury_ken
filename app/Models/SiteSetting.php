@@ -38,6 +38,7 @@ class SiteSetting extends Model
                 'search_placeholder' => 'Search printers, laptops, SKU, brand...',
                 'tagline' => 'Office Solutions',
                 'nav_links' => [
+                    ['label' => 'Shop', 'url' => '/shop', 'icon' => 'fa-solid fa-store', 'dropdown' => false],
                     ['label' => 'Printers', 'url' => '/category/printers', 'icon' => 'fa-solid fa-print', 'dropdown' => true],
                     ['label' => 'Laptops', 'url' => '/category/laptops', 'icon' => 'fa-solid fa-laptop', 'dropdown' => true],
                     ['label' => 'Desktops', 'url' => '/category/desktops', 'icon' => 'fa-solid fa-desktop', 'dropdown' => true],

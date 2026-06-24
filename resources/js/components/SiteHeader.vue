@@ -13,6 +13,7 @@ const navProducts = ref({});
 const dropdownPos = reactive({ top: 'auto', left: 'auto', width: 'auto' });
 let timer;
 const fallbackNav = [
+  { label: 'Shop', url: '/shop', icon: 'fa-solid fa-store', dropdown: false },
   { label: 'Printers', url: '/category/printers', icon: 'fa-solid fa-print', dropdown: true },
   { label: 'Laptops', url: '/category/laptops', icon: 'fa-solid fa-laptop', dropdown: true },
   { label: 'Desktops', url: '/category/desktops', icon: 'fa-solid fa-desktop', dropdown: true },
@@ -71,9 +72,10 @@ function search() {
 function onNavEnter(event, label) {
   if (window.innerWidth > 900) return;
   const rect = event.currentTarget.getBoundingClientRect();
+  const width = Math.min(Math.max(rect.width, 320), window.innerWidth - 24);
   dropdownPos.top = `${rect.bottom}px`;
-  dropdownPos.left = `${rect.left}px`;
-  dropdownPos.width = `${Math.max(rect.width, 320)}px`;
+  dropdownPos.left = `${Math.min(Math.max(rect.left, 12), window.innerWidth - width - 12)}px`;
+  dropdownPos.width = `${width}px`;
 }
 
 function dropdownStyle(label) {
