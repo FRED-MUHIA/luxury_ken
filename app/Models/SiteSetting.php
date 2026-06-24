@@ -15,13 +15,24 @@ class SiteSetting extends Model
     {
         $stored = static::where('key', 'page_builder')->first()?->value ?? [];
 
-        return array_replace_recursive(static::pageBuilderDefaults(), $stored);
+        return static::mergePageBuilder($stored);
     }
 
     public static function savePageBuilder(array $value): array
     {
-        $merged = array_replace_recursive(static::pageBuilderDefaults(), Arr::only($value, ['header', 'home', 'footer']));
+        $merged = static::mergePageBuilder(Arr::only($value, ['header', 'home', 'footer']));
         static::updateOrCreate(['key' => 'page_builder'], ['value' => $merged]);
+
+        return $merged;
+    }
+
+    private static function mergePageBuilder(array $value): array
+    {
+        $merged = static::pageBuilderDefaults();
+
+        foreach (['header', 'home', 'footer'] as $section) {
+            $merged[$section] = array_replace($merged[$section], $value[$section] ?? []);
+        }
 
         return $merged;
     }

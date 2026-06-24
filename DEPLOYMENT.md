@@ -74,6 +74,17 @@ For Apache, point the virtual host document root to `public/` and enable `mod_re
 
 ## Operations
 
+- After every code update, run the release commands below before serving the new version. Pulling code without running migrations can leave the database schema behind and cause API failures.
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
 - Run `php artisan queue:work --tries=3` under Supervisor.
 - Run the scheduler every minute: `* * * * * cd /var/www/corelix && php artisan schedule:run >> /dev/null 2>&1`.
 - Configure real merchant credentials by replacing the stub logic in `App\Services\PaymentGatewayService`.

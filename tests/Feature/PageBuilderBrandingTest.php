@@ -67,4 +67,28 @@ class PageBuilderBrandingTest extends TestCase
             ->assertJsonPath('home.best_sellers_title', 'Popular Office Products')
             ->assertJsonPath('footer.newsletter_title', 'Get Store Updates');
     }
+
+    public function test_navigation_links_are_published_exactly_as_configured(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'admin']));
+
+        $settings = SiteSetting::pageBuilderDefaults();
+        $settings['header']['nav_links'] = [
+            ['label' => 'All Products', 'url' => '/shop', 'icon' => 'fa-solid fa-store', 'dropdown' => false],
+            ['label' => 'Office Printers', 'url' => '/category/printers', 'icon' => 'fa-solid fa-print', 'dropdown' => false],
+        ];
+
+        $this->putJson('/api/admin/page-builder', $settings)
+            ->assertOk()
+            ->assertJsonCount(2, 'header.nav_links')
+            ->assertJsonPath('header.nav_links.0.label', 'All Products')
+            ->assertJsonPath('header.nav_links.1.label', 'Office Printers')
+            ->assertJsonPath('header.nav_links.1.dropdown', false);
+
+        $this->getJson('/api/site-content')
+            ->assertOk()
+            ->assertJsonCount(2, 'header.nav_links')
+            ->assertJsonPath('header.nav_links.0.url', '/shop')
+            ->assertJsonPath('header.nav_links.1.dropdown', false);
+    }
 }

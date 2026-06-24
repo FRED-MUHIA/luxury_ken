@@ -11,6 +11,7 @@ use App\Models\PromotionalPoster;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
 {
@@ -18,6 +19,14 @@ class HomeController extends Controller
     {
         $data = Cache::remember('home_page_data', 3600, function () {
             $content = SiteSetting::pageBuilder();
+            $specialOffers = Schema::hasTable('promotional_posters')
+                ? PromotionalPoster::where('active', true)
+                    ->where('starts_at', '<=', now())
+                    ->where('ends_at', '>', now())
+                    ->orderBy('sort_order')
+                    ->limit(6)
+                    ->get()
+                : collect();
             $selectedBestSellerIds = collect($content['home']['best_seller_product_ids'] ?? [])
                 ->map(fn ($id) => (int) $id)
                 ->filter()
@@ -47,12 +56,7 @@ class HomeController extends Controller
                 'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
                 'best_sellers' => $bestSellers,
                 'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),
-                'special_offers' => PromotionalPoster::where('active', true)
-                    ->where('starts_at', '<=', now())
-                    ->where('ends_at', '>', now())
-                    ->orderBy('sort_order')
-                    ->limit(6)
-                    ->get(),
+                'special_offers' => $specialOffers,
                 'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
                 'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
                 'content' => $content,

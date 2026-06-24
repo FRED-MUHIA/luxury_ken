@@ -41,7 +41,7 @@ function categorySlugFromUrl(url = '') {
 async function loadNavProducts() {
   const categoryLinks = navLinks.value
     .map((link) => ({ ...link, slug: categorySlugFromUrl(link.url) }))
-    .filter((link) => link.slug);
+    .filter((link) => link.dropdown && link.slug);
 
   const responses = await Promise.all(categoryLinks.map(async (link) => {
     const { data } = await api.get('/products', { params: { category: link.slug, per_page: 5, sort: 'popular' } });
@@ -125,9 +125,9 @@ function dropdownStyle(label) {
     <nav class="navline">
       <div v-for="link in navLinks" :key="`${link.label}-${link.url}`" class="nav-item" ref="navItems" @mouseenter="onNavEnter($event, link.label)">
         <RouterLink class="nav-parent" :to="link.url">
-          <i :class="link.icon || 'fa-solid fa-circle'"></i> {{ link.label }} <i v-if="(navProducts[categorySlugFromUrl(link.url)] || []).length" class="fa-solid fa-chevron-down"></i>
+          <i :class="link.icon || 'fa-solid fa-circle'"></i> {{ link.label }} <i v-if="link.dropdown && (navProducts[categorySlugFromUrl(link.url)] || []).length" class="fa-solid fa-chevron-down"></i>
         </RouterLink>
-        <div v-if="(navProducts[categorySlugFromUrl(link.url)] || []).length" class="nav-dropdown" :style="dropdownStyle(link.label)">
+        <div v-if="link.dropdown && (navProducts[categorySlugFromUrl(link.url)] || []).length" class="nav-dropdown" :style="dropdownStyle(link.label)">
           <RouterLink v-for="product in navProducts[categorySlugFromUrl(link.url)]" :key="product.id" :to="`/product/${product.slug}`" class="nav-product">
             <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
             <span>
