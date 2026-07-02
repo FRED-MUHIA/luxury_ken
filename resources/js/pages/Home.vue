@@ -138,6 +138,19 @@ onUnmounted(() => {
       </div>
     </div>
   </section>
+  <section class="homepage-offer-banner" aria-label="20 percent off selected items">
+    <img :src="'/images/banners/printing-offer-20.png'" alt="" aria-hidden="true" loading="lazy">
+    <div class="homepage-offer-copy">
+      <p>Get discounts on selected items</p>
+      <h2>Big Offer</h2>
+      <RouterLink class="homepage-offer-button" to="/shop">Shop Now</RouterLink>
+    </div>
+    <div class="homepage-offer-badge" aria-hidden="true">
+      <span>Up to</span>
+      <strong>20%</strong>
+      <span>Off</span>
+    </div>
+  </section>
   <section class="container section">
     <div class="section-head"><h2>{{ content.new_arrivals_title || 'New Arrivals' }}</h2><RouterLink to="/shop?sort=newest">{{ content.new_arrivals_link || 'Newest stock' }}</RouterLink></div>
     <div class="carousel-row"><ProductCard v-for="product in data.new_arrivals" :key="product.id" :product="product" /></div>

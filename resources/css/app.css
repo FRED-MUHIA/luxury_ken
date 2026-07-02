@@ -159,6 +159,17 @@
   .offer-poster { @apply block overflow-hidden bg-white shadow-lg transition-transform duration-200; border-radius: 8px; }
   .offer-poster:hover { transform: translateY(-3px); }
   .offer-poster img { @apply block h-auto w-full object-contain; }
+  .homepage-offer-banner { @apply relative isolate my-2 min-h-72 w-full overflow-hidden bg-slate-950; }
+  .homepage-offer-banner img { @apply absolute inset-0 z-0 h-full w-full object-cover; object-position: center; }
+  .homepage-offer-banner::after { content: ""; @apply absolute inset-0 z-0; background: linear-gradient(90deg, rgb(0 38 108 / 0.14), rgb(0 76 153 / 0.08) 44%, rgb(255 255 255 / 0.05) 68%); }
+  .homepage-offer-copy { @apply relative z-10 flex min-h-72 w-full max-w-7xl flex-col justify-center px-4 py-10 text-white sm:px-6 lg:px-24; }
+  .homepage-offer-copy p { @apply max-w-lg text-base font-extrabold uppercase tracking-[0.16em]; color: #f8e71c; }
+  .homepage-offer-copy h2 { @apply my-4 max-w-2xl text-5xl font-black uppercase leading-none text-white md:text-7xl; }
+  .homepage-offer-button { @apply inline-flex min-h-10 w-max items-center justify-center px-8 text-base font-bold uppercase text-slate-950; border-radius: 999px; background: #f8e71c; }
+  .homepage-offer-button:hover { background: #fff266; }
+  .homepage-offer-badge { @apply absolute z-10 grid h-32 w-32 place-items-center rounded-full text-center font-black uppercase text-black shadow-2xl; left: min(51vw, 930px); top: 50%; transform: translateY(-50%); background: #f8e71c; }
+  .homepage-offer-badge span { @apply block text-sm leading-none tracking-[0.12em]; }
+  .homepage-offer-badge strong { @apply block text-5xl leading-none; }
   .carousel-row { @apply grid auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2; }
   .brand-strip { @apply grid grid-cols-2 gap-2 border border-slate-200 bg-white p-4 sm:grid-cols-5; border-radius: 8px; }
   .brand-tile { @apply grid h-20 place-items-center gap-2 border border-slate-100 bg-white px-4 py-3 text-sm font-semibold text-slate-700; border-radius: 6px; }
@@ -492,6 +503,9 @@
   .hero-mini-logo small { @apply text-base; }
   .hero-products img { @apply h-auto w-[84%]; }
   .device-card { @apply h-24 w-24 min-w-0 p-2 text-xs; }
+  .homepage-offer-copy { @apply px-8; }
+  .homepage-offer-badge { @apply h-28 w-28; left: min(48vw, 520px); }
+  .homepage-offer-badge strong { @apply text-4xl; }
   .catalog { @apply grid-cols-1; }
   .filters { @apply grid gap-3 sm:grid-cols-2; }
   .filters h2 { @apply sm:col-span-2; }
@@ -537,6 +551,16 @@
   .section-head { @apply items-start; }
   .product-grid { @apply grid-cols-2; }
   .offer-grid { @apply grid-cols-1; }
+  .homepage-offer-banner { @apply min-h-64; }
+  .homepage-offer-banner img { object-position: 58% center; }
+  .homepage-offer-banner::after { background: linear-gradient(90deg, rgb(0 25 78 / 0.42), rgb(0 65 150 / 0.18) 56%, rgb(255 255 255 / 0.02)); }
+  .homepage-offer-copy { @apply min-h-64 px-5 py-8; }
+  .homepage-offer-copy p { @apply text-sm; }
+  .homepage-offer-copy h2 { @apply text-4xl; }
+  .homepage-offer-button { @apply px-6 text-sm; }
+  .homepage-offer-badge { @apply right-5 left-auto h-24 w-24; }
+  .homepage-offer-badge span { @apply text-xs; }
+  .homepage-offer-badge strong { @apply text-3xl; }
   .brand-strip { @apply grid-cols-2; }
   .testimonial-grid { @apply grid-cols-1; }
   .compare-grid { @apply grid-cols-1; }
@@ -573,6 +597,14 @@
   .device-card { @apply h-14 w-14 min-w-0 p-2 text-[11px] shadow-lg; }
   .device-card i { @apply text-lg; }
   .hero-next-title { @apply text-3xl; }
+  .homepage-offer-banner { @apply min-h-80; }
+  .homepage-offer-banner img { object-position: 64% center; }
+  .homepage-offer-banner::after { background: linear-gradient(90deg, rgb(0 22 72 / 0.62), rgb(0 59 138 / 0.34) 58%, rgb(255 255 255 / 0.02)); }
+  .homepage-offer-copy { @apply min-h-80 max-w-[72%] justify-end py-6; }
+  .homepage-offer-copy p { @apply text-xs; }
+  .homepage-offer-copy h2 { @apply my-3 text-3xl; }
+  .homepage-offer-badge { @apply right-3 top-4 h-20 w-20; transform: none; }
+  .homepage-offer-badge strong { @apply text-2xl; }
   .category-grid { @apply grid-cols-2 gap-2; }
   .category-card { @apply p-2; }
   .category-card img { @apply h-20; }
@@ -609,6 +641,12 @@
   .hero-content h1 { font-size: 1.65rem; }
   .hero-content h2 { font-size: 1.2rem; }
   .hero-content p { font-size: 0.95rem; }
+  .homepage-offer-copy { @apply max-w-[78%]; }
+  .homepage-offer-copy h2 { font-size: 1.8rem; }
+  .homepage-offer-button { @apply min-h-9 px-5 text-xs; }
+  .homepage-offer-badge { @apply h-18 w-18; }
+  .homepage-offer-badge span { font-size: 0.65rem; }
+  .homepage-offer-badge strong { font-size: 1.35rem; }
   .hero-products img { @apply h-auto; }
   .device-card span { @apply hidden; }
   .device-card { @apply h-12 w-12 min-w-0 p-2; }
