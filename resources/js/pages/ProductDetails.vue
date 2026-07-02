@@ -109,7 +109,7 @@ onUnmounted(() => stopStorefrontSync?.());
       <p class="price">{{ shop.money(product.effective_price) }} <s v-if="product.sale_price">{{ shop.money(product.price) }}</s></p>
       <p>{{ product.short_description }}</p>
       <p class="stock">{{ product.stock_status }}</p>
-      <div class="detail-actions"><button class="btn-primary" @click="shop.addToCart(product)"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button><RouterLink class="btn-dark" to="/checkout">Buy Now</RouterLink><button class="icon-btn"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
+      <div class="detail-actions"><a class="btn-whatsapp" :href="shop.productWhatsAppUrl(product)" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp Buy Now</a><button class="icon-btn"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
       <div class="tabs"><button v-for="name in ['description','specifications','reviews','shipping']" :key="name" :class="{ active: tab === name }" @click="tab = name">{{ name }}</button></div>
       <div class="tab-body">
         <p v-if="tab === 'description'" class="tab-copy">{{ product.description || 'Product description coming soon.' }}</p>

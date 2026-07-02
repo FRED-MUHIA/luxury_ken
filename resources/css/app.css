@@ -129,10 +129,12 @@
   .hero-arrow-left { @apply left-8; }
   .hero-arrow-right { @apply right-8; }
   .hero-next-title { @apply absolute bottom-2 left-1/2 -translate-x-1/2 text-center text-4xl font-medium md:text-5xl; color: var(--corelix-green); }
-  .hero-btn, .btn-primary, .btn-dark { @apply inline-flex min-h-10 items-center gap-2 px-3 text-sm font-semibold; border-radius: 6px; }
+  .hero-btn, .btn-primary, .btn-dark, .btn-whatsapp { @apply inline-flex min-h-10 items-center gap-2 px-3 text-sm font-semibold; border-radius: 6px; }
   .hero-btn, .btn-primary { @apply text-white; background: linear-gradient(135deg, var(--corelix-blue), var(--corelix-deep-green)); }
   .hero-btn:hover, .btn-primary:hover { filter: brightness(0.92); }
   .btn-dark { @apply bg-slate-950 text-white hover:bg-slate-800; }
+  .btn-whatsapp { @apply text-white; background: #128c7e; }
+  .btn-whatsapp:hover { background: #0f7a6f; }
   .section-head { @apply mb-5 flex flex-wrap items-center justify-between gap-3; }
   .section-head a, .section-head span { @apply text-sm font-semibold; color: var(--corelix-blue); }
   .category-grid { @apply grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6; }

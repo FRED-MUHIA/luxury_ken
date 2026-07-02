@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia';
 import api from '../api';
 
+const SELLER_WHATSAPP_NUMBER = '254715725901';
+
 export const useShopStore = defineStore('shop', {
   state: () => ({
     categories: [],
@@ -17,6 +19,52 @@ export const useShopStore = defineStore('shop', {
   actions: {
     money(value) {
       return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(value || 0));
+    },
+    whatsappUrl(message) {
+      return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    },
+    productWhatsAppUrl(product, quantity = 1) {
+      const lines = [
+        'Hello CORELIX, I would like to buy this product:',
+        `Product: ${product.name}`,
+        `SKU: ${product.sku}`,
+        `Quantity: ${quantity}`,
+        `Price: ${this.money(product.effective_price)}`,
+        `Page: ${window.location.href}`,
+      ];
+
+      return this.whatsappUrl(lines.filter(Boolean).join('\n'));
+    },
+    orderWhatsAppUrl(order) {
+      const items = (order.items || []).map((item) => {
+        const product = item.product_name || item.product?.name || 'Product';
+        const sku = item.sku ? ` (${item.sku})` : '';
+        return `- ${product}${sku} x ${item.quantity}: ${this.money(item.total)}`;
+      });
+      const address = [order.address, order.city, order.county, order.postal_code].filter(Boolean).join(', ');
+      const lines = [
+        'Hello CORELIX, a new order has been placed:',
+        `Order: ${order.order_number}`,
+        `Customer: ${order.full_name}`,
+        `Phone: ${order.phone}`,
+        `Email: ${order.email}`,
+        `Address: ${address}`,
+        '',
+        'Products:',
+        ...items,
+        '',
+        `Subtotal: ${this.money(order.subtotal)}`,
+        `Shipping: ${this.money(order.shipping_total)}`,
+        `Discount: ${this.money(order.discount_total)}`,
+        `Total: ${this.money(order.total)}`,
+        `Payment: ${String(order.payment_method || '').replaceAll('_', ' ')}`,
+      ];
+
+      return this.whatsappUrl(lines.filter((line) => line !== null && line !== undefined).join('\n'));
+    },
+    openWhatsApp(url) {
+      const opened = window.open(url, '_blank', 'noopener');
+      if (!opened) window.location.href = url;
     },
     async loadMeta() {
       const [categories, brands] = await Promise.all([api.get('/categories'), api.get('/brands')]);
