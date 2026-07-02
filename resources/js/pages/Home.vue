@@ -139,7 +139,7 @@ onUnmounted(() => {
     </div>
   </section>
   <section class="homepage-offer-banner" aria-label="20 percent off selected items">
-    <img :src="'/images/banners/printing-offer-20.png'" alt="" aria-hidden="true" loading="lazy">
+    <img :src="'/images/banners/printing-offer-20-corelix.png'" alt="" aria-hidden="true" loading="lazy">
     <div class="homepage-offer-copy">
       <p>Get discounts on selected items</p>
       <h2>Big Offer</h2>

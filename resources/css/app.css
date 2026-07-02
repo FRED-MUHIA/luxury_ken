@@ -163,11 +163,11 @@
   .homepage-offer-banner img { @apply absolute inset-0 z-0 h-full w-full object-cover; object-position: center; }
   .homepage-offer-banner::after { content: ""; @apply absolute inset-0 z-0; background: linear-gradient(90deg, rgb(0 38 108 / 0.14), rgb(0 76 153 / 0.08) 44%, rgb(255 255 255 / 0.05) 68%); }
   .homepage-offer-copy { @apply relative z-10 flex min-h-56 w-full max-w-7xl flex-col justify-center px-4 py-6 text-white sm:px-6 lg:px-24; }
-  .homepage-offer-copy p { @apply max-w-lg text-base font-extrabold uppercase tracking-[0.16em]; color: #f8e71c; }
+  .homepage-offer-copy p { @apply max-w-lg text-base font-extrabold uppercase tracking-[0.16em]; color: var(--corelix-green); }
   .homepage-offer-copy h2 { @apply my-3 max-w-2xl text-4xl font-black uppercase leading-none text-white md:text-6xl; }
-  .homepage-offer-button { @apply inline-flex min-h-10 w-max items-center justify-center px-8 text-base font-bold uppercase text-slate-950; border-radius: 999px; background: #f8e71c; }
-  .homepage-offer-button:hover { background: #fff266; }
-  .homepage-offer-badge { @apply absolute z-10 grid h-28 w-28 place-items-center rounded-full text-center font-black uppercase text-black shadow-2xl; left: min(51vw, 930px); top: 50%; transform: translateY(-50%); background: #f8e71c; }
+  .homepage-offer-button { @apply inline-flex min-h-10 w-max items-center justify-center px-8 text-base font-bold uppercase text-white; border-radius: 999px; background: linear-gradient(135deg, var(--corelix-blue), var(--corelix-deep-green)); }
+  .homepage-offer-button:hover { filter: brightness(0.92); }
+  .homepage-offer-badge { @apply absolute z-10 grid h-28 w-28 place-items-center rounded-full text-center font-black uppercase shadow-2xl; left: min(51vw, 930px); top: 50%; transform: translateY(-50%); background: var(--corelix-green); color: var(--corelix-navy); }
   .homepage-offer-badge span { @apply block text-sm leading-none tracking-[0.12em]; }
   .homepage-offer-badge strong { @apply block text-4xl leading-none; }
   .carousel-row { @apply grid auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2; }
