@@ -1175,9 +1175,9 @@ function clearMessages() {
             <label>Hero Button Text<input v-model="pageBuilder.home.hero_button_text" required></label>
             <label>Featured Categories Title<input v-model="pageBuilder.home.featured_categories_title" required></label>
             <label>Featured Categories Link<input v-model="pageBuilder.home.featured_categories_link" required></label>
-            <label>Best Sellers Title<input v-model="pageBuilder.home.best_sellers_title" required></label>
-            <label>Best Sellers Link<input v-model="pageBuilder.home.best_sellers_link" required></label>
-            <label>Best Sellers Destination<input v-model="pageBuilder.home.best_sellers_url"></label>
+            <label>Trending Styles Heading<input v-model="pageBuilder.home.best_sellers_title" required></label>
+            <label>Trending Styles Link Text<input v-model="pageBuilder.home.best_sellers_link" required></label>
+            <label>Trending Styles Link Destination<input v-model="pageBuilder.home.best_sellers_url"></label>
             <label>Offers Title<input v-model="pageBuilder.home.offers_title" required></label>
             <label>Offers Eyebrow<input v-model="pageBuilder.home.offers_label" required></label>
             <label>Offers Link Text<input v-model="pageBuilder.home.offers_link_text"></label>
@@ -1239,8 +1239,8 @@ function clearMessages() {
           </div>
           <div class="homepage-product-picker">
             <div class="repeat-head">
-              <div><h3>Best Selling Products</h3><small>Select up to 8 products. Leave empty to use products with the highest sales.</small></div>
-              <span>{{ pageBuilder.home.best_seller_product_ids.length }}/8 selected</span>
+              <div><h3>Trending Styles Products</h3><small>Select up to four products in the order you want them shown. Leave empty to use products with the highest sales.</small></div>
+              <span>{{ pageBuilder.home.best_seller_product_ids.length }}/4 selected</span>
             </div>
             <p v-if="!products.data?.length" class="empty-state">Add products first, then select them here.</p>
             <label v-for="product in products.data" :key="product.id" class="homepage-product-option">
@@ -1248,7 +1248,7 @@ function clearMessages() {
                 v-model="pageBuilder.home.best_seller_product_ids"
                 type="checkbox"
                 :value="product.id"
-                :disabled="!pageBuilder.home.best_seller_product_ids.includes(product.id) && pageBuilder.home.best_seller_product_ids.length >= 8"
+                :disabled="!pageBuilder.home.best_seller_product_ids.includes(product.id) && pageBuilder.home.best_seller_product_ids.length >= 4"
               >
               <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
               <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>

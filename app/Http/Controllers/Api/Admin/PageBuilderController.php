@@ -54,7 +54,7 @@ class PageBuilderController extends Controller
             'home.best_sellers_title' => ['required', 'string', 'max:120'],
             'home.best_sellers_link' => ['required', 'string', 'max:80'],
             'home.best_sellers_url' => ['nullable', 'string', 'max:255'],
-            'home.best_seller_product_ids' => ['nullable', 'array', 'max:8'],
+            'home.best_seller_product_ids' => ['nullable', 'array', 'max:4'],
             'home.best_seller_product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
             'home.gift_image' => ['nullable', 'string', 'max:2048'],
             'home.gift_eyebrow' => ['nullable', 'string', 'max:120'],

@@ -28,7 +28,7 @@ class HomeController extends Controller
             $selectedBestSellerIds = collect($content['home']['best_seller_product_ids'] ?? [])
                 ->map(fn ($id) => (int) $id)
                 ->filter()
-                ->take(8)
+                ->take(4)
                 ->values();
 
             $bestSellers = Product::active()
@@ -36,7 +36,7 @@ class HomeController extends Controller
                 ->when(
                     $selectedBestSellerIds->isNotEmpty(),
                     fn ($query) => $query->whereIn('id', $selectedBestSellerIds),
-                    fn ($query) => $query->orderByDesc('sold_count')->limit(8)
+                    fn ($query) => $query->orderByDesc('sold_count')->limit(4)
                 )
                 ->get();
 
