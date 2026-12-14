@@ -1259,6 +1259,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
   .home-hero h1 { font-size: clamp(42px, 10vw, 62px); line-height: .98; }
 }
 
+.zoom-img, .thumbs button, .thumbs img { border-radius: 0; }
+
 .store-promo-message { min-height: 1em; display: inline-flex; max-width: min(62vw, 820px); align-items: center; justify-content: center; }
 .store-promo-cursor { height: 1em; margin-left: 2px; border-left: 1px solid #d7bd79; animation: promo-cursor-blink .8s steps(2, start) infinite; }
 @keyframes promo-cursor-blink { to { visibility: hidden; } }
