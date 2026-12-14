@@ -23,10 +23,12 @@ export const useShopStore = defineStore('shop', {
     whatsappUrl(message) {
       return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     },
-    productWhatsAppUrl(product, quantity = 1) {
+    productWhatsAppUrl(product, quantity = 1, options = {}) {
       const lines = [
-        'Hello CORELIX, I would like to buy this product:',
+        'Hello LUXURY, I would like to buy this style:',
         `Product: ${product.name}`,
+        options.size ? `Size: ${options.size}` : null,
+        options.color ? `Color: ${options.color}` : null,
         `SKU: ${product.sku}`,
         `Quantity: ${quantity}`,
         `Price: ${this.money(product.effective_price)}`,
@@ -43,7 +45,7 @@ export const useShopStore = defineStore('shop', {
       });
       const address = [order.address, order.city, order.county, order.postal_code].filter(Boolean).join(', ');
       const lines = [
-        'Hello CORELIX, a new order has been placed:',
+        'Hello LUXURY, a new order has been placed:',
         `Order: ${order.order_number}`,
         `Customer: ${order.full_name}`,
         `Phone: ${order.phone}`,

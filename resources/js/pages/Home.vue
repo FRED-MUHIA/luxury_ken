@@ -5,52 +5,32 @@ import ProductCard from '../components/ProductCard.vue';
 import { onStorefrontUpdate } from '../storefrontSync';
 
 const fallbackData = {
-  banners: [],
-  categories: [],
-  best_sellers: [],
-  new_arrivals: [],
-  special_offers: [],
-  brands: [],
-  testimonials: [],
-  content: {
-    header: { phone: '+254 700 123 456' },
-    home: {
-      hero_subtitle: 'BIHI TOWERS',
-      hero_address: 'along Moi Avenue,\n5th Floor, Shop. No.9',
-      hero_phone_label: 'Call Us/Whatsapp Us:',
-      hero_button_text: 'Shop now',
-      hero_features: [
-        { label: 'Printers', icon: 'fa-solid fa-print' },
-        { label: 'Laptops', icon: 'fa-solid fa-laptop' },
-        { label: 'Networking', icon: 'fa-solid fa-wifi' },
-        { label: 'Toners', icon: 'fa-solid fa-fill-drip' },
-      ],
-    },
-  },
+  banners: [], categories: [], best_sellers: [], new_arrivals: [], special_offers: [], brands: [], testimonials: [],
+  content: { home: { hero_button_text: 'Shop the collection' } },
 };
 
-const withFallbacks = (payload = {}) => {
-  const merged = { ...fallbackData, ...payload };
-  ['banners', 'categories', 'best_sellers', 'new_arrivals', 'brands'].forEach((key) => {
-    if (!Array.isArray(payload[key]) || payload[key].length === 0) {
-      merged[key] = fallbackData[key];
-    }
-  });
-  merged.special_offers = Array.isArray(payload.special_offers) ? payload.special_offers : fallbackData.special_offers;
-  merged.testimonials = Array.isArray(payload.testimonials) ? payload.testimonials : fallbackData.testimonials;
-  merged.content = {
-    ...fallbackData.content,
-    ...(payload.content || {}),
-    header: { ...fallbackData.content.header, ...(payload.content?.header || {}) },
-    home: { ...fallbackData.content.home, ...(payload.content?.home || {}) },
-  };
-  return merged;
-};
+const withFallbacks = (payload = {}) => ({
+  ...fallbackData,
+  ...payload,
+  banners: Array.isArray(payload.banners) ? payload.banners : [],
+  categories: Array.isArray(payload.categories) ? payload.categories : [],
+  best_sellers: Array.isArray(payload.best_sellers) ? payload.best_sellers : [],
+  new_arrivals: Array.isArray(payload.new_arrivals) ? payload.new_arrivals : [],
+  special_offers: Array.isArray(payload.special_offers) ? payload.special_offers : [],
+  brands: Array.isArray(payload.brands) ? payload.brands : [],
+  testimonials: Array.isArray(payload.testimonials) ? payload.testimonials : [],
+  content: { ...fallbackData.content, ...(payload.content || {}), home: { ...fallbackData.content.home, ...(payload.content?.home || {}) } },
+});
 
 const data = ref(withFallbacks());
 const activeSlide = ref(0);
 const content = computed(() => data.value.content?.home || {});
-const heroFeatureClasses = ['printer', 'laptop', 'router', 'toner'];
+const currentBanner = computed(() => data.value.banners[activeSlide.value] || null);
+const heroImage = computed(() => currentBanner.value?.image || '/images/banners/luxury-apparel-hero.jpg');
+const bestSellers = computed(() => data.value.best_sellers.slice(0, 5));
+const arrivals = computed(() => data.value.new_arrivals.slice(0, 5));
+const featuredCategories = computed(() => data.value.categories.slice(0, 8));
+const editorialCategories = computed(() => data.value.categories.slice(0, 2));
 let rotationTimer;
 let stopStorefrontSync;
 
@@ -64,11 +44,16 @@ async function loadHome() {
   }
 }
 
+function setSlide(index) {
+  if (!data.value.banners.length) return;
+  activeSlide.value = (index + data.value.banners.length) % data.value.banners.length;
+}
+
 onMounted(async () => {
   await loadHome();
   stopStorefrontSync = onStorefrontUpdate(loadHome);
   rotationTimer = setInterval(() => {
-    if (data.value.banners.length) activeSlide.value = (activeSlide.value + 1) % data.value.banners.length;
+    if (data.value.banners.length > 1) setSlide(activeSlide.value + 1);
   }, 7000);
 });
 
@@ -79,91 +64,103 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="hero-shell">
-    <div v-if="data.banners.length" class="hero">
-      <button class="hero-arrow hero-arrow-left" @click="activeSlide = activeSlide === 0 ? data.banners.length - 1 : activeSlide - 1" title="Previous slide">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-      <button class="hero-arrow hero-arrow-right" @click="activeSlide = (activeSlide + 1) % data.banners.length" title="Next slide">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-      <Transition name="hero-slide" mode="out-in" appear>
-        <div class="container hero-content" :key="activeSlide">
-        <div class="hero-copy">
-          <h1>{{ data.banners[activeSlide].title }}</h1>
-          <h2>{{ data.banners[activeSlide].subtitle || content.hero_subtitle || 'BIHI TOWERS' }}</h2>
-          <RouterLink :to="data.banners[activeSlide].button_url || '/shop'" class="hero-btn">{{ data.banners[activeSlide].button_text || content.hero_button_text || 'Shop now' }}</RouterLink>
-        </div>
-        <div class="hero-products" aria-hidden="true">
-          <div class="hero-image-wrap">
-            <img :src="data.banners[activeSlide].image" :alt="data.banners[activeSlide].title">
-            <i class="glitter g1"></i><i class="glitter g2"></i><i class="glitter g3"></i><i class="glitter g4"></i>
-            <i class="glitter g5"></i><i class="glitter g6"></i><i class="glitter g7"></i><i class="glitter g8"></i>
-          </div>
-          <div v-for="(feature, index) in content.hero_features" :key="feature.label" class="device-card" :class="heroFeatureClasses[index] || 'printer'">
-            <i :class="feature.icon"></i><span>{{ feature.label }}</span>
-          </div>
+  <div class="store-home">
+    <section class="home-hero" :style="{ '--hero-image': `url('${heroImage}')` }">
+      <div class="home-hero-shade"></div>
+      <div class="home-hero-copy">
+        <p class="home-eyebrow">{{ currentBanner?.subtitle || 'Made to move with you' }}</p>
+        <h1>{{ currentBanner?.title || content.hero_title || 'All about feeling good.' }}</h1>
+        <p class="home-hero-description">{{ content.hero_description || 'Soft layers, considered fits and versatile essentials for wherever the day takes you.' }}</p>
+        <div class="home-hero-actions">
+          <RouterLink class="home-button home-button-light" :to="currentBanner?.button_url || '/shop'">{{ currentBanner?.button_text || content.hero_button_text || 'Shop the collection' }}</RouterLink>
+          <RouterLink class="home-text-link" to="/shop">Explore the collection <span aria-hidden="true">↗</span></RouterLink>
         </div>
       </div>
-      </Transition>
+      <div v-if="data.banners.length > 1" class="home-hero-controls" aria-label="Campaign slides">
+        <button aria-label="Previous campaign" @click="setSlide(activeSlide - 1)">‹</button>
+        <button v-for="(_, index) in data.banners" :key="index" class="home-hero-dot" :class="{ active: index === activeSlide }" :aria-label="`Show campaign ${index + 1}`" @click="setSlide(index)"></button>
+        <button aria-label="Next campaign" @click="setSlide(activeSlide + 1)">›</button>
+      </div>
+      <span class="home-hero-index">LUXURY&nbsp; / &nbsp;{{ String(activeSlide + 1).padStart(2, '0') }}</span>
+    </section>
+
+    <div class="home-promise-bar">
+      <span><i class="fa-solid fa-truck-fast"></i> Delivery across Kenya</span>
+      <span><i class="fa-solid fa-leaf"></i> Comfort in every layer</span>
+      <span><i class="fa-solid fa-shirt"></i> Easy layers for every day</span>
     </div>
-  </section>
-  <section class="container section">
-    <div class="section-head"><h2>{{ content.featured_categories_title || 'Featured Categories' }}</h2><RouterLink to="/shop">{{ content.featured_categories_link || 'View all' }}</RouterLink></div>
-    <div class="category-grid">
-      <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`" class="category-card">
-        <img :src="category.image" :alt="category.name" loading="lazy">
-        <strong>{{ category.name }}</strong><span>{{ category.products_count }} products</span>
+
+    <section v-if="bestSellers.length" class="home-section home-trending">
+      <div class="home-section-heading">
+        <div><p class="home-eyebrow">The pieces you keep reaching for</p><h2>{{ content.best_sellers_title || 'Trending styles' }}</h2></div>
+        <RouterLink class="home-view-link" to="/shop?sort=best_selling">Shop all <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+      <div class="home-product-rail"><ProductCard v-for="product in bestSellers" :key="product.id" :product="product" /></div>
+    </section>
+
+    <section class="home-gift-banner" aria-label="The seasonal gift edit">
+      <img :src="'/images/banners/luxury-apparel-gift.jpg'" alt="A folded forest green layer with a canvas tote and pouch" loading="lazy">
+      <div class="home-gift-copy">
+        <p class="home-eyebrow">The seasonal gift edit</p>
+        <h2>Good things<br>to give.</h2>
+        <p>Comfortable favorites for everyone on your list.</p>
+        <RouterLink class="home-button home-button-dark" to="/category/accessories">Explore gift ideas <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+    </section>
+
+    <section v-if="editorialCategories.length" class="home-editorial-grid">
+      <RouterLink v-for="(category, index) in editorialCategories" :key="category.id" :to="`/category/${category.slug}`" class="home-editorial-card" :class="`editorial-${index + 1}`">
+        <img :src="category.image || '/images/products/placeholder.svg'" :alt="category.name" loading="lazy">
+        <span class="home-editorial-overlay"></span>
+        <div><p class="home-eyebrow">{{ index === 0 ? 'Made for your everyday' : 'Comfort, wherever you go' }}</p><h2>{{ category.name }}</h2><span class="home-editorial-link">Explore collection&nbsp; ↗</span></div>
       </RouterLink>
-    </div>
-  </section>
-  <section class="container section">
-    <div class="section-head"><h2>{{ content.best_sellers_title || 'Best Selling Products' }}</h2><RouterLink to="/shop?sort=best_selling">{{ content.best_sellers_link || 'Browse deals' }}</RouterLink></div>
-    <div class="product-grid"><ProductCard v-for="product in data.best_sellers" :key="product.id" :product="product" /></div>
-  </section>
-  <section v-if="data.special_offers.length" class="band">
-    <div class="container">
-      <div class="section-head"><h2>{{ content.offers_title || 'Special Offers' }}</h2><span>{{ content.offers_label || 'Countdown promotions' }}</span></div>
-      <div class="offer-grid">
-        <component
-          :is="offer.link_url ? 'a' : 'article'"
-          v-for="offer in data.special_offers"
-          :key="offer.id"
-          class="offer-poster"
-          :href="offer.link_url || undefined"
-          :aria-label="offer.link_url ? offer.title : undefined"
-        >
+    </section>
+
+    <section v-if="featuredCategories.length" class="home-section home-categories">
+      <div class="home-section-heading">
+        <div><p class="home-eyebrow">Find your next favourite</p><h2>{{ content.featured_categories_title || 'Explore by category' }}</h2></div>
+        <RouterLink class="home-view-link" to="/shop">All categories <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+      <div class="home-category-rail">
+        <RouterLink v-for="category in featuredCategories" :key="category.id" :to="`/category/${category.slug}`" class="home-category-card">
+          <div class="home-category-image"><img :src="category.image || '/images/products/placeholder.svg'" :alt="category.name" loading="lazy"></div>
+          <div><h3>{{ category.name }}</h3><span>{{ category.products_count }} products <span aria-hidden="true">↗</span></span></div>
+        </RouterLink>
+      </div>
+    </section>
+
+    <section v-if="data.special_offers.length" class="home-section home-offers">
+      <div class="home-section-heading">
+        <div><p class="home-eyebrow">Worth a closer look</p><h2>{{ content.offers_title || 'Current offers' }}</h2></div>
+        <RouterLink class="home-view-link" to="/shop">Shop everything <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+      <div class="home-offer-grid">
+        <a v-for="offer in data.special_offers" :key="offer.id" class="home-offer-card" :href="offer.link_url || '/shop'" :aria-label="offer.title">
           <img :src="offer.image" :alt="offer.title" loading="lazy">
-        </component>
+          <span class="home-offer-arrow" aria-hidden="true">↗</span>
+        </a>
       </div>
-    </div>
-  </section>
-  <section class="homepage-offer-banner" aria-label="20 percent off selected items">
-    <img :src="'/images/banners/printing-offer-20-corelix.png'" alt="" aria-hidden="true" loading="lazy">
-    <div class="homepage-offer-copy">
-      <p>Get discounts on selected items</p>
-      <h2>Big Offer</h2>
-      <RouterLink class="homepage-offer-button" to="/shop">Shop Now</RouterLink>
-    </div>
-    <div class="homepage-offer-badge" aria-hidden="true">
-      <span>Up to</span>
-      <strong>20%</strong>
-      <span>Off</span>
-    </div>
-  </section>
-  <section class="container section">
-    <div class="section-head"><h2>{{ content.new_arrivals_title || 'New Arrivals' }}</h2><RouterLink to="/shop?sort=newest">{{ content.new_arrivals_link || 'Newest stock' }}</RouterLink></div>
-    <div class="carousel-row"><ProductCard v-for="product in data.new_arrivals" :key="product.id" :product="product" /></div>
-  </section>
-  <section class="container section">
-    <div class="brand-strip">
-      <RouterLink v-for="brand in data.brands" :key="brand.id" :to="{ path: '/shop', query: { brand: brand.slug } }" class="brand-tile">
-        <img v-if="brand.logo" :src="brand.logo" :alt="`${brand.name} logo`" loading="lazy">
-        <span>{{ brand.name }}</span>
-      </RouterLink>
-    </div>
-    <div class="testimonial-grid">
-      <blockquote v-for="item in data.testimonials" :key="item.id"><span>★★★★★</span><p>{{ item.message }}</p><strong>{{ item.name }}</strong><small>{{ item.company }}</small></blockquote>
-    </div>
-  </section>
+    </section>
+
+    <section v-if="arrivals.length" class="home-section home-new-arrivals">
+      <div class="home-section-heading">
+        <div><p class="home-eyebrow">Fresh on the shelves</p><h2>{{ content.new_arrivals_title || 'Just landed' }}</h2></div>
+        <RouterLink class="home-view-link" to="/shop?sort=newest">See new arrivals <span aria-hidden="true">↗</span></RouterLink>
+      </div>
+      <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" /></div>
+    </section>
+
+    <section class="home-closing-banner" :style="{ '--closing-image': `url('${heroImage}')` }">
+      <div><p class="home-eyebrow">A new perspective on performance</p><h2>Move through<br>your own way.</h2><RouterLink class="home-button home-button-light" to="/category/activewear">Shop activewear <span aria-hidden="true">↗</span></RouterLink></div>
+    </section>
+
+    <section v-if="data.brands.length" class="home-brand-section">
+      <p class="home-eyebrow">Good company</p><h2>Collections to live in</h2>
+      <div class="home-brand-strip">
+        <RouterLink v-for="brand in data.brands" :key="brand.id" :to="{ path: '/shop', query: { brand: brand.slug } }" class="home-brand-tile">
+          <img v-if="brand.logo" :src="brand.logo" :alt="`${brand.name} logo`" loading="lazy"><span>{{ brand.name }}</span>
+        </RouterLink>
+      </div>
+    </section>
+  </div>
 </template>

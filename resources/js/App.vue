@@ -9,9 +9,9 @@ let stopStorefrontSync;
 const header = computed(() => shop.siteContent?.header || {});
 const footer = computed(() => shop.siteContent?.footer || {});
 const shopLinks = computed(() => footer.value.shop_links?.length ? footer.value.shop_links : [
-  { label: 'Printers', url: '/category/printers' },
-  { label: 'Laptops', url: '/category/laptops' },
-  { label: 'Networking', url: '/category/networking' },
+  { label: 'Women', url: '/category/women' },
+  { label: 'Men', url: '/category/men' },
+  { label: 'Activewear', url: '/category/activewear' },
 ]);
 const supportLinks = computed(() => footer.value.support_links?.length ? footer.value.support_links : [
   { label: 'Account', url: '/account' },
@@ -36,7 +36,7 @@ watch(() => header.value.favicon, (favicon) => {
     link.rel = 'icon';
     document.head.appendChild(link);
   }
-  link.href = favicon || '/favicon.ico';
+  link.href = favicon || '/favicon.svg';
 }, { immediate: true });
 </script>
 
@@ -46,16 +46,16 @@ watch(() => header.value.favicon, (favicon) => {
     <RouterView />
   </main>
   <div class="floating-contact">
-    <a class="float-whatsapp" :href="footer.whatsapp_url || 'https://wa.me/254700123456'" title="WhatsApp CORELIX"><i class="fa-brands fa-whatsapp"></i></a>
+    <a class="float-whatsapp" :href="footer.whatsapp_url || 'https://wa.me/254700123456'" title="WhatsApp LUXURY"><i class="fa-brands fa-whatsapp"></i></a>
   </div>
   <footer class="footer">
     <div class="container grid gap-8 py-10 md:grid-cols-4">
       <div>
         <div class="brand text-white">
-          <img v-if="header.logo" class="footer-logo" :src="header.logo" alt="CORELIX">
-          <template v-else><span class="brand-mark">CX</span><span class="brand-word"><strong><span>CORE</span><em>LIX</em></strong><small>{{ footer.tagline || 'office solutions' }}</small></span></template>
+          <img v-if="header.logo" class="footer-logo" :src="header.logo" alt="LUXURY">
+          <template v-else><span class="brand-mark">L</span><span class="brand-word"><strong><span>LUX</span><em>URY</em></strong><small>{{ footer.tagline || 'modern essentials' }}</small></span></template>
         </div>
-        <p class="mt-4 text-sm text-slate-300">{{ footer.description || 'Printers, computers, laptops, networking, storage, gaming accessories and office electronics for teams that need dependable gear.' }}</p>
+        <p class="mt-4 text-sm text-slate-300">{{ footer.description || 'Comfortable layers and considered active essentials, made for the everyday.' }}</p>
       </div>
       <div><h4>{{ footer.shop_title || 'Shop' }}</h4><RouterLink v-for="link in shopLinks" :key="`${link.label}-${link.url}`" :to="link.url">{{ link.label }}</RouterLink></div>
       <div><h4>{{ footer.support_title || 'Support' }}</h4><RouterLink v-for="link in supportLinks" :key="`${link.label}-${link.url}`" :to="link.url">{{ link.label }}</RouterLink></div>

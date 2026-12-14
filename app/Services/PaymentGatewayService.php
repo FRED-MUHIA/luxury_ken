@@ -22,7 +22,7 @@ class PaymentGatewayService
         return [
             'status' => 'pending',
             'provider' => $provider,
-            'reference' => 'CORELIX-'.$order->order_number,
+            'reference' => 'LUXURY-'.$order->order_number,
             'instructions' => 'Configure provider credentials, then send an STK/push request for '.$order->phone.'.',
         ];
     }

@@ -124,7 +124,7 @@ class PosController extends Controller
             $order = Order::create([
                 'order_number' => $prefix.now()->format('ymdHis').random_int(100, 999),
                 'full_name' => $client->name,
-                'email' => $client->email ?: 'walkin@corelix.local',
+                'email' => $client->email ?: 'walkin@luxury.local',
                 'phone' => $client->phone ?: 'N/A',
                 'address' => $client->address ?: 'Counter sale',
                 'city' => $client->city ?: 'Nairobi',
@@ -228,7 +228,7 @@ class PosController extends Controller
             $order = Order::create([
                 'order_number' => 'POS'.now()->format('ymdHis').random_int(100, 999),
                 'full_name' => $client->name,
-                'email' => $client->email ?: 'walkin@corelix.local',
+                'email' => $client->email ?: 'walkin@luxury.local',
                 'phone' => $client->phone ?: 'N/A',
                 'address' => $client->address ?: (($data['sale_channel'] ?? 'in_store') === 'online' ? 'Online order' : 'Walk-in sale'),
                 'city' => $client->city ?: 'Nairobi',
@@ -294,10 +294,10 @@ class PosController extends Controller
     {
         $data = $request->validate(['email' => ['nullable', 'email']]);
         $email = $data['email'] ?? $order->email;
-        abort_if(! $email || $email === 'walkin@corelix.local', 422, 'A valid email address is required.');
+        abort_if(! $email || $email === 'walkin@luxury.local', 422, 'A valid email address is required.');
 
         Mail::raw($this->receiptText($order->load('items')), function ($message) use ($email, $order) {
-            $message->to($email)->subject('CORELIX '.$this->documentLabel($order).' '.$order->order_number);
+            $message->to($email)->subject('LUXURY '.$this->documentLabel($order).' '.$order->order_number);
         });
 
         return response()->json(['message' => 'Receipt email queued/sent.']);
@@ -365,7 +365,7 @@ class PosController extends Controller
     private function sendReceipt(PosClient $client, Order $order): void
     {
         Mail::raw($this->receiptText($order), function ($message) use ($client, $order) {
-            $message->to($client->email)->subject('CORELIX '.$this->documentLabel($order).' '.$order->order_number);
+            $message->to($client->email)->subject('LUXURY '.$this->documentLabel($order).' '.$order->order_number);
         });
     }
 
@@ -373,7 +373,7 @@ class PosController extends Controller
     {
         $label = $this->documentLabel($order);
         $lines = [
-            'CORELIX Office Solutions',
+            'LUXURY Modern Essentials',
             $label.': '.$order->order_number,
             'Client: '.$order->full_name,
             'Sale channel: '.str_replace('_', ' ', $order->payment_payload['sale_channel'] ?? 'in_store'),
@@ -389,7 +389,7 @@ class PosController extends Controller
         }
 
         $lines[] = '';
-        $lines[] = 'Thank you for shopping with CORELIX.';
+        $lines[] = 'Thank you for shopping with LUXURY.';
 
         return implode("\n", $lines);
     }

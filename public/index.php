@@ -47,8 +47,8 @@ try {
 
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">';
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
-    echo '<meta name="description" content="CORELIX office solution ecommerce store for printers, computers, laptops, networking devices and accessories.">';
-    echo '<title>CORELIX | office solution</title>';
+    echo '<meta name="description" content="LUXURY clothing and activewear. Discover comfortable layers, elevated essentials and versatile styles made for every day.">';
+    echo '<title>LUXURY | Modern essentials</title>';
 
     foreach ($cssFiles as $cssFile) {
         echo '<link rel="stylesheet" href="/build/'.htmlspecialchars($cssFile, ENT_QUOTES, 'UTF-8').'">';

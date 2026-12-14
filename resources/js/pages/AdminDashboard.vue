@@ -143,10 +143,10 @@ const pageBuilder = reactive({
     hero_phone_label: '',
     hero_button_text: '',
     hero_features: [
-      { label: 'Printers', icon: 'fa-solid fa-print' },
-      { label: 'Laptops', icon: 'fa-solid fa-laptop' },
-      { label: 'Networking', icon: 'fa-solid fa-wifi' },
-      { label: 'Toners', icon: 'fa-solid fa-fill-drip' },
+      { label: 'Women', icon: 'fa-solid fa-person-dress' },
+      { label: 'Men', icon: 'fa-solid fa-person' },
+      { label: 'Activewear', icon: 'fa-solid fa-person-running' },
+      { label: 'Sweaters', icon: 'fa-solid fa-shirt' },
     ],
     featured_categories_title: '',
     featured_categories_link: '',
@@ -976,7 +976,7 @@ function clearMessages() {
             <label>Price<input v-model="productForm.price" type="number" min="0" required></label>
             <label>Sale Price<input v-model="productForm.sale_price" type="number" min="0"></label>
             <label>Stock<input v-model="productForm.stock_quantity" type="number" min="0" required></label>
-            <label>Type<input v-model="productForm.product_type" placeholder="printer, laptop, toner..."></label>
+            <label>Type<input v-model="productForm.product_type" placeholder="jacket, sweater, leggings..."></label>
             <label>Status<select v-model="productForm.status"><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option></select></label>
             <label class="check-line"><input v-model="productForm.featured" type="checkbox"> Featured</label>
           </div>
@@ -1043,12 +1043,12 @@ function clearMessages() {
             <button type="button" class="btn-light" @click="resetBanner">Reset</button>
           </div>
           <div class="form-grid">
-            <label>Title<input v-model="bannerForm.title" required placeholder="Business Laptop Deals"></label>
+            <label>Title<input v-model="bannerForm.title" required placeholder="New Season Layers"></label>
             <label>Subtitle<input v-model="bannerForm.subtitle" placeholder="Latitude, ThinkPad and Aspire notebooks"></label>
             <label>Image URL<input v-model="bannerForm.image" required placeholder="https://..."></label>
             <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (bannerForm.image = url))"></label>
             <label>Button Text<input v-model="bannerForm.button_text" placeholder="Shop now"></label>
-            <label>Button URL<input v-model="bannerForm.button_url" placeholder="/category/laptops"></label>
+            <label>Button URL<input v-model="bannerForm.button_url" placeholder="/category/activewear"></label>
             <label>Sort Order<input v-model.number="bannerForm.sort_order" type="number" min="0"></label>
             <label>Placement<select v-model="bannerForm.placement"><option value="home_hero">Homepage Hero</option></select></label>
             <label class="check-line"><input v-model="bannerForm.active" type="checkbox"> Active</label>
@@ -1107,7 +1107,7 @@ function clearMessages() {
           </div>
           <div v-for="(link, index) in pageBuilder.header.nav_links" :key="index" class="builder-link-row nav-link-row">
             <input v-model="link.label" placeholder="Label">
-            <input v-model="link.url" placeholder="/category/printers">
+            <input v-model="link.url" placeholder="/category/women">
             <input v-model="link.icon" placeholder="fa-solid fa-print">
             <label><input v-model="link.dropdown" type="checkbox"> Dropdown</label>
             <div class="menu-order-controls" :aria-label="`Reorder ${link.label || 'menu item'}`">
@@ -1185,7 +1185,7 @@ function clearMessages() {
           </div>
           <div v-for="(link, index) in pageBuilder.footer.shop_links" :key="index" class="builder-link-row">
             <input v-model="link.label" placeholder="Label">
-            <input v-model="link.url" placeholder="/category/printers">
+            <input v-model="link.url" placeholder="/category/men">
             <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.footer.shop_links, index)">Remove</button>
           </div>
 
@@ -1208,8 +1208,8 @@ function clearMessages() {
             <button type="button" class="btn-light" @click="resetCategory">Reset</button>
           </div>
           <div class="form-grid">
-            <label>Name<input v-model="categoryForm.name" required placeholder="Printers"></label>
-            <label>Slug<input v-model="categoryForm.slug" placeholder="printers"></label>
+            <label>Name<input v-model="categoryForm.name" required placeholder="Activewear"></label>
+            <label>Slug<input v-model="categoryForm.slug" placeholder="activewear"></label>
             <label>Parent
               <select v-model="categoryForm.parent_id">
                 <option value="">No parent</option>
@@ -1341,7 +1341,7 @@ function clearMessages() {
         <form class="admin-panel" @submit.prevent="savePoster">
           <div class="panel-head"><h2>{{ editingPosterId ? 'Edit Promotional Poster' : 'Add Promotional Poster' }}</h2><button v-if="editingPosterId" class="btn-light" type="button" @click="resetPoster">Cancel</button></div>
           <div class="form-grid">
-            <label>Poster Title<input v-model="posterForm.title" required placeholder="June office deals"></label>
+            <label>Poster Title<input v-model="posterForm.title" required placeholder="Seasonal style edit"></label>
             <label>Poster Image URL<input v-model="posterForm.image" required placeholder="Upload or enter an image URL"></label>
             <label>Upload Poster<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'posters', (url) => (posterForm.image = url))"></label>
             <label>Destination Link<input v-model="posterForm.link_url" placeholder="/shop or https://..."></label>
@@ -1454,10 +1454,10 @@ function clearMessages() {
             <div ref="invoiceSheet" class="invoice-sheet">
               <header class="invoice-hero">
                 <div class="invoice-brand">
-                  <span class="invoice-logo">CX</span>
+                  <span class="invoice-logo">L</span>
                   <div>
-                    <strong><span>CORE</span><em>LIX</em></strong>
-                    <small>Office Solutions</small>
+                    <strong><span>LUX</span><em>URY</em></strong>
+                    <small>Modern essentials</small>
                   </div>
                 </div>
                 <div class="invoice-meta">
@@ -1478,9 +1478,9 @@ function clearMessages() {
                 </div>
                 <div>
                   <h3>{{ invoice.title === 'Receipt' ? 'Receipt From' : 'Invoice From' }}</h3>
-                  <strong>CORELIX Office Solutions</strong>
+                  <strong>LUXURY Modern Essentials</strong>
                   <p>+254 700 123 456</p>
-                  <p>sales@corelix.test</p>
+                  <p>LUXURY · Kenya</p>
                   <p>Bihi Towers, Moi Avenue, Nairobi</p>
                 </div>
               </section>
@@ -1519,7 +1519,7 @@ function clearMessages() {
                     <span>Bank</span>
                   </div>
                   <h3>Comments</h3>
-                  <p>Thank you for choosing CORELIX Office Solutions. Goods remain the property of CORELIX until fully paid.</p>
+                  <p>Thank you for choosing LUXURY. Items remain the property of LUXURY until fully paid.</p>
                 </div>
 
                 <div class="invoice-summary">
@@ -1530,7 +1530,7 @@ function clearMessages() {
                   <p v-if="invoice.amount_tendered"><span>Amount Tendered:</span><strong>{{ shop.money(invoice.amount_tendered) }}</strong></p>
                   <p v-if="invoice.change_due"><span>Change:</span><strong>{{ shop.money(invoice.change_due) }}</strong></p>
                   <div class="invoice-signature">
-                    <span>CORELIX</span>
+                    <span>LUXURY</span>
                     <strong>Authorized Signature</strong>
                     <small>Sales Manager</small>
                   </div>

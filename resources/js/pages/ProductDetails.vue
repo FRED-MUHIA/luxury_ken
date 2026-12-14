@@ -11,6 +11,7 @@ const shop = useShopStore();
 const product = ref(null);
 const related = ref([]);
 const active = ref('');
+const selectedSize = ref('');
 const tab = ref('description');
 const hoveredRating = ref(0);
 const reviewSubmitting = ref(false);
@@ -21,6 +22,11 @@ const reviewForm = reactive({ rating: 0, review: '' });
 let stopStorefrontSync;
 
 const customerReview = computed(() => product.value?.reviews?.find((review) => review.user_id === shop.user?.id));
+const sizeOptions = computed(() => {
+  const sizes = product.value?.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'available sizes')?.value || '';
+  return sizes.split(',').map((size) => size.trim()).filter(Boolean);
+});
+const colorName = computed(() => product.value?.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
 
 function stars(rating) {
   const filled = Math.round(Number(rating || 0));
@@ -43,7 +49,13 @@ async function loadProduct() {
   product.value = data.product;
   related.value = data.related;
   active.value = product.value.primary_image || product.value.images?.[0]?.image_path;
+  selectedSize.value = '';
   setExistingReview();
+}
+
+function buyWithWhatsApp() {
+  if (sizeOptions.value.length && !selectedSize.value) return;
+  shop.openWhatsApp(shop.productWhatsAppUrl(product.value, 1, { size: selectedSize.value, color: colorName.value }));
 }
 
 async function submitReview() {
@@ -108,8 +120,15 @@ onUnmounted(() => stopStorefrontSync?.());
       <div class="stars" :aria-label="`${product.average_rating} out of 5 stars`">{{ stars(product.average_rating) }} <span>{{ product.average_rating }} from {{ product.reviews.length }} review{{ product.reviews.length === 1 ? '' : 's' }}</span></div>
       <p class="price">{{ shop.money(product.effective_price) }} <s v-if="product.sale_price">{{ shop.money(product.price) }}</s></p>
       <p>{{ product.short_description }}</p>
+      <div v-if="sizeOptions.length" class="product-choices">
+        <div class="choice-heading"><strong>Choose your size</strong></div>
+        <div class="size-options">
+          <button v-for="size in sizeOptions" :key="size" type="button" :class="{ selected: selectedSize === size }" @click="selectedSize = size">{{ size }}</button>
+        </div>
+        <p v-if="colorName" class="selected-color">Color <strong>{{ colorName }}</strong></p>
+      </div>
       <p class="stock">{{ product.stock_status }}</p>
-      <div class="detail-actions"><a class="btn-whatsapp" :href="shop.productWhatsAppUrl(product)" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp Buy Now</a><button class="icon-btn"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
+      <div class="detail-actions"><button class="btn-whatsapp" type="button" :disabled="sizeOptions.length > 0 && !selectedSize" @click="buyWithWhatsApp"><i class="fa-brands fa-whatsapp"></i> Buy with WhatsApp</button><button class="icon-btn" title="Add to wishlist"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" title="Compare style" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
       <div class="tabs"><button v-for="name in ['description','specifications','reviews','shipping']" :key="name" :class="{ active: tab === name }" @click="tab = name">{{ name }}</button></div>
       <div class="tab-body">
         <p v-if="tab === 'description'" class="tab-copy">{{ product.description || 'Product description coming soon.' }}</p>
@@ -153,7 +172,7 @@ onUnmounted(() => stopStorefrontSync?.());
             </article>
           </div>
         </div>
-        <p v-else class="tab-copy">{{ product.shipping_information || 'Free Nairobi delivery above KES 50,000. County delivery is estimated at checkout and shared with tracking details after dispatch.' }}</p>
+        <p v-else class="tab-copy">{{ product.shipping_information || 'Delivery rates and timing are shown at checkout. Contact us for help with sizing or a return.' }}</p>
       </div>
     </div>
   </section>

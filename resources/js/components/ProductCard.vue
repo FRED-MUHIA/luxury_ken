@@ -29,7 +29,7 @@ function openProduct() { router.push(`/product/${props.product.slug}`); }
         <span class="stock" :class="{ 'stock-out': product.stock_quantity === 0 }">{{ product.stock_status }}</span>
       </div>
       <div class="mt-3 grid grid-cols-[1fr_42px_42px] gap-2">
-        <a class="btn-whatsapp justify-center" :href="shop.productWhatsAppUrl(product)" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Buy Now</a>
+        <RouterLink class="btn-whatsapp justify-center" :to="`/product/${product.slug}`"><i class="fa-solid fa-ruler-horizontal"></i> Choose size</RouterLink>
         <button class="icon-btn" title="Quick view" @click="openProduct"><i class="fa-regular fa-eye"></i></button>
         <button class="icon-btn" title="Compare" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button>
       </div>
