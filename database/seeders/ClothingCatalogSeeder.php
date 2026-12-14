@@ -107,7 +107,7 @@ class ClothingCatalogSeeder extends Seeder
         Banner::where('placement', 'home_hero')->update(['active' => false]);
         PromotionalPoster::where('active', true)->update(['active' => false]);
         foreach ([
-            ['title' => 'All About Alpine', 'subtitle' => 'New season · Performance layers', 'image' => '/images/banners/luxury-apparel-hero.jpg', 'button_text' => 'Shop activewear', 'button_url' => '/category/activewear'],
+            ['title' => 'New Arrivals', 'subtitle' => 'Made to move, made to unwind, and here just in time for the holidays.', 'image' => '/images/banners/luxury-apparel-hero-winter.jpg', 'button_text' => 'Shop Women’s New', 'button_url' => '/category/women'],
             ['title' => 'The Season’s Best Sweaters', 'subtitle' => 'Soft knits for slower days', 'image' => '/images/products/luxury-knitwear.jpg', 'button_text' => 'Shop sweaters', 'button_url' => '/category/sweaters'],
             ['title' => 'Easy Layers, Every Day', 'subtitle' => 'Comfort made to move with you', 'image' => '/images/products/luxury-mens-activewear.jpg', 'button_text' => 'Shop men', 'button_url' => '/category/men'],
         ] as $index => $banner) {
@@ -123,16 +123,15 @@ class ClothingCatalogSeeder extends Seeder
             'favicon' => '',
             'topbar_text' => 'Comfort, considered. Made for every day.',
             'phone_label' => 'Talk to our team',
-            'search_placeholder' => 'Search clothing, color, style...',
+            'search_placeholder' => 'Search LUXURY',
             'tagline' => 'Modern essentials',
             'nav_links' => [
                 ['label' => 'New', 'url' => '/shop?sort=newest', 'icon' => 'fa-solid fa-sparkles', 'dropdown' => false],
-                ['label' => 'Women', 'url' => '/category/women', 'icon' => 'fa-solid fa-person-dress', 'dropdown' => true],
-                ['label' => 'Men', 'url' => '/category/men', 'icon' => 'fa-solid fa-person', 'dropdown' => true],
-                ['label' => 'Activewear', 'url' => '/category/activewear', 'icon' => 'fa-solid fa-person-running', 'dropdown' => true],
-                ['label' => 'Sweaters', 'url' => '/category/sweaters', 'icon' => 'fa-solid fa-shirt', 'dropdown' => false],
+                ['label' => 'Women', 'url' => '/category/women', 'icon' => 'fa-solid fa-person-dress', 'dropdown' => false],
+                ['label' => 'Men', 'url' => '/category/men', 'icon' => 'fa-solid fa-person', 'dropdown' => false],
                 ['label' => 'Accessories', 'url' => '/category/accessories', 'icon' => 'fa-solid fa-bag-shopping', 'dropdown' => false],
                 ['label' => 'Gifting', 'url' => '/category/accessories', 'icon' => 'fa-solid fa-gift', 'dropdown' => false],
+                ['label' => 'Explore', 'url' => '/shop', 'icon' => 'fa-solid fa-compass', 'dropdown' => false],
             ],
         ]);
         $bestSellerSlugs = [
@@ -146,10 +145,11 @@ class ClothingCatalogSeeder extends Seeder
         $bestSellerIds = collect($bestSellerSlugs)->map(fn ($slug) => $bestSellerIds->get($slug)?->id)->filter()->values()->all();
 
         $builder['home'] = array_replace($builder['home'], [
-            'hero_title' => 'All about feeling good.',
-            'hero_subtitle' => 'Made to move with you',
-            'hero_description' => 'Soft layers, considered fits and versatile essentials for wherever the day takes you.',
-            'hero_button_text' => 'Shop the collection',
+            'hero_title' => 'New Arrivals',
+            'hero_subtitle' => 'Made to move, made to unwind, and here just in time for the holidays.',
+            'hero_description' => 'Made to move, made to unwind, and here just in time for the holidays.',
+            'hero_women_button_text' => 'Shop Women’s New',
+            'hero_men_button_text' => 'Shop Men’s New',
             'featured_categories_title' => 'Explore by category',
             'best_sellers_title' => 'Trending styles',
             'best_seller_product_ids' => $bestSellerIds,

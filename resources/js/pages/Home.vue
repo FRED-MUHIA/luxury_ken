@@ -24,9 +24,10 @@ const withFallbacks = (payload = {}) => ({
 
 const data = ref(withFallbacks());
 const activeSlide = ref(0);
+const isPlaying = ref(true);
 const content = computed(() => data.value.content?.home || {});
 const currentBanner = computed(() => data.value.banners[activeSlide.value] || null);
-const heroImage = computed(() => currentBanner.value?.image || '/images/banners/luxury-apparel-hero.jpg');
+const heroImage = computed(() => currentBanner.value?.image || '/images/banners/luxury-apparel-hero-winter.jpg');
 const bestSellers = computed(() => data.value.best_sellers.slice(0, 5));
 const arrivals = computed(() => data.value.new_arrivals.slice(0, 5));
 const featuredCategories = computed(() => data.value.categories.slice(0, 8));
@@ -49,11 +50,15 @@ function setSlide(index) {
   activeSlide.value = (index + data.value.banners.length) % data.value.banners.length;
 }
 
+function togglePlayback() {
+  isPlaying.value = !isPlaying.value;
+}
+
 onMounted(async () => {
   await loadHome();
   stopStorefrontSync = onStorefrontUpdate(loadHome);
   rotationTimer = setInterval(() => {
-    if (data.value.banners.length > 1) setSlide(activeSlide.value + 1);
+    if (isPlaying.value && data.value.banners.length > 1) setSlide(activeSlide.value + 1);
   }, 7000);
 });
 
@@ -68,20 +73,21 @@ onUnmounted(() => {
     <section class="home-hero" :style="{ '--hero-image': `url('${heroImage}')` }">
       <div class="home-hero-shade"></div>
       <div class="home-hero-copy">
-        <p class="home-eyebrow">{{ currentBanner?.subtitle || 'Made to move with you' }}</p>
         <h1>{{ currentBanner?.title || content.hero_title || 'All about feeling good.' }}</h1>
-        <p class="home-hero-description">{{ content.hero_description || 'Soft layers, considered fits and versatile essentials for wherever the day takes you.' }}</p>
+        <p class="home-hero-description">{{ currentBanner?.subtitle || content.hero_description || 'Made to move, made to unwind, and here just in time for the holidays.' }}</p>
         <div class="home-hero-actions">
-          <RouterLink class="home-button home-button-light" :to="currentBanner?.button_url || '/shop'">{{ currentBanner?.button_text || content.hero_button_text || 'Shop the collection' }}</RouterLink>
-          <RouterLink class="home-text-link" to="/shop">Explore the collection <span aria-hidden="true">↗</span></RouterLink>
+          <RouterLink class="home-button home-button-light" to="/category/women">{{ content.hero_women_button_text || 'Shop Women’s New' }}</RouterLink>
+          <RouterLink class="home-button home-button-light" to="/category/men">{{ content.hero_men_button_text || 'Shop Men’s New' }}</RouterLink>
         </div>
       </div>
       <div v-if="data.banners.length > 1" class="home-hero-controls" aria-label="Campaign slides">
-        <button aria-label="Previous campaign" @click="setSlide(activeSlide - 1)">‹</button>
-        <button v-for="(_, index) in data.banners" :key="index" class="home-hero-dot" :class="{ active: index === activeSlide }" :aria-label="`Show campaign ${index + 1}`" @click="setSlide(index)"></button>
-        <button aria-label="Next campaign" @click="setSlide(activeSlide + 1)">›</button>
+        <button :aria-label="isPlaying ? 'Pause campaigns' : 'Play campaigns'" @click="togglePlayback"><i :class="isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'"></i></button>
+        <button aria-label="Previous campaign" @click="setSlide(activeSlide - 1)"><i class="fa-solid fa-chevron-left"></i></button>
+        <button aria-label="Next campaign" @click="setSlide(activeSlide + 1)"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
-      <span class="home-hero-index">LUXURY&nbsp; / &nbsp;{{ String(activeSlide + 1).padStart(2, '0') }}</span>
+      <div v-if="data.banners.length > 1" class="home-hero-dots" aria-label="Campaign slides">
+        <button v-for="(_, index) in data.banners" :key="index" :aria-label="`Show campaign ${index + 1}`" :class="{ active: index === activeSlide }" @click="setSlide(index)"></button>
+      </div>
     </section>
 
     <div class="home-promise-bar">

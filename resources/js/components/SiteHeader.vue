@@ -14,12 +14,11 @@ const dropdownPos = reactive({ top: 'auto', left: 'auto', width: 'auto' });
 let timer;
 const fallbackNav = [
   { label: 'New', url: '/shop?sort=newest', icon: 'fa-solid fa-sparkles', dropdown: false },
-  { label: 'Women', url: '/category/women', icon: 'fa-solid fa-person-dress', dropdown: true },
-  { label: 'Men', url: '/category/men', icon: 'fa-solid fa-person', dropdown: true },
-  { label: 'Activewear', url: '/category/activewear', icon: 'fa-solid fa-person-running', dropdown: true },
-  { label: 'Sweaters', url: '/category/sweaters', icon: 'fa-solid fa-shirt', dropdown: false },
+  { label: 'Women', url: '/category/women', icon: 'fa-solid fa-person-dress', dropdown: false },
+  { label: 'Men', url: '/category/men', icon: 'fa-solid fa-person', dropdown: false },
   { label: 'Accessories', url: '/category/accessories', icon: 'fa-solid fa-bag-shopping', dropdown: false },
   { label: 'Gifting', url: '/category/accessories', icon: 'fa-solid fa-gift', dropdown: false },
+  { label: 'Explore', url: '/shop', icon: 'fa-solid fa-compass', dropdown: false },
 ];
 
 onMounted(async () => {
@@ -91,8 +90,8 @@ function dropdownStyle(label) {
       <RouterLink to="/" class="brand store-brand">
         <img v-if="headerContent.logo" class="brand-logo" :src="headerContent.logo" alt="LUXURY">
         <template v-else>
-          <span class="brand-mark">L</span>
-          <span class="brand-word"><strong><span>LUX</span><em>URY</em></strong><small>{{ headerContent.tagline || 'Modern essentials' }}</small></span>
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-word"><strong>LUXURY</strong></span>
         </template>
       </RouterLink>
       <nav class="navline store-nav">
