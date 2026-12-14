@@ -28,6 +28,7 @@ const isPlaying = ref(true);
 const content = computed(() => data.value.content?.home || {});
 const currentBanner = computed(() => data.value.banners[activeSlide.value] || null);
 const heroImage = computed(() => currentBanner.value?.image || '/images/banners/luxury-apparel-hero-winter.jpg');
+const heroTitleWords = computed(() => (currentBanner.value?.title || content.value.hero_title || 'All about feeling good.').split(/\s+/).filter(Boolean));
 const bestSellers = computed(() => data.value.best_sellers.slice(0, 8));
 const arrivals = computed(() => data.value.new_arrivals.slice(0, 8));
 const featuredCategories = computed(() => data.value.categories.slice(0, 8));
@@ -84,7 +85,7 @@ onUnmounted(() => {
     <section class="home-hero" :style="{ '--hero-image': `url('${heroImage}')` }">
       <div class="home-hero-shade"></div>
       <div class="home-hero-copy">
-        <h1>{{ currentBanner?.title || content.hero_title || 'All about feeling good.' }}</h1>
+        <h1><span v-for="(word, index) in heroTitleWords" :key="`${index}-${word}`" :class="{ 'home-hero-title-italic': index % 2 === 1 }">{{ word }}<span v-if="index < heroTitleWords.length - 1">&nbsp;</span></span></h1>
         <p class="home-hero-description">{{ currentBanner?.subtitle || content.hero_description || 'Made to move, made to unwind, and here just in time for the holidays.' }}</p>
         <div class="home-hero-actions">
           <RouterLink class="home-button home-button-light" to="/category/women">{{ content.hero_women_button_text || 'Shop Women’s New' }}</RouterLink>
