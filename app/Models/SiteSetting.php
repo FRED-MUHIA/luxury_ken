@@ -119,6 +119,9 @@ class SiteSetting extends Model
                 'logo' => '',
                 'tagline' => 'modern essentials',
                 'description' => 'Comfortable layers and considered active essentials, made for the everyday.',
+                'copyright_text' => 'LUXURY. All rights reserved.',
+                'powered_by_text' => 'Powered by LUXURY',
+                'powered_by_url' => '',
                 'whatsapp_url' => 'https://wa.me/254700123456',
                 'shop_title' => 'Shop',
                 'shop_links' => [

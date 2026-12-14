@@ -177,6 +177,9 @@ const pageBuilder = reactive({
     logo: '',
     tagline: '',
     description: '',
+    copyright_text: '',
+    powered_by_text: '',
+    powered_by_url: '',
     whatsapp_url: '',
     shop_title: '',
     shop_links: [],
@@ -1269,6 +1272,9 @@ function clearMessages() {
             <label>Footer Logo URL<input v-model="pageBuilder.footer.logo" placeholder="Leave blank to use the header logo"></label>
             <label>Upload Footer Logo<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'branding', (url) => (pageBuilder.footer.logo = url))"></label>
             <label>Footer Tagline<input v-model="pageBuilder.footer.tagline" required></label>
+            <label>Copyright Text<input v-model="pageBuilder.footer.copyright_text" placeholder="LUXURY. All rights reserved."></label>
+            <label>Powered By Text<input v-model="pageBuilder.footer.powered_by_text" placeholder="Powered by LUXURY"></label>
+            <label>Powered By Link<input v-model="pageBuilder.footer.powered_by_url" placeholder="https://..."></label>
             <label>WhatsApp URL<input v-model="pageBuilder.footer.whatsapp_url"></label>
             <label>Shop Column Title<input v-model="pageBuilder.footer.shop_title" required></label>
             <label>Support Column Title<input v-model="pageBuilder.footer.support_title" required></label>

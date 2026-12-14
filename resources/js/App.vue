@@ -61,5 +61,10 @@ watch(() => header.value.favicon, (favicon) => {
       <div><h4>{{ footer.support_title || 'Support' }}</h4><RouterLink v-for="link in supportLinks" :key="`${link.label}-${link.url}`" :to="link.url">{{ link.label }}</RouterLink></div>
       <div><h4>{{ footer.newsletter_title || 'Newsletter' }}</h4><form class="newsletter"><input type="email" :placeholder="footer.newsletter_placeholder || 'Email address'"><button><i class="fa-solid fa-paper-plane"></i></button></form></div>
     </div>
+    <div class="footer-legal">
+      <span>© {{ new Date().getFullYear() }} {{ footer.copyright_text || 'LUXURY. All rights reserved.' }}</span>
+      <a v-if="footer.powered_by_url" :href="footer.powered_by_url" target="_blank" rel="noopener noreferrer">{{ footer.powered_by_text || 'Powered by LUXURY' }}</a>
+      <span v-else>{{ footer.powered_by_text || 'Powered by LUXURY' }}</span>
+    </div>
   </footer>
 </template>

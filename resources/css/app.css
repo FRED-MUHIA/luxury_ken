@@ -1175,6 +1175,23 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .footer .brand small { color: #c9a44c; }
 .footer .newsletter input { border-color: #57534a; background: #1d1b17; color: #fff; }
 .footer .newsletter input::placeholder { color: #aaa394; }
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin: 0 auto;
+  padding: 16px max(24px, calc((100vw - 1200px) / 2));
+  border-top: 1px solid rgb(201 164 76 / .28);
+  color: #bcb7aa;
+  font-size: 12px;
+}
+.footer-legal a { color: #d7bd79; text-decoration: none; }
+.footer-legal a:hover { color: #f0d992; text-decoration: underline; }
+@media (max-width: 640px) {
+  .footer-legal { padding: 14px 18px; }
+}
 
 /* Keep the back office branded as LUXURY and make the expanded page builder easy to scan. */
 .admin-tabs button.active { color: var(--luxury-black); background: var(--luxury-gold); border-color: var(--luxury-gold); }
