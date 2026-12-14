@@ -1153,6 +1153,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .footer .brand-mark { background: var(--luxury-black); }
 .footer .newsletter button { color: var(--luxury-black); background: var(--luxury-gold); }
 .footer .newsletter button:hover { background: #d7bd79; }
+.floating-contact .float-whatsapp {
+  border: 1.5px solid #c9a44c;
+  color: #c9a44c;
+  background: transparent;
+  box-shadow: 0 2px 18px rgb(0 0 0 / .22);
+}
+.floating-contact .float-whatsapp:hover { border-color: #e0c777; color: #e0c777; background: rgb(201 164 76 / .08); filter: none; }
 
 /* Compact header search and black luxury footer. */
 .store-header .search-wrap { height: 38px; grid-template-columns: minmax(0, 1fr) 38px; }
