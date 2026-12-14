@@ -110,6 +110,7 @@ class SiteSetting extends Model
                 'colors_eyebrow' => 'Find your shade',
                 'colors_title' => 'Shop by color',
                 'closing_image' => '',
+                'closing_overlay_image' => '',
                 'closing_eyebrow' => 'A new perspective on performance',
                 'closing_title' => 'Move through your own way.',
                 'closing_button_text' => 'Shop activewear',

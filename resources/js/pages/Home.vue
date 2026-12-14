@@ -211,6 +211,7 @@ onUnmounted(() => {
 
     <section class="home-closing-banner" data-reveal :style="{ '--closing-image': `url('${content.closing_image || heroImage}')` }">
       <div><p class="home-eyebrow">{{ content.closing_eyebrow || 'A new perspective on performance' }}</p><h2>{{ content.closing_title || 'Move through your own way.' }}</h2><RouterLink class="home-button home-button-dark" :to="content.closing_button_url || '/category/activewear'">{{ content.closing_button_text || 'Shop activewear' }} <span aria-hidden="true">↗</span></RouterLink></div>
+      <img v-if="content.closing_overlay_image" class="home-closing-overlay-image" :src="content.closing_overlay_image" alt="" loading="lazy">
     </section>
 
   </div>

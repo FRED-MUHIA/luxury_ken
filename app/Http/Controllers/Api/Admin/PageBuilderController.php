@@ -83,6 +83,7 @@ class PageBuilderController extends Controller
             'home.colors_eyebrow' => ['nullable', 'string', 'max:120'],
             'home.colors_title' => ['nullable', 'string', 'max:120'],
             'home.closing_image' => ['nullable', 'string', 'max:2048'],
+            'home.closing_overlay_image' => ['nullable', 'string', 'max:2048'],
             'home.closing_eyebrow' => ['nullable', 'string', 'max:120'],
             'home.closing_title' => ['nullable', 'string', 'max:180'],
             'home.closing_button_text' => ['nullable', 'string', 'max:80'],

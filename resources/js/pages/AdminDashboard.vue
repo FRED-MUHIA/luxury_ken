@@ -171,7 +171,7 @@ const pageBuilder = reactive({
     new_arrivals_title: '',
     new_arrivals_link: '',
     new_arrivals_eyebrow: '', new_arrivals_url: '',
-    colors_eyebrow: '', colors_title: '', closing_image: '', closing_eyebrow: '', closing_title: '', closing_button_text: '', closing_button_url: '',
+    colors_eyebrow: '', colors_title: '', closing_image: '', closing_overlay_image: '', closing_eyebrow: '', closing_title: '', closing_button_text: '', closing_button_url: '',
   },
   footer: {
     logo: '',
@@ -1230,6 +1230,8 @@ function clearMessages() {
           <div class="form-grid">
             <label>Image URL<input v-model="pageBuilder.home.closing_image" placeholder="Leave blank to reuse the hero image"></label>
             <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.closing_image = url))"></label>
+            <label>Small Overlay Image URL<input v-model="pageBuilder.home.closing_overlay_image" placeholder="Optional image layered on the right"></label>
+            <label>Upload Small Overlay Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.closing_overlay_image = url))"></label>
             <label>Eyebrow<input v-model="pageBuilder.home.closing_eyebrow"></label>
             <label>Title<input v-model="pageBuilder.home.closing_title"></label>
             <label>Button Text<input v-model="pageBuilder.home.closing_button_text"></label>
