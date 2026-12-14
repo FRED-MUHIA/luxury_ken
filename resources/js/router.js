@@ -1,11 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import Home from './pages/Home.vue';
-import Catalog from './pages/Catalog.vue';
-import ProductDetails from './pages/ProductDetails.vue';
-import Cart from './pages/Cart.vue';
-import Checkout from './pages/Checkout.vue';
-import Account from './pages/Account.vue';
-import AdminDashboard from './pages/AdminDashboard.vue';
+const Home = () => import('./pages/Home.vue');
+const Catalog = () => import('./pages/Catalog.vue');
+const ProductDetails = () => import('./pages/ProductDetails.vue');
+const Cart = () => import('./pages/Cart.vue');
+const Checkout = () => import('./pages/Checkout.vue');
+const Account = () => import('./pages/Account.vue');
+const AdminDashboard = () => import('./pages/AdminDashboard.vue');
 
 const routes = [
   { path: '/', component: Home },

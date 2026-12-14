@@ -103,7 +103,8 @@ onUnmounted(() => {
 
 <template>
   <div ref="homeRoot" class="store-home" :class="{ 'is-motion-ready': motionReady }">
-    <section class="home-hero" data-reveal="hero" :style="{ '--hero-image': `url('${heroImage}')` }">
+    <section class="home-hero" data-reveal="hero">
+      <img class="home-hero-image" :src="heroImage" alt="LUXURY seasonal clothing collection" loading="eager" fetchpriority="high" decoding="async">
       <div class="home-hero-shade"></div>
       <div class="home-hero-copy">
         <h1><span v-for="(word, index) in heroTitleWords" :key="`${index}-${word}`" :class="{ 'home-hero-title-italic': index % 2 === 1 }">{{ word }}<span v-if="index < heroTitleWords.length - 1">&nbsp;</span></span></h1>

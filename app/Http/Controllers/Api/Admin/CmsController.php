@@ -30,7 +30,7 @@ class CmsController extends Controller
     {
         $class = $this->modelClass($request);
         $item = $class::create($this->data($request));
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($item, 201);
     }
@@ -44,7 +44,7 @@ class CmsController extends Controller
     {
         $item = $this->model($request)->findOrFail($id);
         $item->update($this->data($request, (int) $id));
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($item);
     }
@@ -52,7 +52,7 @@ class CmsController extends Controller
     public function destroy(Request $request, string $id)
     {
         $this->model($request)->findOrFail($id)->delete();
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json(['message' => 'CMS item deleted.']);
     }

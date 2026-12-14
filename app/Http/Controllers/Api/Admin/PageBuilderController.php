@@ -64,7 +64,7 @@ class PageBuilderController extends Controller
             'footer.newsletter_placeholder' => ['required', 'string', 'max:120'],
         ]);
 
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json(SiteSetting::savePageBuilder($data));
     }

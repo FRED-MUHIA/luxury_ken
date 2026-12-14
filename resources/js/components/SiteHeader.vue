@@ -26,7 +26,7 @@ const fallbackNav = [
 ];
 
 onMounted(async () => {
-  await Promise.all([shop.loadMeta(), shop.loadCart(), shop.loadSiteContent()]);
+  await Promise.all([shop.loadCart(), shop.loadSiteContent()]);
   await loadNavProducts();
 });
 

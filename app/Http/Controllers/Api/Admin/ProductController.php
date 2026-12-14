@@ -49,7 +49,7 @@ class ProductController extends Controller
     {
         $product = Product::create($this->data($request));
         $this->syncNested($product, $request);
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($product->load(['brand', 'category', 'images', 'specifications']), 201);
     }
@@ -63,7 +63,7 @@ class ProductController extends Controller
     {
         $product->update($this->data($request, $product->id));
         $this->syncNested($product, $request);
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($product->load(['brand', 'category', 'images', 'specifications']));
     }
@@ -71,7 +71,7 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete();
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json(['message' => 'Product deleted.']);
     }

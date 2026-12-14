@@ -17,7 +17,7 @@ class PromotionalPosterController extends Controller
     public function store(Request $request)
     {
         $poster = PromotionalPoster::create($this->validated($request));
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($poster, 201);
     }
@@ -30,7 +30,7 @@ class PromotionalPosterController extends Controller
     public function update(Request $request, PromotionalPoster $promotionalPoster)
     {
         $promotionalPoster->update($this->validated($request));
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($promotionalPoster->fresh());
     }
@@ -38,7 +38,7 @@ class PromotionalPosterController extends Controller
     public function destroy(PromotionalPoster $promotionalPoster)
     {
         $promotionalPoster->delete();
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->noContent();
     }

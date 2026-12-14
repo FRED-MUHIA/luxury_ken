@@ -25,7 +25,7 @@ class FlashSaleController extends Controller
         ]);
 
         $flashSale = FlashSale::create($data);
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($flashSale->load('product.images'), 201);
     }
@@ -46,7 +46,7 @@ class FlashSaleController extends Controller
         ]);
 
         $flashSale->update($data);
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($flashSale->load('product.images'));
     }
@@ -54,7 +54,7 @@ class FlashSaleController extends Controller
     public function destroy(FlashSale $flashSale)
     {
         $flashSale->delete();
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->noContent();
     }

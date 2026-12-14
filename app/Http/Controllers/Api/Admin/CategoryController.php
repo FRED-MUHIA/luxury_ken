@@ -17,7 +17,7 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json(Category::create($this->data($request)), 201);
     }
@@ -30,7 +30,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $category->update($this->data($request, $category->id));
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json($category);
     }
@@ -38,7 +38,7 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
-        Cache::forget('home_page_data');
+        Cache::forget('home_page_data_v2');
 
         return response()->json(['message' => 'Category deleted.']);
     }

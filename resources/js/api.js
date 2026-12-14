@@ -13,10 +13,6 @@ api.interceptors.request.use((config) => {
   localStorage.setItem('corelix_cart_session', cartSession);
   config.headers['X-Cart-Session'] = cartSession;
   if (token) config.headers.Authorization = `Bearer ${token}`;
-  if (config.method === 'get') {
-    config.headers['Cache-Control'] = 'no-cache';
-    config.headers.Pragma = 'no-cache';
-  }
   return config;
 });
 

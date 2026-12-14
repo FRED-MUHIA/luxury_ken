@@ -4,12 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
-use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\PromotionalPoster;
 use App\Models\SiteSetting;
-use App\Models\Testimonial;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -30,10 +28,11 @@ class HomeController extends Controller
             $selectedBestSellerIds = collect($content['home']['best_seller_product_ids'] ?? [])
                 ->map(fn ($id) => (int) $id)
                 ->filter()
+                ->take(8)
                 ->values();
 
             $bestSellers = Product::active()
-                ->with(['brand', 'category', 'images', 'specifications'])
+                ->with(['images', 'specifications'])
                 ->when(
                     $selectedBestSellerIds->isNotEmpty(),
                     fn ($query) => $query->whereIn('id', $selectedBestSellerIds),
@@ -55,11 +54,9 @@ class HomeController extends Controller
                     ->get(),
                 'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
                 'best_sellers' => $bestSellers,
-                'new_arrivals' => Product::active()->with(['brand', 'images', 'specifications'])->latest()->limit(10)->get(),
+                'new_arrivals' => Product::active()->with(['images', 'specifications'])->latest()->limit(8)->get(),
                 'special_offers' => $specialOffers,
-                'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
-                'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
-                'content' => $content,
+                'content' => ['home' => $content['home'] ?? []],
             ];
         });
 
