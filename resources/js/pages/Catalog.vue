@@ -9,7 +9,7 @@ import { useShopStore } from '../stores/shop';
 const route = useRoute();
 const shop = useShopStore();
 const products = ref({ data: [] });
-const filters = ref({ brand: '', min_price: '', max_price: '', availability: '', rating: '', type: '', sort: 'newest' });
+const filters = ref({ brand: '', min_price: '', max_price: '', availability: '', rating: '', type: '', color: route.query.color || '', sort: 'newest' });
 const categoryTitle = computed(() => route.params.slug
   ? route.params.slug.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
   : 'Shop All Styles');
@@ -26,7 +26,10 @@ onMounted(async () => {
   stopStorefrontSync = onStorefrontUpdate(() => load(products.value.current_page || 1));
 });
 onUnmounted(() => stopStorefrontSync?.());
-watch(() => [route.params.slug, route.query.q], () => load());
+watch(() => [route.params.slug, route.query.q, route.query.color], () => {
+  filters.value.color = route.query.color || '';
+  load();
+});
 </script>
 
 <template>
@@ -35,6 +38,7 @@ watch(() => [route.params.slug, route.query.q], () => load());
       <h2>Filters</h2>
       <label>Collection<select v-model="filters.brand" @change="load()"><option value="">All</option><option v-for="brand in shop.brands" :value="brand.slug">{{ brand.name }}</option></select></label>
       <label>Style<input v-model="filters.type" placeholder="jacket, sweater, leggings..." @change="load()"></label>
+      <label>Color<input v-model="filters.color" placeholder="green, black, oatmeal..." @change="load()"></label>
       <label>Min Price<input v-model="filters.min_price" type="number" @change="load()"></label>
       <label>Max Price<input v-model="filters.max_price" type="number" @change="load()"></label>
       <label>Availability<select v-model="filters.availability" @change="load()"><option value="">Any</option><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option></select></label>

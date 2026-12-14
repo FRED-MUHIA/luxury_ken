@@ -15,6 +15,9 @@ class ProductController extends Controller
         $query->when($request->filled('category'), fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $request->category)));
         $query->when($request->filled('brand'), fn ($q) => $q->whereHas('brand', fn ($b) => $b->whereIn('slug', explode(',', $request->brand))));
         $query->when($request->filled('type'), fn ($q) => $q->where('product_type', $request->type));
+        $query->when($request->filled('color'), fn ($q) => $q->whereHas('specifications', fn ($specification) => $specification
+            ->where('attribute', 'Color')
+            ->where('value', 'like', '%'.$request->color.'%')));
         $query->when($request->filled('availability'), fn ($q) => $request->availability === 'in_stock' ? $q->where('stock_quantity', '>', 0) : $q->where('stock_quantity', 0));
         $query->when($request->filled('rating'), fn ($q) => $q->where('average_rating', '>=', (int) $request->rating));
         $query->when($request->filled('min_price'), fn ($q) => $q->whereRaw('COALESCE(sale_price, price) >= ?', [(float) $request->min_price]));

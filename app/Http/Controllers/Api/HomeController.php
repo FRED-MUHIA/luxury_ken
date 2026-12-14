@@ -17,7 +17,7 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $data = Cache::remember('home_page_data', 3600, function () {
+        $data = Cache::remember('home_page_data_v2', 3600, function () {
             $content = SiteSetting::pageBuilder();
             $specialOffers = Schema::hasTable('promotional_posters')
                 ? PromotionalPoster::where('active', true)
@@ -33,7 +33,7 @@ class HomeController extends Controller
                 ->values();
 
             $bestSellers = Product::active()
-                ->with(['brand', 'category', 'images'])
+                ->with(['brand', 'category', 'images', 'specifications'])
                 ->when(
                     $selectedBestSellerIds->isNotEmpty(),
                     fn ($query) => $query->whereIn('id', $selectedBestSellerIds),
@@ -55,7 +55,7 @@ class HomeController extends Controller
                     ->get(),
                 'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
                 'best_sellers' => $bestSellers,
-                'new_arrivals' => Product::active()->with(['brand', 'images'])->latest()->limit(10)->get(),
+                'new_arrivals' => Product::active()->with(['brand', 'images', 'specifications'])->latest()->limit(10)->get(),
                 'special_offers' => $specialOffers,
                 'brands' => Brand::where('featured', true)->where('status', true)->orderBy('name')->get(),
                 'testimonials' => Testimonial::where('active', true)->latest()->limit(8)->get(),
