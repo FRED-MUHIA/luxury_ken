@@ -16,11 +16,11 @@
 
 @layer base {
   :root {
-    --corelix-navy: #071f4a;
-    --corelix-blue: #0b6ea8;
-    --corelix-sky: #13a8df;
-    --corelix-green: #7ac81e;
-    --corelix-deep-green: #078344;
+    --corelix-navy: #11100e;
+    --corelix-blue: #201d18;
+    --corelix-sky: #d7bd79;
+    --corelix-green: #c9a44c;
+    --corelix-deep-green: #a88432;
   }
   * { box-sizing: border-box; }
   html, body { @apply max-w-full overflow-x-hidden; }
@@ -674,7 +674,7 @@
 }
 
 /* Editorial LUXURY apparel storefront */
-:root { --corelix-navy: #24312d; --corelix-blue: #496257; --corelix-sky: #a2afa4; --corelix-green: #899582; --corelix-deep-green: #384a41; }
+:root { --corelix-navy: #11100e; --corelix-blue: #201d18; --corelix-sky: #d7bd79; --corelix-green: #c9a44c; --corelix-deep-green: #a88432; }
 .store-header { position: sticky; top: 0; z-index: 40; background: #f5f5f3; border-bottom: 1px solid #dededb; }
 .store-promo-bar { min-height: 34px; padding: 5px 4vw; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #fff; background: #172b2a; font-size: 12px; letter-spacing: .015em; }
 .store-promo-bar a { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; }
@@ -802,7 +802,7 @@
 .store-promo-bar > * { display: none; }
 .store-header-main { width: 100%; max-width: none; min-height: 111px; padding: 0 22px; grid-template-columns: 170px minmax(460px, auto) minmax(250px, 1fr) auto; gap: clamp(16px, 1.5vw, 30px); }
 .store-brand { gap: 9px; }
-.store-brand .brand-mark { width: 36px; height: 24px; flex: 0 0 36px; border-radius: 0; background: linear-gradient(180deg, #f1d64b 0 33%, #65b7d1 33% 67%, #d8ebeb 67% 100%); }
+.store-brand .brand-mark { width: 36px; height: 24px; flex: 0 0 36px; border-radius: 0; background: linear-gradient(135deg, #d7bd79, #a88432); }
 .store-brand .brand-word { min-width: 0; }
 .store-brand .brand strong { display: block; color: #333; font-family: Georgia, 'Times New Roman', serif; font-size: 38px; font-weight: 400; letter-spacing: -.065em; line-height: 1; }
 .store-nav { justify-content: flex-start; gap: clamp(16px, 1.6vw, 30px); white-space: nowrap; font-size: 17px; }
@@ -817,7 +817,7 @@
 .store-account { width: 32px; height: 42px; justify-content: center; }
 .store-account span { display: none; }
 .home-hero { min-height: clamp(520px, calc(100svh - 118px), 850px); padding: 40px 44px 96px; background-position: center 50%; }
-.home-hero-shade { background: linear-gradient(90deg, rgb(24 38 91 / .46), rgb(27 43 95 / .25) 45%, rgb(27 43 95 / .13) 100%), linear-gradient(0deg, rgb(22 38 89 / .3), transparent 48%); }
+  .home-hero-shade { background: linear-gradient(90deg, rgb(17 16 14 / .56), rgb(17 16 14 / .24) 45%, rgb(17 16 14 / .08) 100%), linear-gradient(0deg, rgb(17 16 14 / .34), transparent 48%); }
 .home-hero-copy { width: min(780px, 70vw); }
 .home-hero h1 { max-width: 760px; font-size: clamp(50px, 3.6vw, 70px); letter-spacing: -.055em; }
 .home-hero-description { max-width: 780px; margin: 23px 0 26px; font-size: clamp(17px, 1.3vw, 24px); line-height: 1.35; }
@@ -844,7 +844,7 @@
   .store-header .search-wrap { grid-column: 1 / -1; grid-row: 2; margin-bottom: 6px; }
   .store-nav { grid-column: 1 / -1; grid-row: 3; margin: 0 -14px; padding: 0 14px 8px; gap: 21px; font-size: 13px; }
   .home-hero { min-height: clamp(560px, calc(100svh - 138px), 720px); padding: 28px 20px 90px; background-position: 59% center; }
-  .home-hero-shade { background: linear-gradient(0deg, rgb(22 36 86 / .72), rgb(24 38 89 / .22) 62%, rgb(24 38 89 / .12)); }
+  .home-hero-shade { background: linear-gradient(0deg, rgb(17 16 14 / .72), rgb(17 16 14 / .22) 62%, rgb(17 16 14 / .12)); }
   .home-hero-copy { width: 100%; }
   .home-hero h1 { font-size: clamp(42px, 10vw, 56px); }
   .home-hero-description { max-width: 440px; margin: 14px 0 19px; font-size: 15px; }
@@ -1117,3 +1117,39 @@
   .home-gift-guide-card, .home-color-card { aspect-ratio: .82; }
   .home-gift-guide-card span, .home-color-card span { padding: 12px; font-size: 12px; }
 }
+
+/* LUXURY brand palette: black, warm gold, and soft neutrals. */
+:root {
+  --corelix-navy: #11100e;
+  --corelix-blue: #201d18;
+  --corelix-sky: #d7bd79;
+  --corelix-green: #c9a44c;
+  --corelix-deep-green: #a88432;
+  --luxury-black: #11100e;
+  --luxury-gold: #c9a44c;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); box-shadow: 0 0 0 2px rgb(201 164 76 / .15); }
+.store-promo-bar { background: var(--luxury-black); }
+.store-brand .brand-mark { background: linear-gradient(135deg, #e0c777, #b38a30); }
+.store-brand .brand strong { color: var(--luxury-black); }
+.store-nav .nav-parent:hover, .store-nav .nav-item:nth-child(5) .nav-parent { color: var(--luxury-gold); }
+.store-actions .cart-link span { background: var(--luxury-gold); color: var(--luxury-black); }
+.home-eyebrow { color: var(--luxury-gold); }
+.home-section-heading .home-eyebrow, .home-brand-section .home-eyebrow { color: #9a762c; }
+.home-view-link, .section-head a, .section-head span, .crumb { color: #98732a; }
+.home-button-light:hover { color: var(--luxury-black); background: var(--luxury-gold); }
+.home-button-dark { color: #fff; background: var(--luxury-black); }
+.home-button-dark:hover { color: var(--luxury-black); background: var(--luxury-gold); }
+.btn-primary, .hero-btn, .homepage-offer-button, .newsletter button {
+  border-color: var(--luxury-black);
+  color: var(--luxury-black);
+  background: var(--luxury-gold);
+}
+.btn-primary:hover, .hero-btn:hover, .homepage-offer-button:hover, .newsletter button:hover { background: #d7bd79; filter: none; }
+.btn-light:hover, .icon-btn:hover, .category-card:hover { border-color: var(--luxury-gold); color: #8e6a20; }
+.badge, .homepage-offer-badge, .icon-link span, .cart-link span { background: var(--luxury-gold); color: var(--luxury-black); }
+.tabs .active { border-color: var(--luxury-gold); color: #8e6a20; }
+.home-gift-copy .home-eyebrow { color: #e0c777; }
+.footer .brand-mark { background: var(--luxury-black); }
+.footer .newsletter button { color: var(--luxury-black); background: var(--luxury-gold); }
+.footer .newsletter button:hover { background: #d7bd79; }
