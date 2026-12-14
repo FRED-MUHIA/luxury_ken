@@ -1203,6 +1203,62 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
   .builder-image-row { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Product pages continue the storefront's black, gold and warm-neutral look. */
+.product-detail-page { min-height: 70vh; background: #11100e; color: #f5f2ea; }
+.product-detail-page .product-detail { gap: 24px; padding-top: 28px; padding-bottom: 36px; }
+.product-detail-page .gallery,
+.product-detail-page .detail-info { border: 1px solid #3b3528; border-radius: 0; background: #181613; color: #f5f2ea; }
+.product-detail-page .gallery { padding: 14px; }
+.gallery-image-button { display: block; width: 100%; overflow: hidden; background: #211e19; cursor: zoom-in; }
+.product-detail-page .zoom-img { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 0; object-fit: cover; transition: transform 350ms ease; }
+.gallery-image-button:hover .zoom-img { transform: scale(1.025); }
+.product-detail-page .thumbs button { border-color: #534a36; border-radius: 0; }
+.product-detail-page .thumbs button.active { border: 2px solid #c9a44c; }
+.product-detail-page .crumb { color: #d7bd79; }
+.product-detail-page .detail-info h1,
+.product-detail-page .detail-info .price { color: #fff; }
+.product-detail-page .detail-info > p:not(.crumb):not(.price),
+.product-detail-page .selected-color { color: #d4cec0; }
+.product-detail-page .stars,
+.product-detail-page .review-stars,
+.product-detail-page .star-picker button.selected { color: #d7bd79; }
+.product-detail-page .stars span { color: #bdb6a8; }
+.product-detail-page .size-options button { border-color: #554d3e; background: #211e19; color: #f5f2ea; }
+.product-detail-page .size-options button.selected { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
+.product-detail-page .stock { border-color: #6f5927; background: #282216; color: #e0c777; }
+.product-detail-page .detail-actions .btn-whatsapp { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
+.product-detail-page .detail-actions .btn-whatsapp:hover { background: #e0c777; }
+.product-detail-page .icon-btn { border-color: #63563a; color: #e0c777; }
+.product-detail-page .icon-btn:hover { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
+.product-detail-page .tabs { border-color: #494132; }
+.product-detail-page .tabs button { color: #d0c8b8; }
+.product-detail-page .tabs .active { border-color: #c9a44c; color: #e0c777; }
+.product-detail-page .tab-copy,
+.product-detail-page .tab-body dt,
+.product-detail-page .tab-body dd,
+.product-detail-page .review-list article p { color: #d7d1c6; }
+.product-detail-page .tab-body dt { color: #fff; }
+.product-detail-page .review-editor,
+.product-detail-page .review-login { border-color: #3b3528; background: #211e19; color: #f5f2ea; }
+.product-detail-page .review-list article { border-color: #3b3528; }
+.product-detail-page .review-list h3,
+.product-detail-page .review-list strong { color: #fff; }
+.product-detail-page .review-editor textarea { border-color: #554d3e; background: #11100e; color: #fff; }
+.product-detail-page .section-head h2 { color: #f5f2ea; }
+.product-detail-page .related-shop-section { padding-top: 12px; }
+.product-detail-page .related-shop-section .shop-product-card { background: #181613; }
+.product-detail-page .related-shop-section .shop-product-name,
+.product-detail-page .related-shop-section .shop-product-price { color: #f5f2ea; }
+.product-detail-page .related-shop-section .shop-product-color { color: #d7bd79; }
+.product-image-viewer { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 5vh 5vw; background: rgb(10 9 8 / .94); cursor: zoom-out; }
+.product-image-viewer img { max-width: min(90vw, 1100px); max-height: 90vh; object-fit: contain; }
+.product-image-viewer-close { position: absolute; top: 18px; right: 24px; width: 44px; height: 44px; border: 1px solid #d7bd79; background: #11100e; color: #f5f2ea; font-size: 30px; line-height: 1; }
+@media (max-width: 640px) {
+  .product-detail-page .product-detail { padding-top: 12px; }
+  .product-detail-page .gallery,
+  .product-detail-page .detail-info { padding: 12px; }
+}
+
 /* Align the search input and icon inside the compact search field. */
 .store-header .search-wrap { align-items: center; padding: 0; box-sizing: border-box; }
 .store-header .search-wrap input {

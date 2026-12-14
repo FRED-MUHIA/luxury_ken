@@ -11,6 +11,7 @@ const shop = useShopStore();
 const product = ref(null);
 const related = ref([]);
 const active = ref('');
+const imageViewerOpen = ref(false);
 const selectedSize = ref('');
 const tab = ref('description');
 const hoveredRating = ref(0);
@@ -109,12 +110,13 @@ onUnmounted(() => stopStorefrontSync?.());
 </script>
 
 <template>
-  <section v-if="product" class="container product-detail">
-    <div class="gallery">
-      <img class="zoom-img" :src="active" :alt="product.name">
-      <div class="thumbs"><button v-for="img in product.images" :key="img.id" @click="active = img.image_path"><img :src="img.image_path" :alt="img.alt_text"></button></div>
-    </div>
-    <div class="detail-info">
+  <div class="product-detail-page">
+    <section v-if="product" class="container product-detail">
+      <div class="gallery">
+        <button class="gallery-image-button" type="button" :aria-label="`Open larger image of ${product.name}`" @click="imageViewerOpen = true"><img class="zoom-img" :src="active" :alt="product.name"></button>
+        <div class="thumbs"><button v-for="img in product.images" :key="img.id" type="button" :class="{ active: active === img.image_path }" :aria-label="`View ${img.alt_text || product.name}`" @click="active = img.image_path"><img :src="img.image_path" :alt="img.alt_text"></button></div>
+      </div>
+      <div class="detail-info">
       <p class="crumb">{{ product.category.name }} / {{ product.brand.name }} / {{ product.sku }}</p>
       <h1>{{ product.name }}</h1>
       <div class="stars" :aria-label="`${product.average_rating} out of 5 stars`">{{ stars(product.average_rating) }} <span>{{ product.average_rating }} from {{ product.reviews.length }} review{{ product.reviews.length === 1 ? '' : 's' }}</span></div>
@@ -174,7 +176,12 @@ onUnmounted(() => stopStorefrontSync?.());
         </div>
         <p v-else class="tab-copy">{{ product.shipping_information || 'Delivery rates and timing are shown at checkout. Contact us for help with sizing or a return.' }}</p>
       </div>
+      </div>
+    </section>
+    <section class="container section related-shop-section"><div class="section-head"><h2>Related Products</h2></div><div class="product-grid shop-product-grid"><ProductCard v-for="item in related.slice(0, 4)" :key="item.id" :product="item" compact /></div></section>
+    <div v-if="imageViewerOpen && active" class="product-image-viewer" role="dialog" aria-modal="true" :aria-label="`${product?.name} image preview`" @click.self="imageViewerOpen = false" @keydown.esc.window="imageViewerOpen = false">
+      <button class="product-image-viewer-close" type="button" aria-label="Close image preview" @click="imageViewerOpen = false">×</button>
+      <img :src="active" :alt="product?.name">
     </div>
-  </section>
-  <section class="container section related-shop-section"><div class="section-head"><h2>Related Products</h2></div><div class="product-grid shop-product-grid"><ProductCard v-for="item in related.slice(0, 4)" :key="item.id" :product="item" compact /></div></section>
+  </div>
 </template>
