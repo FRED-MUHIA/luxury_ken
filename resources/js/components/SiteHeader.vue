@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '../api';
 import { useShopStore } from '../stores/shop';
@@ -10,8 +10,12 @@ const q = ref('');
 const category = ref('');
 const suggestions = ref([]);
 const navProducts = ref({});
+const typedPromoText = ref('');
 const dropdownPos = reactive({ top: 'auto', left: 'auto', width: 'auto' });
 let timer;
+let promoTimer;
+let promoIndex = 0;
+let promoDeleting = false;
 const fallbackNav = [
   { label: 'New', url: '/shop?sort=newest', icon: 'fa-solid fa-sparkles', dropdown: false },
   { label: 'Women', url: '/category/women', icon: 'fa-solid fa-person-dress', dropdown: false },
@@ -27,8 +31,39 @@ onMounted(async () => {
 });
 
 const headerContent = computed(() => shop.siteContent?.header || {});
+const promoText = computed(() => headerContent.value.topbar_text || 'New season essentials, made for movement.');
 const phoneHref = computed(() => `tel:${(headerContent.value.phone || '+254700123456').replace(/\D/g, '')}`);
 const navLinks = computed(() => headerContent.value.nav_links?.length ? headerContent.value.nav_links : fallbackNav);
+
+function typePromoText() {
+  clearTimeout(promoTimer);
+  const message = promoText.value;
+  if (!message) return;
+
+  if (!promoDeleting && promoIndex < message.length) {
+    promoIndex += 1;
+    typedPromoText.value = message.slice(0, promoIndex);
+    promoTimer = setTimeout(typePromoText, 72);
+  } else if (!promoDeleting) {
+    promoDeleting = true;
+    promoTimer = setTimeout(typePromoText, 1500);
+  } else if (promoIndex > 0) {
+    promoIndex -= 1;
+    typedPromoText.value = message.slice(0, promoIndex);
+    promoTimer = setTimeout(typePromoText, 34);
+  } else {
+    promoDeleting = false;
+    promoTimer = setTimeout(typePromoText, 450);
+  }
+}
+
+watch(promoText, () => {
+  clearTimeout(promoTimer);
+  promoIndex = 0;
+  promoDeleting = false;
+  typedPromoText.value = '';
+  typePromoText();
+}, { immediate: true });
 
 function categorySlugFromUrl(url = '') {
   const match = url.match(/\/category\/([^/?#]+)/);
@@ -61,6 +96,11 @@ watch(q, (value) => {
   }, 220);
 });
 
+onUnmounted(() => {
+  clearTimeout(timer);
+  clearTimeout(promoTimer);
+});
+
 function search() {
   router.push({ path: category.value ? `/category/${category.value}` : '/shop', query: q.value ? { q: q.value } : {} });
   suggestions.value = [];
@@ -83,7 +123,7 @@ function dropdownStyle(label) {
 <template>
   <header class="store-header">
     <div class="store-promo-bar">
-      <span class="store-promo-message">{{ headerContent.topbar_text || 'New season essentials, made for movement.' }}</span>
+      <span class="store-promo-message" :aria-label="promoText" aria-live="off"><span>{{ typedPromoText }}</span><i class="store-promo-cursor" aria-hidden="true"></i></span>
       <div class="store-promo-links">
         <RouterLink to="/account">Sign Up</RouterLink>
         <a :href="phoneHref">{{ headerContent.phone_label || 'Contact Us' }}</a>
