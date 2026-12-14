@@ -1067,3 +1067,27 @@
   .store-actions .icon-link, .store-actions .cart-link, .store-account { width: 30px; height: 36px; font-size: 19px; }
   .store-nav { margin: 0 -14px; padding: 0 14px 8px; gap: 18px; }
 }
+
+/* Final compact sizing overrides for the header styles above. */
+.store-promo-bar { height: 36px; min-height: 36px; }
+.store-header-main { min-height: 82px; }
+.store-header .search-wrap { height: 44px; }
+.store-header .search-wrap input, .store-header .search-wrap button { height: 42px; }
+@media (max-width: 1200px) {
+  .store-header-main { min-height: 82px; }
+}
+@media (max-width: 900px) {
+  .store-promo-bar { height: 30px; min-height: 30px; }
+  .store-header-main { padding-top: 7px; }
+  .store-header .search-wrap { height: 42px; margin-bottom: 2px; }
+  .store-header .search-wrap input, .store-header .search-wrap button { height: 40px; }
+  .store-nav { padding-bottom: 4px; }
+}
+@media (max-width: 640px) {
+  .store-promo-bar { height: 27px; min-height: 27px; }
+  .store-header-main { padding-top: 6px; }
+  .store-brand .brand-mark { width: 29px; height: 20px; flex-basis: 29px; }
+  .store-brand .brand strong { font-size: 24px; }
+  .store-actions .icon-link, .store-actions .cart-link, .store-account { height: 32px; }
+  .store-nav { padding-bottom: 3px; }
+}
