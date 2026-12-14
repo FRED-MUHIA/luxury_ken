@@ -1251,6 +1251,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .product-detail-page .stars span { color: #bdb6a8; }
 .product-detail-page .size-options button { border-color: #554d3e; background: #211e19; color: #f5f2ea; }
 .product-detail-page .size-options button.selected { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
+.product-quantity { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; color: #f5f2ea; font-size: 14px; }
+.quantity-control { display: inline-flex; height: 40px; align-items: stretch; border: 1px solid #554d3e; }
+.quantity-control button { width: 40px; border: 0; color: #e0c777; background: #211e19; font-size: 19px; }
+.quantity-control button:hover:not(:disabled) { color: #11100e; background: #c9a44c; }
+.quantity-control button:disabled { cursor: not-allowed; opacity: .45; }
+.quantity-control input { width: 54px; border: 0; border-right: 1px solid #554d3e; border-left: 1px solid #554d3e; border-radius: 0; outline: 0; background: #181613; color: #fff; font-size: 14px; text-align: center; appearance: textfield; }
+.quantity-control input::-webkit-inner-spin-button,
+.quantity-control input::-webkit-outer-spin-button { margin: 0; appearance: none; }
 .product-detail-page .stock { border-color: #6f5927; background: #282216; color: #e0c777; }
 .product-detail-page .detail-actions .btn-whatsapp { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
 .product-detail-page .detail-actions .btn-whatsapp:hover { background: #e0c777; }

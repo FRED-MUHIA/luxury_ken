@@ -13,6 +13,7 @@ const related = ref([]);
 const active = ref('');
 const imageViewerOpen = ref(false);
 const selectedSize = ref('');
+const quantity = ref(1);
 const tab = ref('description');
 const hoveredRating = ref(0);
 const reviewSubmitting = ref(false);
@@ -51,12 +52,18 @@ async function loadProduct() {
   related.value = data.related;
   active.value = product.value.primary_image || product.value.images?.[0]?.image_path;
   selectedSize.value = '';
+  quantity.value = 1;
   setExistingReview();
+}
+
+const maxQuantity = computed(() => Math.max(1, Number(product.value?.stock_quantity || 0)));
+function setQuantity(value) {
+  quantity.value = Math.min(maxQuantity.value, Math.max(1, Number(value) || 1));
 }
 
 function buyWithWhatsApp() {
   if (sizeOptions.value.length && !selectedSize.value) return;
-  shop.openWhatsApp(shop.productWhatsAppUrl(product.value, 1, { size: selectedSize.value, color: colorName.value }));
+  shop.openWhatsApp(shop.productWhatsAppUrl(product.value, quantity.value, { size: selectedSize.value, color: colorName.value }));
 }
 
 async function submitReview() {
@@ -128,6 +135,14 @@ onUnmounted(() => stopStorefrontSync?.());
           <button v-for="size in sizeOptions" :key="size" type="button" :class="{ selected: selectedSize === size }" @click="selectedSize = size">{{ size }}</button>
         </div>
         <p v-if="colorName" class="selected-color">Color <strong>{{ colorName }}</strong></p>
+      </div>
+      <div class="product-quantity">
+        <strong>Quantity</strong>
+        <div class="quantity-control">
+          <button type="button" aria-label="Decrease quantity" :disabled="quantity <= 1" @click="setQuantity(quantity - 1)">−</button>
+          <input :value="quantity" type="number" min="1" :max="maxQuantity" aria-label="Product quantity" @change="setQuantity($event.target.value)">
+          <button type="button" aria-label="Increase quantity" :disabled="quantity >= maxQuantity" @click="setQuantity(quantity + 1)">+</button>
+        </div>
       </div>
       <p class="stock">{{ product.stock_status }}</p>
       <div class="detail-actions"><button class="btn-whatsapp" type="button" :disabled="sizeOptions.length > 0 && !selectedSize" @click="buyWithWhatsApp"><i class="fa-brands fa-whatsapp"></i> Buy with WhatsApp</button><button class="icon-btn" title="Add to wishlist"><i class="fa-regular fa-heart"></i></button><button class="icon-btn" title="Compare style" @click="shop.toggleCompare(product)"><i class="fa-solid fa-code-compare"></i></button></div>
