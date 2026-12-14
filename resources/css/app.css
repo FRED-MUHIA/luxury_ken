@@ -1305,6 +1305,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
   .store-home *, .store-home *::before, .store-home *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
+/* Replace gray homepage panels with the black and gold brand palette. */
+.store-home { background: #11100e; color: #f5f2ea; }
+.home-gift-guide, .home-colors, .home-new-arrivals { background: #11100e; color: #f5f2ea; }
+.home-gift-guide .home-section-heading h2, .home-colors .home-section-heading h2,
+.home-new-arrivals .home-section-heading h2 { color: #fff; }
+.home-gift-guide .home-view-link, .home-colors .home-view-link,
+.home-new-arrivals .home-view-link { color: #d7bd79; }
+.home-new-arrivals .shop-product-name { color: #f5f2ea; }
+.home-new-arrivals .shop-product-color { color: #d7bd79; }
+.home-new-arrivals .shop-product-price { color: #fff; }
+
 /* Product rails show four items at a time and scroll for the rest. */
 .home-product-rail {
   grid-template-columns: none;
