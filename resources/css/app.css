@@ -1093,9 +1093,8 @@
   .store-nav { padding-bottom: 3px; }
 }
 
-.home-gift-guide, .home-colors { background: #e7e7e4; }
-.home-gift-guide-rail, .home-color-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
-.home-gift-guide-card, .home-color-card {
+.home-color-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.home-color-card {
   min-width: 0;
   position: relative;
   display: flex;
@@ -1106,17 +1105,17 @@
   background: #414a44;
   text-decoration: none;
 }
-.home-gift-guide-card img, .home-color-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.home-gift-guide-card::after, .home-color-card::after { position: absolute; inset: 0; content: ''; background: linear-gradient(0deg, rgb(10 14 12 / .58), transparent 48%); }
-.home-gift-guide-card:hover img, .home-color-card:hover img { transform: scale(1.035); }
-.home-gift-guide-card span, .home-color-card span { position: relative; z-index: 1; padding: 15px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px rgb(0 0 0 / .3); }
+.home-color-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.home-color-card::after { position: absolute; inset: 0; content: ''; background: linear-gradient(0deg, rgb(10 14 12 / .58), transparent 48%); }
+.home-color-card:hover img { transform: scale(1.035); }
+.home-color-card span { position: relative; z-index: 1; padding: 15px; font-size: 14px; font-weight: 500; text-shadow: 0 1px 8px rgb(0 0 0 / .3); }
 @media (max-width: 900px) {
-  .home-gift-guide-rail, .home-color-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-color-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .home-gift-guide-rail, .home-color-rail { grid-auto-columns: minmax(155px, 42vw); grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; }
-  .home-gift-guide-card, .home-color-card { aspect-ratio: .82; }
-  .home-gift-guide-card span, .home-color-card span { padding: 12px; font-size: 12px; }
+  .home-color-rail { grid-auto-columns: minmax(155px, 42vw); grid-auto-flow: column; grid-template-columns: none; overflow-x: auto; }
+  .home-color-card { aspect-ratio: .82; }
+  .home-color-card span { padding: 12px; font-size: 12px; }
 }
 
 /* LUXURY brand palette: black, warm gold, and soft neutrals. */
@@ -1285,22 +1284,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .store-home.is-motion-ready [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
 .store-home.is-motion-ready .home-trend-card:nth-child(2),
 .store-home.is-motion-ready .home-brand-collection-card:nth-child(2),
-.store-home.is-motion-ready .home-gift-guide-card:nth-child(2),
 .store-home.is-motion-ready .home-color-card:nth-child(2) { transition-delay: 70ms; }
 .store-home.is-motion-ready .home-trend-card:nth-child(3),
 .store-home.is-motion-ready .home-brand-collection-card:nth-child(3),
-.store-home.is-motion-ready .home-gift-guide-card:nth-child(3),
 .store-home.is-motion-ready .home-color-card:nth-child(3) { transition-delay: 140ms; }
 .store-home.is-motion-ready .home-trend-card:nth-child(4),
 .store-home.is-motion-ready .home-brand-collection-card:nth-child(4),
-.store-home.is-motion-ready .home-gift-guide-card:nth-child(4),
 .store-home.is-motion-ready .home-color-card:nth-child(4) { transition-delay: 210ms; }
 .store-home.is-motion-ready .home-brand-collection-card:nth-child(5),
 .store-home.is-motion-ready .home-brand-collection-card:nth-child(6) { transition-delay: 280ms; }
 .home-gift-banner > img, .home-category-image img, .home-offer-card img { transition: transform 500ms cubic-bezier(.2, .7, .2, 1); }
 .home-gift-banner:hover > img, .home-category-card:hover img, .home-offer-card:hover img { transform: scale(1.025); }
-.home-trend-card, .home-brand-collection-card, .home-gift-guide-card, .home-color-card { transition: transform 220ms ease; }
-.home-trend-card:hover, .home-brand-collection-card:hover, .home-gift-guide-card:hover, .home-color-card:hover { transform: translateY(-3px); }
+.home-trend-card, .home-brand-collection-card, .home-color-card { transition: transform 220ms ease; }
+.home-trend-card:hover, .home-brand-collection-card:hover, .home-color-card:hover { transform: translateY(-3px); }
 .store-home .home-button, .store-home .home-view-link { transition: transform 180ms ease, color 180ms ease, background-color 180ms ease; }
 .store-home .home-button:hover, .store-home .home-view-link:hover { transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) {
@@ -1310,10 +1306,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 
 /* Replace gray homepage panels with the black and gold brand palette. */
 .store-home { background: #11100e; color: #f5f2ea; }
-.home-gift-guide, .home-colors, .home-new-arrivals { background: #11100e; color: #f5f2ea; }
-.home-gift-guide .home-section-heading h2, .home-colors .home-section-heading h2,
+.home-colors, .home-new-arrivals { background: #11100e; color: #f5f2ea; }
+.home-colors .home-section-heading h2,
 .home-new-arrivals .home-section-heading h2 { color: #fff; }
-.home-gift-guide .home-view-link, .home-colors .home-view-link,
+.home-colors .home-view-link,
 .home-new-arrivals .home-view-link { color: #d7bd79; }
 .home-new-arrivals .shop-product-name { color: #f5f2ea; }
 .home-new-arrivals .shop-product-color { color: #d7bd79; }

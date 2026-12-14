@@ -35,7 +35,6 @@ const bestSellers = computed(() => data.value.best_sellers.slice(0, 8));
 const arrivals = computed(() => data.value.new_arrivals.slice(0, 8));
 const featuredCategories = computed(() => data.value.categories.slice(0, 8));
 const editorialCategories = computed(() => data.value.categories.slice(0, 2));
-const giftEdit = computed(() => data.value.new_arrivals.slice(0, 5));
 const colorEdits = computed(() => {
   const seen = new Set();
   return [...data.value.best_sellers, ...data.value.new_arrivals].flatMap((product) => {
@@ -159,19 +158,6 @@ onUnmounted(() => {
           <img :src="category.image || '/images/products/placeholder.svg'" :alt="`LUXURY ${category.name}`" loading="lazy">
           <span class="home-brand-collection-mark">LUXURY</span>
           <strong>{{ category.name }}</strong>
-        </RouterLink>
-      </div>
-    </section>
-
-    <section v-if="giftEdit.length" class="home-section home-gift-guide" data-reveal>
-      <div class="home-section-heading">
-        <div><p class="home-eyebrow">A little something for everyone</p><h2>Explore the gift guide</h2></div>
-        <RouterLink class="home-view-link" to="/category/accessories">Shop gifts <span aria-hidden="true">↗</span></RouterLink>
-      </div>
-      <div class="home-gift-guide-rail">
-        <RouterLink v-for="product in giftEdit" :key="product.id" class="home-gift-guide-card" data-reveal :to="`/product/${product.slug}`">
-          <img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy">
-          <span>{{ product.name }}</span>
         </RouterLink>
       </div>
     </section>
