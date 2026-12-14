@@ -27,6 +27,7 @@ const homeRoot = ref(null);
 const motionReady = ref(false);
 const activeSlide = ref(0);
 const isPlaying = ref(true);
+const heroImageRatio = ref('1672 / 941');
 const content = computed(() => data.value.content?.home || {});
 const currentBanner = computed(() => data.value.banners[activeSlide.value] || null);
 const heroImage = computed(() => content.value.hero_image || currentBanner.value?.image || '/images/banners/luxury-apparel-hero-winter.jpg');
@@ -82,6 +83,11 @@ function togglePlayback() {
   isPlaying.value = !isPlaying.value;
 }
 
+function updateHeroImageRatio(event) {
+  const image = event.target;
+  if (image.naturalWidth && image.naturalHeight) heroImageRatio.value = `${image.naturalWidth} / ${image.naturalHeight}`;
+}
+
 onMounted(async () => {
   await loadHome();
   stopStorefrontSync = onStorefrontUpdate(loadHome);
@@ -116,8 +122,8 @@ onUnmounted(() => {
 
 <template>
   <div ref="homeRoot" class="store-home" :class="{ 'is-motion-ready': motionReady }">
-    <section class="home-hero" data-reveal="hero">
-      <img class="home-hero-image" :src="heroImage" alt="LUXURY seasonal clothing collection" loading="eager" fetchpriority="high" decoding="async">
+    <section class="home-hero" data-reveal="hero" :style="{ '--hero-image-ratio': heroImageRatio }">
+      <img class="home-hero-image" :src="heroImage" alt="LUXURY seasonal clothing collection" loading="eager" fetchpriority="high" decoding="async" @load="updateHeroImageRatio">
       <div class="home-hero-shade"></div>
       <div class="home-hero-copy">
         <h1><span v-for="(word, index) in heroTitleWords" :key="`${index}-${word}`" :class="{ 'home-hero-title-italic': index % 2 === 1 }">{{ word }}<span v-if="index < heroTitleWords.length - 1">&nbsp;</span></span></h1>
