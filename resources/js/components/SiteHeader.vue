@@ -83,8 +83,13 @@ function dropdownStyle(label) {
 <template>
   <header class="store-header">
     <div class="store-promo-bar">
-      <span>{{ headerContent.topbar_text || 'The right tools make all the difference.' }}</span>
-      <a :href="phoneHref"><i class="fa-solid fa-phone"></i> {{ headerContent.phone_label || 'Talk to our team' }} <span>{{ headerContent.phone || '+254 700 123 456' }}</span></a>
+      <span class="store-promo-message">{{ headerContent.topbar_text || 'New season essentials, made for movement.' }}</span>
+      <div class="store-promo-links">
+        <RouterLink to="/account">Sign Up</RouterLink>
+        <a :href="phoneHref">{{ headerContent.phone_label || 'Contact Us' }}</a>
+        <RouterLink to="/category/accessories">Gift Guide</RouterLink>
+        <span class="store-region"><i class="fa-solid fa-globe"></i> KE</span>
+      </div>
     </div>
     <div class="store-header-main">
       <RouterLink to="/" class="brand store-brand">
