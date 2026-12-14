@@ -1260,6 +1260,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
   .home-hero-copy { width: 100%; }
   .home-hero h1 { font-size: clamp(42px, 10vw, 62px); line-height: .98; }
 }
+.home-hero-actions .home-button:nth-child(2) { border: 1px solid #11100e; color: #fff; background: #11100e; }
+.home-hero-actions .home-button:nth-child(2):hover { border-color: #c9a44c; color: #11100e; background: #c9a44c; }
 
 .zoom-img, .thumbs button, .thumbs img { border-radius: 0; }
 
