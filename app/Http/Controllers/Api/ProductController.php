@@ -52,7 +52,7 @@ class ProductController extends Controller
             ->firstOrFail();
 
         $related = Product::active()
-            ->with(['brand', 'images'])
+            ->with(['brand', 'images', 'specifications'])
             ->where('id', '!=', $product->id)
             ->where(fn ($q) => $q->where('category_id', $product->category_id)->orWhere('brand_id', $product->brand_id))
             ->limit(8)

@@ -176,5 +176,5 @@ onUnmounted(() => stopStorefrontSync?.());
       </div>
     </div>
   </section>
-  <section class="container section"><div class="section-head"><h2>Related Products</h2></div><div class="product-grid"><ProductCard v-for="item in related" :key="item.id" :product="item" /></div></section>
+  <section class="container section related-shop-section"><div class="section-head"><h2>Related Products</h2></div><div class="product-grid shop-product-grid"><ProductCard v-for="item in related.slice(0, 4)" :key="item.id" :product="item" compact /></div></section>
 </template>
