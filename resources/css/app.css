@@ -1239,6 +1239,26 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .home-hero h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -.045em; }
 .home-hero-title-italic { font-style: italic; font-weight: 400; }
 
+.home-hero-copy { width: min(1100px, 82vw); }
+.home-hero h1 {
+  max-width: 1100px;
+  font-family: 'Bodoni MT', 'Bodoni 72', Didot, 'Times New Roman', serif;
+  font-size: clamp(58px, 5.6vw, 100px);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: .94;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.home-hero-title-italic { font-weight: 500; }
+@media (max-width: 900px) {
+  .home-hero h1 { font-size: clamp(48px, 7vw, 76px); }
+}
+@media (max-width: 640px) {
+  .home-hero-copy { width: 100%; }
+  .home-hero h1 { font-size: clamp(42px, 10vw, 62px); line-height: .98; }
+}
+
 /* Product rails show four items at a time and scroll for the rest. */
 .home-product-rail {
   grid-template-columns: none;
