@@ -1,20 +1,38 @@
 <script setup>
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useShopStore } from '../stores/shop';
 
-const props = defineProps({ product: { type: Object, required: true } });
+const props = defineProps({ product: { type: Object, required: true }, compact: { type: Boolean, default: false } });
 const router = useRouter();
 const shop = useShopStore();
+const colorName = computed(() => props.product.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
+const colorSwatch = computed(() => {
+  const color = colorName.value.toLowerCase();
+  if (color.includes('black')) return '#171717';
+  if (color.includes('green') || color.includes('teal')) return '#254b45';
+  if (color.includes('oat') || color.includes('canvas') || color.includes('cream')) return '#d7c8ac';
+  if (color.includes('stone') || color.includes('gray') || color.includes('grey')) return '#aaa9a4';
+  return '#c9a44c';
+});
 function openProduct() { router.push(`/product/${props.product.slug}`); }
 </script>
 
 <template>
-  <article class="product-card group">
+  <article class="product-card group" :class="{ 'shop-product-card': compact }">
     <RouterLink :to="`/product/${product.slug}`" class="product-media">
       <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
       <span v-if="product.discount_percent" class="badge">-{{ product.discount_percent }}%</span>
     </RouterLink>
-    <div class="product-body">
+    <div v-if="compact" class="shop-product-body">
+      <RouterLink :to="`/product/${product.slug}`" class="shop-product-name">{{ product.name }}</RouterLink>
+      <div v-if="colorName" class="shop-product-color"><i :style="{ backgroundColor: colorSwatch }"></i>{{ colorName }}</div>
+      <div class="shop-product-price">
+        <span>{{ shop.money(product.effective_price) }}</span>
+        <s v-if="product.sale_price">{{ shop.money(product.price) }}</s>
+      </div>
+    </div>
+    <div v-else class="product-body">
       <p class="text-xs font-semibold uppercase text-slate-500">{{ product.brand?.name }} · {{ product.sku }}</p>
       <RouterLink :to="`/product/${product.slug}`" class="line-clamp-2 min-h-11 font-medium text-slate-950 hover:text-sky-700">{{ product.name }}</RouterLink>
       <div class="flex items-center gap-2 text-sm">

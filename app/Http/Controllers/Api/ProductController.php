@@ -10,7 +10,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::active()->with(['brand', 'category', 'images']);
+        $query = Product::active()->with(['brand', 'category', 'images', 'specifications']);
 
         $query->when($request->filled('category'), fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $request->category)));
         $query->when($request->filled('brand'), fn ($q) => $q->whereHas('brand', fn ($b) => $b->whereIn('slug', explode(',', $request->brand))));
