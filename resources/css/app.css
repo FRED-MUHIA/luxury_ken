@@ -1179,6 +1179,23 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .builder-image-row input[type="file"] { min-width: 0; width: 100%; font-size: 12px; }
 .home-gift-copy h2 { white-space: pre-line; }
 .home-closing-banner h2 { white-space: pre-line; }
+.home-gift-copy h2 {
+  color: #e2c46f;
+  font-weight: 750;
+  background: linear-gradient(105deg, #f7edcf 0%, #d0a83d 24%, #fff6d8 48%, #9e7927 72%, #f7edcf 100%);
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gift-title-gradient 6s ease-in-out infinite;
+}
+@keyframes gift-title-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-gift-copy h2 { animation: none; background-position: 50% 50%; }
+}
 @media (max-width: 900px) {
   .builder-image-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
