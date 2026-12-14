@@ -150,10 +150,13 @@ onUnmounted(() => {
     <section v-if="bestSellers.length" class="home-section home-trending" data-reveal>
       <div class="home-section-heading"><h2 class="home-trend-title">{{ content.best_sellers_title || 'THE TREND REPORT' }}</h2><RouterLink class="home-view-link" :to="content.best_sellers_url || '/shop?sort=popular'">{{ content.best_sellers_link || 'Browse deals' }} <span aria-hidden="true">↗</span></RouterLink></div>
       <div class="home-trend-grid">
-        <RouterLink v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" data-reveal :to="`/product/${product.slug}`">
-          <div class="home-trend-image"><img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy"><span class="product-status-badge">Trending</span></div>
-          <span>{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
-        </RouterLink>
+        <article v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" data-reveal>
+          <RouterLink class="home-trend-image" :to="`/product/${product.slug}`" :aria-label="`View ${product.name}`">
+            <img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy">
+            <span class="product-status-badge">Trending</span>
+          </RouterLink>
+          <RouterLink class="home-trend-title-link" :to="`/product/${product.slug}`">{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></RouterLink>
+        </article>
       </div>
     </section>
 
