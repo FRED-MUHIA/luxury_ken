@@ -1236,7 +1236,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .gallery-image-button { display: block; width: 100%; overflow: hidden; background: #211e19; cursor: zoom-in; }
 .product-detail-page .zoom-img { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 0; object-fit: cover; transition: transform 350ms ease; }
 .product-detail-page .gallery-image-button { display: flex; min-height: 300px; align-items: center; justify-content: center; }
-.product-detail-page .zoom-img { width: auto; max-width: 100%; height: auto; max-height: 78vh; aspect-ratio: auto; object-fit: contain; }
+.product-detail-page .zoom-img { width: 100%; max-width: 100%; height: auto; max-height: none; aspect-ratio: auto; object-fit: contain; }
 .gallery-image-button:hover .zoom-img { transform: scale(1.025); }
 .product-detail-page .thumbs button { border-color: #534a36; border-radius: 0; }
 .product-detail-page .thumbs button.active { border: 2px solid #c9a44c; }
