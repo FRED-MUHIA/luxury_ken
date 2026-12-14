@@ -1119,11 +1119,11 @@ function clearMessages() {
               <span>Favicon preview</span>
               <img :src="pageBuilder.header.favicon" alt="Uploaded favicon preview">
             </div>
-            <label>Top Bar Text<input v-model="pageBuilder.header.topbar_text" required></label>
-            <label>Phone Label<input v-model="pageBuilder.header.phone_label" required></label>
-            <label>Phone Number<input v-model="pageBuilder.header.phone" required></label>
-            <label>Search Placeholder<input v-model="pageBuilder.header.search_placeholder" required></label>
-            <label>Logo Tagline<input v-model="pageBuilder.header.tagline" required></label>
+            <label>Top Bar Text<input v-model="pageBuilder.header.topbar_text"></label>
+            <label>Phone Label<input v-model="pageBuilder.header.phone_label"></label>
+            <label>Phone Number<input v-model="pageBuilder.header.phone"></label>
+            <label>Search Placeholder<input v-model="pageBuilder.header.search_placeholder"></label>
+            <label>Logo Tagline<input v-model="pageBuilder.header.tagline"></label>
           </div>
 
           <div class="repeat-head">
@@ -1160,30 +1160,30 @@ function clearMessages() {
           </div>
           <div class="form-grid">
             <label class="check-line"><input v-model="pageBuilder.home.hero_content_override" type="checkbox"> Use Page Builder title and description instead of the current slider campaign copy</label>
-            <label>Hero Title<input v-model="pageBuilder.home.hero_title" required></label>
+            <label>Hero Title<input v-model="pageBuilder.home.hero_title"></label>
             <label>Hero Image URL<input v-model="pageBuilder.home.hero_image" placeholder="Leave blank to use the active slider image"></label>
             <label>Upload Hero Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.hero_image = url))"></label>
-            <label>Hero Description<input v-model="pageBuilder.home.hero_description" required></label>
-            <label>Women’s Button Text<input v-model="pageBuilder.home.hero_women_button_text" required></label>
-            <label>Women’s Button Link<input v-model="pageBuilder.home.hero_women_button_url" required></label>
-            <label>Men’s Button Text<input v-model="pageBuilder.home.hero_men_button_text" required></label>
-            <label>Men’s Button Link<input v-model="pageBuilder.home.hero_men_button_url" required></label>
+            <label>Hero Description<input v-model="pageBuilder.home.hero_description"></label>
+            <label>Women’s Button Text<input v-model="pageBuilder.home.hero_women_button_text"></label>
+            <label>Women’s Button Link<input v-model="pageBuilder.home.hero_women_button_url"></label>
+            <label>Men’s Button Text<input v-model="pageBuilder.home.hero_men_button_text"></label>
+            <label>Men’s Button Link<input v-model="pageBuilder.home.hero_men_button_url"></label>
           </div>
           <div class="form-grid">
-            <label>Hero Subtitle<input v-model="pageBuilder.home.hero_subtitle" required></label>
-            <label>Hero Phone Label<input v-model="pageBuilder.home.hero_phone_label" required></label>
-            <label>Hero Button Text<input v-model="pageBuilder.home.hero_button_text" required></label>
-            <label>Featured Categories Title<input v-model="pageBuilder.home.featured_categories_title" required></label>
-            <label>Featured Categories Link<input v-model="pageBuilder.home.featured_categories_link" required></label>
-            <label>Trending Styles Heading<input v-model="pageBuilder.home.best_sellers_title" required></label>
-            <label>Trending Styles Link Text<input v-model="pageBuilder.home.best_sellers_link" required></label>
+            <label>Hero Subtitle<input v-model="pageBuilder.home.hero_subtitle"></label>
+            <label>Hero Phone Label<input v-model="pageBuilder.home.hero_phone_label"></label>
+            <label>Hero Button Text<input v-model="pageBuilder.home.hero_button_text"></label>
+            <label>Featured Categories Title<input v-model="pageBuilder.home.featured_categories_title"></label>
+            <label>Featured Categories Link<input v-model="pageBuilder.home.featured_categories_link"></label>
+            <label>Trending Styles Heading<input v-model="pageBuilder.home.best_sellers_title"></label>
+            <label>Trending Styles Link Text<input v-model="pageBuilder.home.best_sellers_link"></label>
             <label>Trending Styles Link Destination<input v-model="pageBuilder.home.best_sellers_url"></label>
-            <label>Offers Title<input v-model="pageBuilder.home.offers_title" required></label>
-            <label>Offers Eyebrow<input v-model="pageBuilder.home.offers_label" required></label>
+            <label>Offers Title<input v-model="pageBuilder.home.offers_title"></label>
+            <label>Offers Eyebrow<input v-model="pageBuilder.home.offers_label"></label>
             <label>Offers Link Text<input v-model="pageBuilder.home.offers_link_text"></label>
             <label>Offers Link URL<input v-model="pageBuilder.home.offers_link_url"></label>
-            <label>New Arrivals Title<input v-model="pageBuilder.home.new_arrivals_title" required></label>
-            <label>New Arrivals Link Text<input v-model="pageBuilder.home.new_arrivals_link" required></label>
+            <label>New Arrivals Title<input v-model="pageBuilder.home.new_arrivals_title"></label>
+            <label>New Arrivals Link Text<input v-model="pageBuilder.home.new_arrivals_link"></label>
             <label>New Arrivals Eyebrow<input v-model="pageBuilder.home.new_arrivals_eyebrow"></label>
             <label>New Arrivals Destination<input v-model="pageBuilder.home.new_arrivals_url"></label>
           </div>
@@ -1254,7 +1254,7 @@ function clearMessages() {
               <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>
             </label>
           </div>
-          <label>Hero Address<textarea v-model="pageBuilder.home.hero_address" rows="3" required></textarea></label>
+          <label>Hero Address<textarea v-model="pageBuilder.home.hero_address" rows="3"></textarea></label>
 
           <div class="repeat-head">
             <h3>Hero Feature Cards</h3>
@@ -1273,17 +1273,17 @@ function clearMessages() {
           <div class="form-grid">
             <label>Footer Logo URL<input v-model="pageBuilder.footer.logo" placeholder="Leave blank to use the header logo"></label>
             <label>Upload Footer Logo<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'branding', (url) => (pageBuilder.footer.logo = url))"></label>
-            <label>Footer Tagline<input v-model="pageBuilder.footer.tagline" required></label>
+            <label>Footer Tagline<input v-model="pageBuilder.footer.tagline"></label>
             <label>Copyright Text<input v-model="pageBuilder.footer.copyright_text" placeholder="LUXURY. All rights reserved."></label>
             <label>Powered By Text<input v-model="pageBuilder.footer.powered_by_text" placeholder="Powered by LUXURY"></label>
             <label>Powered By Link<input v-model="pageBuilder.footer.powered_by_url" placeholder="https://..."></label>
             <label>WhatsApp URL<input v-model="pageBuilder.footer.whatsapp_url"></label>
-            <label>Shop Column Title<input v-model="pageBuilder.footer.shop_title" required></label>
-            <label>Support Column Title<input v-model="pageBuilder.footer.support_title" required></label>
-            <label>Newsletter Title<input v-model="pageBuilder.footer.newsletter_title" required></label>
-            <label>Newsletter Placeholder<input v-model="pageBuilder.footer.newsletter_placeholder" required></label>
+            <label>Shop Column Title<input v-model="pageBuilder.footer.shop_title"></label>
+            <label>Support Column Title<input v-model="pageBuilder.footer.support_title"></label>
+            <label>Newsletter Title<input v-model="pageBuilder.footer.newsletter_title"></label>
+            <label>Newsletter Placeholder<input v-model="pageBuilder.footer.newsletter_placeholder"></label>
           </div>
-          <label>Footer Description<textarea v-model="pageBuilder.footer.description" rows="3" required></textarea></label>
+          <label>Footer Description<textarea v-model="pageBuilder.footer.description" rows="3"></textarea></label>
 
           <div class="repeat-head">
             <h3>Shop Links</h3>
