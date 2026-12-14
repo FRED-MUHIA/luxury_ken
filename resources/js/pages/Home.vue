@@ -116,7 +116,7 @@ onUnmounted(() => {
         <div><p class="home-eyebrow">The pieces you keep reaching for</p><h2>{{ content.best_sellers_title || 'Trending styles' }}</h2></div>
         <RouterLink class="home-view-link" to="/shop?sort=best_selling">Shop all <span aria-hidden="true">↗</span></RouterLink>
       </div>
-      <div class="home-product-rail"><ProductCard v-for="product in bestSellers" :key="product.id" :product="product" /></div>
+      <div class="home-product-rail"><ProductCard v-for="product in bestSellers" :key="product.id" :product="product" compact /></div>
     </section>
 
     <section v-if="editorialCategories.length" class="home-editorial-grid">
@@ -171,7 +171,7 @@ onUnmounted(() => {
         <div><p class="home-eyebrow">Fresh on the shelves</p><h2>{{ content.new_arrivals_title || 'Just landed' }}</h2></div>
         <RouterLink class="home-view-link" to="/shop?sort=newest">See new arrivals <span aria-hidden="true">↗</span></RouterLink>
       </div>
-      <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" /></div>
+      <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" compact /></div>
     </section>
 
     <section v-if="colorEdits.length" class="home-section home-colors">
