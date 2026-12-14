@@ -112,11 +112,13 @@ onUnmounted(() => {
     </section>
 
     <section v-if="bestSellers.length" class="home-section home-trending">
-      <div class="home-section-heading">
-        <div><p class="home-eyebrow">The pieces you keep reaching for</p><h2>{{ content.best_sellers_title || 'Trending styles' }}</h2></div>
-        <RouterLink class="home-view-link" to="/shop?sort=best_selling">Shop all <span aria-hidden="true">↗</span></RouterLink>
+      <h2 class="home-trend-title">THE TREND REPORT</h2>
+      <div class="home-trend-grid">
+        <RouterLink v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" :to="`/product/${product.slug}`">
+          <div class="home-trend-image"><img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy"></div>
+          <span>{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+        </RouterLink>
       </div>
-      <div class="home-product-rail"><ProductCard v-for="product in bestSellers" :key="product.id" :product="product" compact /></div>
     </section>
 
     <section v-if="editorialCategories.length" class="home-editorial-grid">
