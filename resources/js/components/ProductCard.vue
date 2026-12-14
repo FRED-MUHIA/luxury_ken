@@ -1,11 +1,15 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import api from '../api';
 import { useShopStore } from '../stores/shop';
 
 const props = defineProps({ product: { type: Object, required: true }, compact: { type: Boolean, default: false } });
 const router = useRouter();
 const shop = useShopStore();
+const wishlistItemId = ref(null);
+const wishlistPending = ref(false);
+const wishlistError = ref('');
 const primaryImage = computed(() => props.product.primary_image || props.product.images?.[0]?.image_path || '');
 const secondaryImage = computed(() => props.product.images?.find((image) => image.image_path && image.image_path !== primaryImage.value)?.image_path || '');
 const colorName = computed(() => props.product.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
@@ -18,15 +22,46 @@ const colorSwatch = computed(() => {
   return '#c9a44c';
 });
 function openProduct() { router.push(`/product/${props.product.slug}`); }
+
+async function toggleWishlist() {
+  if (!shop.user) {
+    router.push('/account');
+    return;
+  }
+  if (wishlistPending.value) return;
+
+  wishlistPending.value = true;
+  wishlistError.value = '';
+  try {
+    if (wishlistItemId.value) {
+      await api.delete(`/wishlist/${wishlistItemId.value}`);
+      wishlistItemId.value = null;
+    } else {
+      const { data } = await api.post('/wishlist', { product_id: props.product.id });
+      wishlistItemId.value = data.id;
+    }
+  } catch (error) {
+    wishlistError.value = error.response?.data?.message || 'Unable to update your wishlist.';
+  } finally {
+    wishlistPending.value = false;
+  }
+}
 </script>
 
 <template>
   <article class="product-card group" :class="{ 'shop-product-card': compact }">
-    <RouterLink :to="`/product/${product.slug}`" class="product-media">
-      <img class="product-media-primary" :src="primaryImage" :alt="product.name" loading="lazy">
-      <img v-if="secondaryImage" class="product-media-secondary" :src="secondaryImage" :alt="`${product.name}, alternate view`" loading="lazy" aria-hidden="true">
-      <span v-if="product.discount_percent" class="badge">-{{ product.discount_percent }}%</span>
-    </RouterLink>
+    <div class="product-media-wrap">
+      <RouterLink :to="`/product/${product.slug}`" class="product-media">
+        <img class="product-media-primary" :src="primaryImage" :alt="product.name" loading="lazy">
+        <img v-if="secondaryImage" class="product-media-secondary" :src="secondaryImage" :alt="`${product.name}, alternate view`" loading="lazy" aria-hidden="true">
+        <span v-if="product.discount_percent" class="badge">-{{ product.discount_percent }}%</span>
+      </RouterLink>
+      <button class="product-card-heart" type="button" :class="{ active: wishlistItemId }" :disabled="wishlistPending" :aria-label="wishlistItemId ? 'Remove from wishlist' : 'Add to wishlist'" :title="wishlistItemId ? 'Remove from wishlist' : 'Add to wishlist'" @click="toggleWishlist">
+        <i :class="wishlistItemId ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+      </button>
+      <button class="product-card-order" type="button" @click="openProduct">Order Now <span aria-hidden="true">↗</span></button>
+      <span v-if="wishlistError" class="product-card-error" role="status">{{ wishlistError }}</span>
+    </div>
     <div v-if="compact" class="shop-product-body">
       <RouterLink :to="`/product/${product.slug}`" class="shop-product-name">{{ product.name }}</RouterLink>
       <div v-if="colorName" class="shop-product-color"><i :style="{ backgroundColor: colorSwatch }"></i>{{ colorName }}</div>
