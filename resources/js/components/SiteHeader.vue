@@ -34,6 +34,13 @@ const headerContent = computed(() => shop.siteContent?.header || {});
 const promoText = computed(() => headerContent.value.topbar_text || 'New season essentials, made for movement.');
 const phoneHref = computed(() => `tel:${(headerContent.value.phone || '+254700123456').replace(/\D/g, '')}`);
 const navLinks = computed(() => headerContent.value.nav_links?.length ? headerContent.value.nav_links : fallbackNav);
+const utilityLinks = computed(() => (headerContent.value.utility_links?.length ? headerContent.value.utility_links : [
+  { label: 'Sign Up', url: '/account' },
+  { label: headerContent.value.phone_label || 'Talk to our team', url: phoneHref.value },
+  { label: 'Gift Guide', url: '/category/accessories' },
+]).map((link) => link.url?.startsWith('tel:')
+  ? { ...link, label: headerContent.value.phone_label || link.label, url: phoneHref.value }
+  : link));
 
 function typePromoText() {
   clearTimeout(promoTimer);
@@ -125,10 +132,10 @@ function dropdownStyle(label) {
     <div class="store-promo-bar">
       <span class="store-promo-message" :aria-label="promoText" aria-live="off"><span>{{ typedPromoText }}</span><i class="store-promo-cursor" aria-hidden="true"></i></span>
       <div class="store-promo-links">
-        <RouterLink to="/account">Sign Up</RouterLink>
-        <a :href="phoneHref">{{ headerContent.phone_label || 'Contact Us' }}</a>
-        <RouterLink to="/category/accessories">Gift Guide</RouterLink>
-        <span class="store-region"><i class="fa-solid fa-globe"></i> KE</span>
+        <template v-for="(link, index) in utilityLinks" :key="`${link.label}-${index}`">
+          <RouterLink v-if="link.url?.startsWith('/')" :to="link.url">{{ link.label }}</RouterLink>
+          <a v-else :href="link.url">{{ link.label }}</a>
+        </template>
       </div>
     </div>
     <div class="store-header-main">

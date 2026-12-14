@@ -136,9 +136,18 @@ const pageBuilder = reactive({
     search_placeholder: '',
     tagline: '',
     nav_links: [],
+    utility_links: [],
   },
   home: {
+    hero_image: '',
+    hero_content_override: false,
+    hero_title: '',
     hero_subtitle: '',
+    hero_description: '',
+    hero_women_button_text: '',
+    hero_men_button_text: '',
+    hero_women_button_url: '',
+    hero_men_button_url: '',
     hero_address: '',
     hero_phone_label: '',
     hero_button_text: '',
@@ -152,13 +161,20 @@ const pageBuilder = reactive({
     featured_categories_link: '',
     best_sellers_title: '',
     best_sellers_link: '',
+    best_sellers_url: '',
     best_seller_product_ids: [],
+    gift_image: '', gift_eyebrow: '', gift_title: '', gift_description: '', gift_button_text: '', gift_button_url: '',
+    editorial_cards: [], brand_title: '', brand_cards: [],
     offers_title: '',
     offers_label: '',
+    offers_link_text: '', offers_link_url: '',
     new_arrivals_title: '',
     new_arrivals_link: '',
+    new_arrivals_eyebrow: '', new_arrivals_url: '',
+    colors_eyebrow: '', colors_title: '', closing_image: '', closing_eyebrow: '', closing_title: '', closing_button_text: '', closing_button_url: '',
   },
   footer: {
+    logo: '',
     tagline: '',
     description: '',
     whatsapp_url: '',
@@ -261,7 +277,10 @@ async function loadPageBuilder() {
   Object.assign(pageBuilder.home, data.home);
   Object.assign(pageBuilder.footer, data.footer);
   pageBuilder.header.nav_links = data.header.nav_links || [];
+  pageBuilder.header.utility_links = data.header.utility_links || [];
   pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
+  pageBuilder.home.editorial_cards = data.home.editorial_cards || [];
+  pageBuilder.home.brand_cards = data.home.brand_cards || [];
   pageBuilder.footer.shop_links = data.footer.shop_links || [];
   pageBuilder.footer.support_links = data.footer.support_links || [];
 }
@@ -635,7 +654,10 @@ async function savePageBuilder() {
     Object.assign(pageBuilder.home, data.home);
     Object.assign(pageBuilder.footer, data.footer);
     pageBuilder.header.nav_links = data.header.nav_links || [];
+    pageBuilder.header.utility_links = data.header.utility_links || [];
     pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
+    pageBuilder.home.editorial_cards = data.home.editorial_cards || [];
+    pageBuilder.home.brand_cards = data.home.brand_cards || [];
     pageBuilder.footer.shop_links = data.footer.shop_links || [];
     pageBuilder.footer.support_links = data.footer.support_links || [];
     shop.siteContent = data;
@@ -927,7 +949,7 @@ function clearMessages() {
 <template>
   <section class="container admin">
     <div class="section-head">
-      <h1>Admin Dashboard</h1>
+      <h1>LUXURY Admin</h1>
       <RouterLink to="/shop">Storefront</RouterLink>
     </div>
 
@@ -1116,12 +1138,33 @@ function clearMessages() {
             </div>
             <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.header.nav_links, index)">Remove</button>
           </div>
+
+          <div class="repeat-head">
+            <div><h3>Header Utility Links</h3><small>Small links shown in the top header bar.</small></div>
+            <button type="button" class="btn-light" @click="addBuilderLink(pageBuilder.header.utility_links)">Add Utility Link</button>
+          </div>
+          <div v-for="(link, index) in pageBuilder.header.utility_links" :key="`utility-${index}`" class="builder-link-row">
+            <input v-model="link.label" placeholder="Label">
+            <input v-model="link.url" placeholder="/account or tel:+254...">
+            <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.header.utility_links, index)">Remove</button>
+          </div>
         </form>
 
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
             <h2>Homepage Content</h2>
             <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
+          </div>
+          <div class="form-grid">
+            <label class="check-line"><input v-model="pageBuilder.home.hero_content_override" type="checkbox"> Use Page Builder title and description instead of the current slider campaign copy</label>
+            <label>Hero Title<input v-model="pageBuilder.home.hero_title" required></label>
+            <label>Hero Image URL<input v-model="pageBuilder.home.hero_image" placeholder="Leave blank to use the active slider image"></label>
+            <label>Upload Hero Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.hero_image = url))"></label>
+            <label>Hero Description<input v-model="pageBuilder.home.hero_description" required></label>
+            <label>Women’s Button Text<input v-model="pageBuilder.home.hero_women_button_text" required></label>
+            <label>Women’s Button Link<input v-model="pageBuilder.home.hero_women_button_url" required></label>
+            <label>Men’s Button Text<input v-model="pageBuilder.home.hero_men_button_text" required></label>
+            <label>Men’s Button Link<input v-model="pageBuilder.home.hero_men_button_url" required></label>
           </div>
           <div class="form-grid">
             <label>Hero Subtitle<input v-model="pageBuilder.home.hero_subtitle" required></label>
@@ -1131,10 +1174,63 @@ function clearMessages() {
             <label>Featured Categories Link<input v-model="pageBuilder.home.featured_categories_link" required></label>
             <label>Best Sellers Title<input v-model="pageBuilder.home.best_sellers_title" required></label>
             <label>Best Sellers Link<input v-model="pageBuilder.home.best_sellers_link" required></label>
+            <label>Best Sellers Destination<input v-model="pageBuilder.home.best_sellers_url"></label>
             <label>Offers Title<input v-model="pageBuilder.home.offers_title" required></label>
-            <label>Offers Label<input v-model="pageBuilder.home.offers_label" required></label>
+            <label>Offers Eyebrow<input v-model="pageBuilder.home.offers_label" required></label>
+            <label>Offers Link Text<input v-model="pageBuilder.home.offers_link_text"></label>
+            <label>Offers Link URL<input v-model="pageBuilder.home.offers_link_url"></label>
             <label>New Arrivals Title<input v-model="pageBuilder.home.new_arrivals_title" required></label>
-            <label>New Arrivals Link<input v-model="pageBuilder.home.new_arrivals_link" required></label>
+            <label>New Arrivals Link Text<input v-model="pageBuilder.home.new_arrivals_link" required></label>
+            <label>New Arrivals Eyebrow<input v-model="pageBuilder.home.new_arrivals_eyebrow"></label>
+            <label>New Arrivals Destination<input v-model="pageBuilder.home.new_arrivals_url"></label>
+          </div>
+          <div class="repeat-head"><div><h3>Gift Banner</h3><small>Edit its image, copy and destination.</small></div></div>
+          <div class="form-grid">
+            <label>Gift Image URL<input v-model="pageBuilder.home.gift_image"></label>
+            <label>Upload Gift Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.gift_image = url))"></label>
+            <label>Eyebrow<input v-model="pageBuilder.home.gift_eyebrow"></label>
+            <label>Title<input v-model="pageBuilder.home.gift_title"></label>
+            <label>Description<input v-model="pageBuilder.home.gift_description"></label>
+            <label>Button Text<input v-model="pageBuilder.home.gift_button_text"></label>
+            <label>Button Link<input v-model="pageBuilder.home.gift_button_url"></label>
+          </div>
+          <div class="repeat-head">
+            <div><h3>Editorial Feature Cards</h3><small>Set image, title, supporting text and destination for each card.</small></div>
+            <button type="button" class="btn-light" :disabled="pageBuilder.home.editorial_cards.length >= 4" @click="pageBuilder.home.editorial_cards.push({ eyebrow: '', title: '', image: '', url: '/shop' })">Add Feature Card</button>
+          </div>
+          <div v-for="(card, index) in pageBuilder.home.editorial_cards" :key="`editorial-${index}`" class="builder-link-row builder-image-row">
+            <input v-model="card.eyebrow" placeholder="Eyebrow">
+            <input v-model="card.title" placeholder="Title">
+            <input v-model="card.image" placeholder="Image URL">
+            <input type="file" accept="image/*" :aria-label="`Upload feature image ${index + 1}`" @change="uploadImage($event, 'banners', (url) => (card.image = url))">
+            <input v-model="card.url" placeholder="Destination link">
+            <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.home.editorial_cards, index)">Remove</button>
+          </div>
+          <div class="repeat-head">
+            <div><h3>Shop By Brand Cards</h3><small>Manage the category or brand tiles shown on the homepage.</small></div>
+            <button type="button" class="btn-light" :disabled="pageBuilder.home.brand_cards.length >= 8" @click="pageBuilder.home.brand_cards.push({ label: '', image: '', url: '/shop' })">Add Brand Card</button>
+          </div>
+          <label>Section Title<input v-model="pageBuilder.home.brand_title"></label>
+          <div v-for="(card, index) in pageBuilder.home.brand_cards" :key="`brand-card-${index}`" class="builder-link-row builder-image-row">
+            <input v-model="card.label" placeholder="Card label">
+            <input v-model="card.image" placeholder="Image URL">
+            <input type="file" accept="image/*" :aria-label="`Upload brand image ${index + 1}`" @change="uploadImage($event, 'banners', (url) => (card.image = url))">
+            <input v-model="card.url" placeholder="Destination link">
+            <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.home.brand_cards, index)">Remove</button>
+          </div>
+          <div class="repeat-head"><div><h3>Color Section</h3></div></div>
+          <div class="form-grid">
+            <label>Eyebrow<input v-model="pageBuilder.home.colors_eyebrow"></label>
+            <label>Title<input v-model="pageBuilder.home.colors_title"></label>
+          </div>
+          <div class="repeat-head"><div><h3>Closing Banner</h3><small>Change its background image and call to action.</small></div></div>
+          <div class="form-grid">
+            <label>Image URL<input v-model="pageBuilder.home.closing_image" placeholder="Leave blank to reuse the hero image"></label>
+            <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.closing_image = url))"></label>
+            <label>Eyebrow<input v-model="pageBuilder.home.closing_eyebrow"></label>
+            <label>Title<input v-model="pageBuilder.home.closing_title"></label>
+            <label>Button Text<input v-model="pageBuilder.home.closing_button_text"></label>
+            <label>Button Link<input v-model="pageBuilder.home.closing_button_url"></label>
           </div>
           <div class="homepage-product-picker">
             <div class="repeat-head">
@@ -1170,6 +1266,8 @@ function clearMessages() {
             <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
           </div>
           <div class="form-grid">
+            <label>Footer Logo URL<input v-model="pageBuilder.footer.logo" placeholder="Leave blank to use the header logo"></label>
+            <label>Upload Footer Logo<input type="file" accept="image/*,.svg,.avif,.bmp,.ico" @change="uploadImage($event, 'branding', (url) => (pageBuilder.footer.logo = url))"></label>
             <label>Footer Tagline<input v-model="pageBuilder.footer.tagline" required></label>
             <label>WhatsApp URL<input v-model="pageBuilder.footer.whatsapp_url"></label>
             <label>Shop Column Title<input v-model="pageBuilder.footer.shop_title" required></label>

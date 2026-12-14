@@ -1169,6 +1169,23 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .footer .newsletter input { border-color: #57534a; background: #1d1b17; color: #fff; }
 .footer .newsletter input::placeholder { color: #aaa394; }
 
+/* Keep the back office branded as LUXURY and make the expanded page builder easy to scan. */
+.admin-tabs button.active { color: var(--luxury-black); background: var(--luxury-gold); border-color: var(--luxury-gold); }
+.admin .btn-primary { color: var(--luxury-black); background: var(--luxury-gold); border-color: var(--luxury-gold); }
+.admin .btn-primary:hover, .admin-tabs button:hover { border-color: var(--luxury-gold); }
+.admin a, .admin .admin-stat strong, .admin .admin-shortcut i { color: #98732a; }
+.admin .admin-shortcut i { color: var(--luxury-black); background: var(--luxury-gold); }
+.builder-image-row { grid-template-columns: minmax(110px, .8fr) minmax(150px, 1.2fr) minmax(150px, 1.4fr) minmax(150px, 1.2fr) minmax(150px, 1.2fr) auto; }
+.builder-image-row input[type="file"] { min-width: 0; width: 100%; font-size: 12px; }
+.home-gift-copy h2 { white-space: pre-line; }
+.home-closing-banner h2 { white-space: pre-line; }
+@media (max-width: 900px) {
+  .builder-image-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .builder-image-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Align the search input and icon inside the compact search field. */
 .store-header .search-wrap { align-items: center; padding: 0; box-sizing: border-box; }
 .store-header .search-wrap input {

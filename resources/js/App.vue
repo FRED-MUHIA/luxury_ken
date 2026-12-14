@@ -52,7 +52,7 @@ watch(() => header.value.favicon, (favicon) => {
     <div class="container grid gap-8 py-10 md:grid-cols-4">
       <div>
         <div class="brand text-white">
-          <img v-if="header.logo" class="footer-logo" :src="header.logo" alt="LUXURY">
+          <img v-if="footer.logo || header.logo" class="footer-logo" :src="footer.logo || header.logo" alt="LUXURY">
           <template v-else><span class="brand-mark">L</span><span class="brand-word"><strong><span>LUX</span><em>URY</em></strong><small>{{ footer.tagline || 'modern essentials' }}</small></span></template>
         </div>
         <p class="mt-4 text-sm text-slate-300">{{ footer.description || 'Comfortable layers and considered active essentials, made for the everyday.' }}</p>
