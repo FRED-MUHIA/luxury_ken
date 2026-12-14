@@ -1152,6 +1152,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .footer .newsletter button { color: var(--luxury-black); background: var(--luxury-gold); }
 .footer .newsletter button:hover { background: #d7bd79; }
 
+/* Compact header search and black luxury footer. */
+.store-header .search-wrap { height: 38px; grid-template-columns: minmax(0, 1fr) 38px; }
+.store-header .search-wrap input, .store-header .search-wrap button { height: 36px; }
+.store-header .search-wrap button { width: 36px; font-size: 15px; }
+.footer { border-top-color: #282621; background: #11100e; color: #e9e4d8; }
+.footer h4 { color: #fff; }
+.footer p { color: #bcb7aa; }
+.footer a { color: #d2cbb9; }
+.footer a:hover { color: #e0c777; }
+.footer .brand, .footer .brand strong { color: #fff; }
+.footer .brand strong em { color: #d7bd79; }
+.footer .brand small { color: #c9a44c; }
+.footer .newsletter input { border-color: #57534a; background: #1d1b17; color: #fff; }
+.footer .newsletter input::placeholder { color: #aaa394; }
+
 /* Product rails show four items at a time and scroll for the rest. */
 .home-product-rail {
   grid-template-columns: none;
