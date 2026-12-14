@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 import api from '../api';
 import { useShopStore } from '../stores/shop';
 
-const props = defineProps({ product: { type: Object, required: true }, compact: { type: Boolean, default: false } });
+const props = defineProps({ product: { type: Object, required: true }, compact: { type: Boolean, default: false }, badgeLabel: { type: String, default: '' } });
 const router = useRouter();
 const shop = useShopStore();
 const wishlistItemId = ref(null);
@@ -12,6 +12,12 @@ const wishlistPending = ref(false);
 const wishlistError = ref('');
 const primaryImage = computed(() => props.product.primary_image || props.product.images?.[0]?.image_path || '');
 const secondaryImage = computed(() => props.product.images?.find((image) => image.image_path && image.image_path !== primaryImage.value)?.image_path || '');
+const productBadge = computed(() => {
+  if (props.badgeLabel) return props.badgeLabel;
+  if (props.product.featured) return 'Trending';
+  const createdAt = Date.parse(props.product.created_at || '');
+  return Number.isFinite(createdAt) && Date.now() - createdAt >= 0 && Date.now() - createdAt <= 30 * 24 * 60 * 60 * 1000 ? 'New' : '';
+});
 const colorName = computed(() => props.product.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
 const colorSwatch = computed(() => {
   const color = colorName.value.toLowerCase();
@@ -54,8 +60,9 @@ async function toggleWishlist() {
       <RouterLink :to="`/product/${product.slug}`" class="product-media">
         <img class="product-media-primary" :src="primaryImage" :alt="product.name" loading="lazy">
         <img v-if="secondaryImage" class="product-media-secondary" :src="secondaryImage" :alt="`${product.name}, alternate view`" loading="lazy" aria-hidden="true">
-        <span v-if="product.discount_percent" class="badge">-{{ product.discount_percent }}%</span>
+        <span v-if="product.discount_percent" class="badge product-discount-badge" :class="{ 'has-product-status': productBadge }">-{{ product.discount_percent }}%</span>
       </RouterLink>
+      <span v-if="productBadge" class="product-status-badge">{{ productBadge }}</span>
       <button class="product-card-heart" type="button" :class="{ active: wishlistItemId }" :disabled="wishlistPending" :aria-label="wishlistItemId ? 'Remove from wishlist' : 'Add to wishlist'" :title="wishlistItemId ? 'Remove from wishlist' : 'Add to wishlist'" @click="toggleWishlist">
         <i :class="wishlistItemId ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
       </button>

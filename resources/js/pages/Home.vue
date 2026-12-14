@@ -151,7 +151,7 @@ onUnmounted(() => {
       <div class="home-section-heading"><h2 class="home-trend-title">{{ content.best_sellers_title || 'THE TREND REPORT' }}</h2><RouterLink class="home-view-link" :to="content.best_sellers_url || '/shop?sort=popular'">{{ content.best_sellers_link || 'Browse deals' }} <span aria-hidden="true">↗</span></RouterLink></div>
       <div class="home-trend-grid">
         <RouterLink v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" data-reveal :to="`/product/${product.slug}`">
-          <div class="home-trend-image"><img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy"></div>
+          <div class="home-trend-image"><img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy"><span class="product-status-badge">Trending</span></div>
           <span>{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
         </RouterLink>
       </div>
@@ -194,7 +194,7 @@ onUnmounted(() => {
         <div><p class="home-eyebrow">{{ content.new_arrivals_eyebrow || 'Fresh on the shelves' }}</p><h2>{{ content.new_arrivals_title || 'Just landed' }}</h2></div>
         <RouterLink class="home-view-link" :to="content.new_arrivals_url || '/shop?sort=newest'">{{ content.new_arrivals_link || 'See new arrivals' }} <span aria-hidden="true">↗</span></RouterLink>
       </div>
-      <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" compact /></div>
+      <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" compact badge-label="New" /></div>
     </section>
 
     <section v-if="colorEdits.length" class="home-section home-colors" data-reveal>
