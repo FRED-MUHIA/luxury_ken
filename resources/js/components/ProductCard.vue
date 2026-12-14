@@ -49,7 +49,7 @@ async function toggleWishlist() {
 </script>
 
 <template>
-  <article class="product-card group" :class="{ 'shop-product-card': compact }">
+  <article class="product-card group" :class="{ 'shop-product-card': compact, 'has-secondary-image': Boolean(secondaryImage) }">
     <div class="product-media-wrap">
       <RouterLink :to="`/product/${product.slug}`" class="product-media">
         <img class="product-media-primary" :src="primaryImage" :alt="product.name" loading="lazy">

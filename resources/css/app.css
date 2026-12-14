@@ -1284,10 +1284,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .product-media .product-media-primary,
 .product-media .product-media-secondary { transition: opacity 280ms ease, transform 420ms cubic-bezier(.2, .7, .2, 1); backface-visibility: hidden; }
 .product-media .product-media-secondary { position: absolute; inset: 0; opacity: 0; transform: rotateY(-9deg) scale(.985); }
-.product-card:hover .product-media img.product-media-primary,
-.product-card:focus-within .product-media img.product-media-primary { opacity: 0; transform: rotateY(9deg) scale(.985); }
-.product-card:hover .product-media img.product-media-secondary,
-.product-card:focus-within .product-media img.product-media-secondary { opacity: 1; transform: rotateY(0) scale(1); }
+.product-card.has-secondary-image:hover .product-media img.product-media-primary,
+.product-card.has-secondary-image:focus-within .product-media img.product-media-primary { opacity: 0; transform: rotateY(9deg) scale(.985); }
+.product-card.has-secondary-image:hover .product-media img.product-media-secondary,
+.product-card.has-secondary-image:focus-within .product-media img.product-media-secondary { opacity: 1; transform: rotateY(0) scale(1); }
 .product-card-heart,
 .product-card-order {
   position: absolute;
