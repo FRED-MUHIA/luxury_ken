@@ -979,3 +979,33 @@
   .tab-body dl { grid-template-columns: 110px minmax(0, 1fr); }
   .float-whatsapp { right: 12px; bottom: 12px; }
 }
+
+/* Keep primary actions consistent and prevent oversized hero buttons. */
+.btn-primary, .btn-dark, .btn-whatsapp, .btn-light, .btn-danger {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.home-button, .home-button-dark {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.home-hero-actions { gap: 12px; }
+.home-hero-actions .home-button {
+  width: min(260px, 23vw);
+  min-height: 56px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .home-hero-actions { gap: 8px; }
+  .home-hero-actions .home-button {
+    width: calc(50% - 4px);
+    min-height: 48px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
