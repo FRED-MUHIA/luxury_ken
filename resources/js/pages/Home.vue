@@ -129,19 +129,6 @@ onUnmounted(() => {
       </RouterLink>
     </section>
 
-    <section v-if="featuredCategories.length" class="home-section home-categories">
-      <div class="home-section-heading">
-        <div><p class="home-eyebrow">Find your next favourite</p><h2>Popular categories</h2></div>
-        <RouterLink class="home-view-link" to="/shop">All categories <span aria-hidden="true">↗</span></RouterLink>
-      </div>
-      <div class="home-category-rail">
-        <RouterLink v-for="category in featuredCategories" :key="category.id" :to="`/category/${category.slug}`" class="home-category-card">
-          <div class="home-category-image"><img :src="category.image || '/images/products/placeholder.svg'" :alt="category.name" loading="lazy"></div>
-          <div><h3>{{ category.name }}</h3><span>{{ category.products_count }} products <span aria-hidden="true">↗</span></span></div>
-        </RouterLink>
-      </div>
-    </section>
-
     <section v-if="featuredCategories.length" class="home-brand-collections">
       <h2>SHOP BY BRAND</h2>
       <div class="home-brand-collection-grid">
