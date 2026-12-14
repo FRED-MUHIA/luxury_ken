@@ -6,6 +6,8 @@ import { useShopStore } from '../stores/shop';
 const props = defineProps({ product: { type: Object, required: true }, compact: { type: Boolean, default: false } });
 const router = useRouter();
 const shop = useShopStore();
+const primaryImage = computed(() => props.product.primary_image || props.product.images?.[0]?.image_path || '');
+const secondaryImage = computed(() => props.product.images?.find((image) => image.image_path && image.image_path !== primaryImage.value)?.image_path || '');
 const colorName = computed(() => props.product.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
 const colorSwatch = computed(() => {
   const color = colorName.value.toLowerCase();
@@ -21,7 +23,8 @@ function openProduct() { router.push(`/product/${props.product.slug}`); }
 <template>
   <article class="product-card group" :class="{ 'shop-product-card': compact }">
     <RouterLink :to="`/product/${product.slug}`" class="product-media">
-      <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
+      <img class="product-media-primary" :src="primaryImage" :alt="product.name" loading="lazy">
+      <img v-if="secondaryImage" class="product-media-secondary" :src="secondaryImage" :alt="`${product.name}, alternate view`" loading="lazy" aria-hidden="true">
       <span v-if="product.discount_percent" class="badge">-{{ product.discount_percent }}%</span>
     </RouterLink>
     <div v-if="compact" class="shop-product-body">

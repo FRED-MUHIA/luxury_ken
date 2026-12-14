@@ -1279,6 +1279,18 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .product-image-viewer { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 5vh 5vw; background: rgb(10 9 8 / .94); cursor: zoom-out; }
 .product-image-viewer img { max-width: min(90vw, 1100px); max-height: 90vh; object-fit: contain; }
 .product-image-viewer-close { position: absolute; top: 18px; right: 24px; width: 44px; height: 44px; border: 1px solid #d7bd79; background: #11100e; color: #f5f2ea; font-size: 30px; line-height: 1; }
+.product-media { perspective: 900px; }
+.product-media .product-media-primary,
+.product-media .product-media-secondary { transition: opacity 280ms ease, transform 420ms cubic-bezier(.2, .7, .2, 1); backface-visibility: hidden; }
+.product-media .product-media-secondary { position: absolute; inset: 0; opacity: 0; transform: rotateY(-9deg) scale(.985); }
+.product-card:hover .product-media img.product-media-primary,
+.product-card:focus-within .product-media img.product-media-primary { opacity: 0; transform: rotateY(9deg) scale(.985); }
+.product-card:hover .product-media img.product-media-secondary,
+.product-card:focus-within .product-media img.product-media-secondary { opacity: 1; transform: rotateY(0) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .product-media .product-media-primary,
+  .product-media .product-media-secondary { transition: none; }
+}
 .home-hero { height: clamp(480px, 68svh, 720px); min-height: 0; aspect-ratio: auto; background-color: #11100e; }
 .home-hero-image { object-fit: contain; object-position: center; }
 .home-closing-banner { position: relative; overflow: hidden; }
