@@ -1191,6 +1191,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 }
 .store-header .search-wrap button i { line-height: 1; }
 
+.home-hero-controls { gap: 8px; }
+.home-hero-controls button:not(.home-hero-dot) { width: 42px; height: 42px; font-size: 14px; }
+@media (max-width: 640px) {
+  .home-hero-controls { gap: 6px; }
+  .home-hero-controls button:not(.home-hero-dot) { width: 32px; height: 32px; font-size: 12px; }
+}
+
 /* Product rails show four items at a time and scroll for the rest. */
 .home-product-rail {
   grid-template-columns: none;
