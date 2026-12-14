@@ -1217,6 +1217,25 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
   .home-trend-card > span { min-height: 38px; gap: 5px; font-size: 12px; }
 }
 
+.home-brand-collections { padding: 22px clamp(16px, 3vw, 50px) 40px; background: #fff; }
+.home-brand-collections > h2 { margin: 0 0 18px; color: #111; font-size: clamp(22px, 1.8vw, 30px); font-weight: 750; letter-spacing: -.045em; }
+.home-brand-collection-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.home-brand-collection-card { min-width: 0; position: relative; display: flex; aspect-ratio: .8; flex-direction: column; align-items: center; justify-content: flex-end; overflow: hidden; padding: 18px 10px; color: #fff; text-align: center; text-decoration: none; background: #25231e; }
+.home-brand-collection-card::after { position: absolute; inset: 25% 0 0; content: ''; background: linear-gradient(0deg, rgb(0 0 0 / .62), transparent); }
+.home-brand-collection-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.home-brand-collection-card:hover img { transform: scale(1.035); }
+.home-brand-collection-mark, .home-brand-collection-card strong { position: relative; z-index: 1; }
+.home-brand-collection-mark { color: #e0c777; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.home-brand-collection-card strong { margin-top: 3px; font-size: clamp(15px, 1.25vw, 21px); font-weight: 700; letter-spacing: -.03em; text-transform: uppercase; }
+@media (max-width: 900px) {
+  .home-brand-collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .home-brand-collections { padding: 20px 12px 30px; }
+  .home-brand-collections > h2 { margin-bottom: 13px; font-size: 21px; }
+  .home-brand-collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+
 /* Product rails show four items at a time and scroll for the rest. */
 .home-product-rail {
   grid-template-columns: none;

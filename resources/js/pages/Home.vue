@@ -142,6 +142,17 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <section v-if="featuredCategories.length" class="home-brand-collections">
+      <h2>SHOP BY BRAND</h2>
+      <div class="home-brand-collection-grid">
+        <RouterLink v-for="category in featuredCategories.slice(0, 6)" :key="category.id" class="home-brand-collection-card" :to="`/category/${category.slug}`">
+          <img :src="category.image || '/images/products/placeholder.svg'" :alt="`LUXURY ${category.name}`" loading="lazy">
+          <span class="home-brand-collection-mark">LUXURY</span>
+          <strong>{{ category.name }}</strong>
+        </RouterLink>
+      </div>
+    </section>
+
     <section v-if="giftEdit.length" class="home-section home-gift-guide">
       <div class="home-section-heading">
         <div><p class="home-eyebrow">A little something for everyone</p><h2>Explore the gift guide</h2></div>
