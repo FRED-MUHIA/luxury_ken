@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import api from '../api';
 import ProductCard from '../components/ProductCard.vue';
 import { onStorefrontUpdate } from '../storefrontSync';
@@ -23,6 +23,8 @@ const withFallbacks = (payload = {}) => ({
 });
 
 const data = ref(withFallbacks());
+const homeRoot = ref(null);
+const motionReady = ref(false);
 const activeSlide = ref(0);
 const isPlaying = ref(true);
 const content = computed(() => data.value.content?.home || {});
@@ -46,6 +48,7 @@ const colorEdits = computed(() => {
 });
 let rotationTimer;
 let stopStorefrontSync;
+let motionObserver;
 
 async function loadHome() {
   try {
@@ -72,17 +75,35 @@ onMounted(async () => {
   rotationTimer = setInterval(() => {
     if (isPlaying.value && data.value.banners.length > 1) setSlide(activeSlide.value + 1);
   }, 7000);
+  await nextTick();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  motionReady.value = true;
+  await nextTick();
+  const revealItems = homeRoot.value?.querySelectorAll('[data-reveal]') || [];
+  if (!('IntersectionObserver' in window)) {
+    revealItems.forEach((item) => item.classList.add('is-visible'));
+    return;
+  }
+  motionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      motionObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+  revealItems.forEach((item) => motionObserver.observe(item));
 });
 
 onUnmounted(() => {
   clearInterval(rotationTimer);
+  motionObserver?.disconnect();
   stopStorefrontSync?.();
 });
 </script>
 
 <template>
-  <div class="store-home">
-    <section class="home-hero" :style="{ '--hero-image': `url('${heroImage}')` }">
+  <div ref="homeRoot" class="store-home" :class="{ 'is-motion-ready': motionReady }">
+    <section class="home-hero" data-reveal="hero" :style="{ '--hero-image': `url('${heroImage}')` }">
       <div class="home-hero-shade"></div>
       <div class="home-hero-copy">
         <h1><span v-for="(word, index) in heroTitleWords" :key="`${index}-${word}`" :class="{ 'home-hero-title-italic': index % 2 === 1 }">{{ word }}<span v-if="index < heroTitleWords.length - 1">&nbsp;</span></span></h1>
@@ -102,7 +123,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section class="home-gift-banner" aria-label="The seasonal gift edit">
+    <section class="home-gift-banner" data-reveal aria-label="The seasonal gift edit">
       <img :src="'/images/banners/luxury-apparel-gift.jpg'" alt="A folded forest green layer with a canvas tote and pouch" loading="lazy">
       <div class="home-gift-copy">
         <p class="home-eyebrow">The seasonal gift edit</p>
@@ -112,28 +133,28 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-if="bestSellers.length" class="home-section home-trending">
+    <section v-if="bestSellers.length" class="home-section home-trending" data-reveal>
       <h2 class="home-trend-title">THE TREND REPORT</h2>
       <div class="home-trend-grid">
-        <RouterLink v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" :to="`/product/${product.slug}`">
+        <RouterLink v-for="product in bestSellers.slice(0, 4)" :key="product.id" class="home-trend-card" data-reveal :to="`/product/${product.slug}`">
           <div class="home-trend-image"><img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy"></div>
           <span>{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
         </RouterLink>
       </div>
     </section>
 
-    <section v-if="editorialCategories.length" class="home-editorial-grid">
-      <RouterLink v-for="(category, index) in editorialCategories" :key="category.id" :to="`/category/${category.slug}`" class="home-editorial-card" :class="`editorial-${index + 1}`">
+    <section v-if="editorialCategories.length" class="home-editorial-grid" data-reveal>
+      <RouterLink v-for="(category, index) in editorialCategories" :key="category.id" :to="`/category/${category.slug}`" class="home-editorial-card" data-reveal :class="`editorial-${index + 1}`">
         <img :src="category.image || '/images/products/placeholder.svg'" :alt="category.name" loading="lazy">
         <span class="home-editorial-overlay"></span>
         <div><p class="home-eyebrow">{{ index === 0 ? 'Made for your everyday' : 'Comfort, wherever you go' }}</p><h2>{{ category.name }}</h2><span class="home-editorial-link">Explore collection&nbsp; ↗</span></div>
       </RouterLink>
     </section>
 
-    <section v-if="featuredCategories.length" class="home-brand-collections">
+    <section v-if="featuredCategories.length" class="home-brand-collections" data-reveal>
       <h2>SHOP BY BRAND</h2>
       <div class="home-brand-collection-grid">
-        <RouterLink v-for="category in featuredCategories.slice(0, 6)" :key="category.id" class="home-brand-collection-card" :to="`/category/${category.slug}`">
+        <RouterLink v-for="category in featuredCategories.slice(0, 6)" :key="category.id" class="home-brand-collection-card" data-reveal :to="`/category/${category.slug}`">
           <img :src="category.image || '/images/products/placeholder.svg'" :alt="`LUXURY ${category.name}`" loading="lazy">
           <span class="home-brand-collection-mark">LUXURY</span>
           <strong>{{ category.name }}</strong>
@@ -141,20 +162,20 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-if="giftEdit.length" class="home-section home-gift-guide">
+    <section v-if="giftEdit.length" class="home-section home-gift-guide" data-reveal>
       <div class="home-section-heading">
         <div><p class="home-eyebrow">A little something for everyone</p><h2>Explore the gift guide</h2></div>
         <RouterLink class="home-view-link" to="/category/accessories">Shop gifts <span aria-hidden="true">↗</span></RouterLink>
       </div>
       <div class="home-gift-guide-rail">
-        <RouterLink v-for="product in giftEdit" :key="product.id" class="home-gift-guide-card" :to="`/product/${product.slug}`">
+        <RouterLink v-for="product in giftEdit" :key="product.id" class="home-gift-guide-card" data-reveal :to="`/product/${product.slug}`">
           <img :src="product.primary_image || product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="product.name" loading="lazy">
           <span>{{ product.name }}</span>
         </RouterLink>
       </div>
     </section>
 
-    <section v-if="data.special_offers.length" class="home-section home-offers">
+    <section v-if="data.special_offers.length" class="home-section home-offers" data-reveal>
       <div class="home-section-heading">
         <div><p class="home-eyebrow">Worth a closer look</p><h2>{{ content.offers_title || 'Current offers' }}</h2></div>
         <RouterLink class="home-view-link" to="/shop">Shop everything <span aria-hidden="true">↗</span></RouterLink>
@@ -167,7 +188,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <section v-if="arrivals.length" class="home-section home-new-arrivals">
+    <section v-if="arrivals.length" class="home-section home-new-arrivals" data-reveal>
       <div class="home-section-heading">
         <div><p class="home-eyebrow">Fresh on the shelves</p><h2>{{ content.new_arrivals_title || 'Just landed' }}</h2></div>
         <RouterLink class="home-view-link" to="/shop?sort=newest">See new arrivals <span aria-hidden="true">↗</span></RouterLink>
@@ -175,19 +196,19 @@ onUnmounted(() => {
       <div class="home-product-rail"><ProductCard v-for="product in arrivals" :key="product.id" :product="product" compact /></div>
     </section>
 
-    <section v-if="colorEdits.length" class="home-section home-colors">
+    <section v-if="colorEdits.length" class="home-section home-colors" data-reveal>
       <div class="home-section-heading">
         <div><p class="home-eyebrow">Find your shade</p><h2>Shop by color</h2></div>
       </div>
       <div class="home-color-rail">
-        <RouterLink v-for="item in colorEdits" :key="item.name" class="home-color-card" :to="{ path: '/shop', query: { color: item.name } }">
+        <RouterLink v-for="item in colorEdits" :key="item.name" class="home-color-card" data-reveal :to="{ path: '/shop', query: { color: item.name } }">
           <img :src="item.product.primary_image || item.product.images?.[0]?.image_path || '/images/products/placeholder.svg'" :alt="`${item.name} clothing`" loading="lazy">
           <span>{{ item.name }}</span>
         </RouterLink>
       </div>
     </section>
 
-    <section class="home-closing-banner" :style="{ '--closing-image': `url('${heroImage}')` }">
+    <section class="home-closing-banner" data-reveal :style="{ '--closing-image': `url('${heroImage}')` }">
       <div><p class="home-eyebrow">A new perspective on performance</p><h2>Move through<br>your own way.</h2><RouterLink class="home-button home-button-light" to="/category/activewear">Shop activewear <span aria-hidden="true">↗</span></RouterLink></div>
     </section>
 
