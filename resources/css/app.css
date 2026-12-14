@@ -1345,6 +1345,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 }
 @media (max-width: 640px) {
   .home-hero { height: clamp(480px, 72svh, 650px); }
+  .home-hero-image { object-fit: cover; object-position: center 45%; }
   .home-closing-banner > div { width: 72%; }
   .home-closing-overlay-image { right: 2%; width: 27vw; max-height: 60%; }
   .product-detail-page .product-detail { padding-top: 12px; }
