@@ -15,6 +15,7 @@ class HomeController extends Controller
 {
     public function index()
     {
+        Cache::forget('home_page_data_v2');
         $data = Cache::remember('home_page_data_v2', 3600, function () {
             $content = SiteSetting::pageBuilder();
             $specialOffers = Schema::hasTable('promotional_posters')
@@ -45,6 +46,43 @@ class HomeController extends Controller
                 $bestSellers = $bestSellers->sortBy(fn ($product) => $positions[$product->id] ?? PHP_INT_MAX)->values();
             }
 
+            $selectedNewArrivalIds = collect($content['home']['new_arrival_product_ids'] ?? [])
+                ->map(fn ($id) => (int) $id)
+                ->filter()
+                ->take(8)
+                ->values();
+            $newArrivals = Product::active()
+                ->with(['images', 'specifications'])
+                ->when(
+                    $selectedNewArrivalIds->isNotEmpty(),
+                    fn ($query) => $query->whereIn('id', $selectedNewArrivalIds),
+                    fn ($query) => $query->latest()->limit(8)
+                )
+                ->get();
+
+            if ($selectedNewArrivalIds->isNotEmpty()) {
+                $positions = $selectedNewArrivalIds->flip();
+                $newArrivals = $newArrivals->sortBy(fn ($product) => $positions[$product->id] ?? PHP_INT_MAX)->values();
+            }
+
+            $configuredTrendingCategoryIds = $content['home']['trending_category_ids'] ?? null;
+            $selectedTrendingCategoryIds = is_array($configuredTrendingCategoryIds)
+                ? collect($configuredTrendingCategoryIds)->map(fn ($id) => (int) $id)->filter()->take(4)->values()
+                : collect();
+            $trendingCategories = Category::where('status', true)
+                ->when(
+                    is_array($configuredTrendingCategoryIds),
+                    fn ($query) => $query->whereIn('id', $selectedTrendingCategoryIds),
+                    fn ($query) => $query->where('featured', true)
+                )
+                ->withCount('products')
+                ->get();
+
+            if (is_array($configuredTrendingCategoryIds) && $selectedTrendingCategoryIds->isNotEmpty()) {
+                $positions = $selectedTrendingCategoryIds->flip();
+                $trendingCategories = $trendingCategories->sortBy(fn ($category) => $positions[$category->id] ?? PHP_INT_MAX)->values();
+            }
+
             return [
                 'banners' => Banner::where('active', true)
                     ->where(function ($query) {
@@ -52,9 +90,9 @@ class HomeController extends Controller
                     })
                     ->orderBy('sort_order')
                     ->get(),
-                'categories' => Category::where('featured', true)->where('status', true)->withCount('products')->get(),
+                'categories' => $trendingCategories,
                 'best_sellers' => $bestSellers,
-                'new_arrivals' => Product::active()->with(['images', 'specifications'])->latest()->limit(8)->get(),
+                'new_arrivals' => $newArrivals,
                 'special_offers' => $specialOffers,
                 'content' => ['home' => $content['home'] ?? []],
             ];

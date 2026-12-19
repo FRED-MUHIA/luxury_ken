@@ -10,12 +10,8 @@ const q = ref('');
 const category = ref('');
 const suggestions = ref([]);
 const navProducts = ref({});
-const typedPromoText = ref('');
 const dropdownPos = reactive({ top: 'auto', left: 'auto', width: 'auto' });
 let timer;
-let promoTimer;
-let promoIndex = 0;
-let promoDeleting = false;
 const fallbackNav = [
   { label: 'New', url: '/shop?sort=newest', icon: 'fa-solid fa-sparkles', dropdown: false },
   { label: 'Women', url: '/category/women', icon: 'fa-solid fa-person-dress', dropdown: false },
@@ -33,7 +29,17 @@ onMounted(async () => {
 const headerContent = computed(() => shop.siteContent?.header || {});
 const promoText = computed(() => headerContent.value.topbar_text || 'New season essentials, made for movement.');
 const phoneHref = computed(() => `tel:${(headerContent.value.phone || '+254700123456').replace(/\D/g, '')}`);
-const navLinks = computed(() => headerContent.value.nav_links?.length ? headerContent.value.nav_links : fallbackNav);
+const navLinks = computed(() => {
+  const links = headerContent.value.nav_links?.length ? [...headerContent.value.nav_links] : [...fallbackNav];
+  if (!links.some((link) => link.label?.trim().toLowerCase() === 'shop')) {
+    links.splice(1, 0, { label: 'Shop', url: '/shop', icon: 'fa-solid fa-bag-shopping', dropdown: true });
+  }
+  if (!links.some((link) => link.url?.split('?')[0] === '/categories' || ['categories', 'all categories'].includes(link.label?.trim().toLowerCase()))) {
+    const shopIndex = links.findIndex((link) => link.label?.trim().toLowerCase() === 'shop');
+    links.splice(shopIndex + 1, 0, { label: 'All Categories', url: '/categories', icon: 'fa-solid fa-layer-group', dropdown: false });
+  }
+  return links;
+});
 const utilityLinks = computed(() => (headerContent.value.utility_links?.length ? headerContent.value.utility_links : [
   { label: 'Sign Up', url: '/account' },
   { label: headerContent.value.phone_label || 'Talk to our team', url: phoneHref.value },
@@ -42,49 +48,28 @@ const utilityLinks = computed(() => (headerContent.value.utility_links?.length ?
   ? { ...link, label: headerContent.value.phone_label || link.label, url: phoneHref.value }
   : link));
 
-function typePromoText() {
-  clearTimeout(promoTimer);
-  const message = promoText.value;
-  if (!message) return;
-
-  if (!promoDeleting && promoIndex < message.length) {
-    promoIndex += 1;
-    typedPromoText.value = message.slice(0, promoIndex);
-    promoTimer = setTimeout(typePromoText, 72);
-  } else if (!promoDeleting) {
-    promoDeleting = true;
-    promoTimer = setTimeout(typePromoText, 1500);
-  } else if (promoIndex > 0) {
-    promoIndex -= 1;
-    typedPromoText.value = message.slice(0, promoIndex);
-    promoTimer = setTimeout(typePromoText, 34);
-  } else {
-    promoDeleting = false;
-    promoTimer = setTimeout(typePromoText, 450);
-  }
-}
-
-watch(promoText, () => {
-  clearTimeout(promoTimer);
-  promoIndex = 0;
-  promoDeleting = false;
-  typedPromoText.value = '';
-  typePromoText();
-}, { immediate: true });
-
 function categorySlugFromUrl(url = '') {
   const match = url.match(/\/category\/([^/?#]+)/);
   return match?.[1] || '';
 }
 
-async function loadNavProducts() {
-  const categoryLinks = navLinks.value
-    .map((link) => ({ ...link, slug: categorySlugFromUrl(link.url) }))
-    .filter((link) => link.dropdown && link.slug);
+function hasMegaMenu(link) {
+  return Boolean(link.dropdown || link.label?.trim().toLowerCase() === 'shop');
+}
 
-  const responses = await Promise.all(categoryLinks.map(async (link) => {
-    const { data } = await api.get('/products', { params: { category: link.slug, per_page: 5, sort: 'popular' } });
-    return [link.slug, data.data || []];
+function isShopLink(link) {
+  return link.label?.trim().toLowerCase() === 'shop';
+}
+
+async function loadNavProducts() {
+  const dropdownLinks = navLinks.value.filter(hasMegaMenu);
+
+  const responses = await Promise.all(dropdownLinks.map(async (link) => {
+    const slug = categorySlugFromUrl(link.url);
+    const params = { per_page: 5, sort: 'popular' };
+    if (slug) params.category = slug;
+    const { data } = await api.get('/products', { params });
+    return [slug || link.url, data.data || []];
   }));
 
   navProducts.value = Object.fromEntries(responses);
@@ -105,7 +90,6 @@ watch(q, (value) => {
 
 onUnmounted(() => {
   clearTimeout(timer);
-  clearTimeout(promoTimer);
 });
 
 function search() {
@@ -130,12 +114,14 @@ function dropdownStyle(label) {
 <template>
   <header class="store-header">
     <div class="store-promo-bar">
-      <span class="store-promo-message" :aria-label="promoText" aria-live="off"><span>{{ typedPromoText }}</span><i class="store-promo-cursor" aria-hidden="true"></i></span>
-      <div class="store-promo-links">
-        <template v-for="(link, index) in utilityLinks" :key="`${link.label}-${index}`">
-          <RouterLink v-if="link.url?.startsWith('/')" :to="link.url">{{ link.label }}</RouterLink>
-          <a v-else :href="link.url">{{ link.label }}</a>
-        </template>
+      <div class="store-promo-track" aria-label="Store announcements">
+        <div v-for="copy in 2" :key="copy" class="store-promo-group" :aria-hidden="copy === 2 ? 'true' : undefined" :inert="copy === 2">
+          <span class="store-promo-message">{{ promoText }}</span>
+          <template v-for="(link, index) in utilityLinks" :key="`${copy}-${link.label}-${index}`">
+            <RouterLink v-if="link.url?.startsWith('/')" :to="link.url">{{ link.label }}</RouterLink>
+            <a v-else :href="link.url">{{ link.label }}</a>
+          </template>
+        </div>
       </div>
     </div>
     <div class="store-header-main">
@@ -149,14 +135,35 @@ function dropdownStyle(label) {
       <nav class="navline store-nav">
         <div v-for="link in navLinks" :key="`${link.label}-${link.url}`" class="nav-item" @mouseenter="onNavEnter($event, link.label)">
           <RouterLink class="nav-parent" :to="link.url">
-            {{ link.label }} <i v-if="link.dropdown && (navProducts[categorySlugFromUrl(link.url)] || []).length" class="fa-solid fa-chevron-down"></i>
+            {{ link.label }} <i v-if="hasMegaMenu(link) && (navProducts[categorySlugFromUrl(link.url) || link.url] || []).length" class="fa-solid fa-chevron-down"></i>
           </RouterLink>
-          <div v-if="link.dropdown && (navProducts[categorySlugFromUrl(link.url)] || []).length" class="nav-dropdown" :style="dropdownStyle(link.label)">
-            <RouterLink v-for="product in navProducts[categorySlugFromUrl(link.url)]" :key="product.id" :to="`/product/${product.slug}`" class="nav-product">
-              <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
-              <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>
-            </RouterLink>
-            <RouterLink class="nav-view-all" :to="link.url">View all {{ link.label }}</RouterLink>
+          <div v-if="hasMegaMenu(link) && (navProducts[categorySlugFromUrl(link.url) || link.url] || []).length" class="nav-dropdown" :class="{ 'shop-mega-menu': isShopLink(link) }" :style="dropdownStyle(link.label)">
+            <div v-if="isShopLink(link)" class="shop-mega-layout">
+              <div class="shop-mega-column">
+                <h3>Categories</h3>
+                <RouterLink v-for="item in shop.categories.slice(0, 8)" :key="item.id" :to="`/category/${item.slug}`">{{ item.name }}</RouterLink>
+              </div>
+              <div class="shop-mega-column">
+                <h3>{{ shop.siteContent?.home?.best_sellers_title || 'Trending styles' }}</h3>
+                <RouterLink v-for="product in navProducts[link.url]" :key="product.id" :to="`/product/${product.slug}`">{{ product.name }} <small>{{ shop.moneyBoth(product.effective_price) }}</small></RouterLink>
+              </div>
+              <div class="shop-mega-column">
+                <h3>{{ link.label }}</h3>
+                <RouterLink v-for="item in navLinks.filter((navLink) => !isShopLink(navLink))" :key="`${item.label}-${item.url}`" :to="item.url">{{ item.label }}</RouterLink>
+              </div>
+              <RouterLink v-if="navProducts[link.url]?.[0]" class="shop-mega-feature" :to="`/product/${navProducts[link.url][0].slug}`">
+                <img :src="navProducts[link.url][0].primary_image || navProducts[link.url][0].images?.[0]?.image_path" :alt="navProducts[link.url][0].name" loading="lazy">
+                <span><strong>{{ navProducts[link.url][0].name }}</strong><small>{{ shop.moneyBoth(navProducts[link.url][0].effective_price) }}</small></span>
+              </RouterLink>
+              <RouterLink class="nav-view-all" :to="link.url">View all {{ link.label }}</RouterLink>
+            </div>
+            <template v-else>
+              <RouterLink v-for="product in navProducts[categorySlugFromUrl(link.url) || link.url]" :key="product.id" :to="`/product/${product.slug}`" class="nav-product">
+                <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name" loading="lazy">
+                <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>
+              </RouterLink>
+              <RouterLink class="nav-view-all" :to="link.url">View all {{ link.label }}</RouterLink>
+            </template>
           </div>
         </div>
       </nav>
@@ -171,7 +178,7 @@ function dropdownStyle(label) {
           <RouterLink v-for="item in suggestions" :key="item.id" :to="`/product/${item.slug}`" @click="suggestions = []">
             <img :src="item.primary_image || item.images?.[0]?.image_path" :alt="item.name">
             <span>{{ item.name }}<small>{{ item.sku }}</small></span>
-            <strong>{{ shop.money(item.effective_price) }}</strong>
+            <strong>{{ shop.moneyBoth(item.effective_price) }}</strong>
           </RouterLink>
         </div>
       </form>

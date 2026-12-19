@@ -20,7 +20,10 @@ const supportLinks = computed(() => footer.value.support_links?.length ? footer.
 ]);
 
 onMounted(async () => {
-  if (!shop.siteContent) await shop.loadSiteContent().catch(() => {});
+  await Promise.all([
+    shop.siteContent ? Promise.resolve() : shop.loadSiteContent(),
+    shop.categories.length ? Promise.resolve() : shop.loadMeta(),
+  ]).catch(() => {});
   stopStorefrontSync = onStorefrontUpdate(() => Promise.all([
     shop.loadSiteContent(),
     shop.loadMeta(),

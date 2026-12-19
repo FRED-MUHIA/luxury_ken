@@ -20,6 +20,7 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 
 Route::get('/home', [HomeController::class, 'index']);
 Route::get('/site-content', [SiteContentController::class, 'show']);
+Route::get('/products/for-you', [ProductController::class, 'forYou']);
 Route::apiResource('products', ProductController::class)->only(['index', 'show']);
 Route::apiResource('categories', CategoryController::class)->only(['index', 'show']);
 Route::apiResource('brands', BrandController::class)->only(['index', 'show']);

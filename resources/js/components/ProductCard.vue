@@ -73,8 +73,8 @@ async function toggleWishlist() {
       <RouterLink :to="`/product/${product.slug}`" class="shop-product-name">{{ product.name }}</RouterLink>
       <div v-if="colorName" class="shop-product-color"><i :style="{ backgroundColor: colorSwatch }"></i>{{ colorName }}</div>
       <div class="shop-product-price">
-        <span>{{ shop.money(product.effective_price) }}</span>
-        <s v-if="product.sale_price">{{ shop.money(product.price) }}</s>
+        <span>{{ shop.moneyBoth(product.effective_price) }}</span>
+        <s v-if="product.sale_price">{{ shop.moneyBoth(product.price) }}</s>
       </div>
     </div>
     <div v-else class="product-body">
@@ -86,8 +86,8 @@ async function toggleWishlist() {
       </div>
       <div class="flex items-end justify-between gap-3">
         <div>
-          <p class="text-lg font-semibold text-slate-950">{{ shop.money(product.effective_price) }}</p>
-          <p v-if="product.sale_price" class="text-sm text-slate-400 line-through">{{ shop.money(product.price) }}</p>
+          <p class="text-lg font-semibold text-slate-950">{{ shop.moneyBoth(product.effective_price) }}</p>
+          <p v-if="product.sale_price" class="text-sm text-slate-400 line-through">{{ shop.moneyBoth(product.price) }}</p>
         </div>
         <span class="stock" :class="{ 'stock-out': product.stock_quantity === 0 }">{{ product.stock_status }}</span>
       </div>

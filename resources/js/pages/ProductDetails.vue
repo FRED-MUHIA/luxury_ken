@@ -127,7 +127,7 @@ onUnmounted(() => stopStorefrontSync?.());
       <p class="crumb">{{ product.category.name }} / {{ product.brand.name }} / {{ product.sku }}</p>
       <h1>{{ product.name }}</h1>
       <div class="stars" :aria-label="`${product.average_rating} out of 5 stars`">{{ stars(product.average_rating) }} <span>{{ product.average_rating }} from {{ product.reviews.length }} review{{ product.reviews.length === 1 ? '' : 's' }}</span></div>
-      <p class="price">{{ shop.money(product.effective_price) }} <s v-if="product.sale_price">{{ shop.money(product.price) }}</s></p>
+      <p class="price">{{ shop.moneyBoth(product.effective_price) }} <s v-if="product.sale_price">{{ shop.moneyBoth(product.price) }}</s></p>
       <p>{{ product.short_description }}</p>
       <div v-if="sizeOptions.length" class="product-choices">
         <div class="choice-heading"><strong>Choose your size</strong></div>

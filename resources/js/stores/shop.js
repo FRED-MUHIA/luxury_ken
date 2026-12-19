@@ -20,6 +20,13 @@ export const useShopStore = defineStore('shop', {
     money(value) {
       return new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(value || 0));
     },
+    moneyUsd(value) {
+      const exchangeRate = Number(this.siteContent?.home?.usd_kes_rate) || 130.19;
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value || 0) / exchangeRate);
+    },
+    moneyBoth(value) {
+      return `${this.money(value)} / ${this.moneyUsd(value)}`;
+    },
     whatsappUrl(message) {
       return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     },
@@ -31,7 +38,7 @@ export const useShopStore = defineStore('shop', {
         options.color ? `Color: ${options.color}` : null,
         `SKU: ${product.sku}`,
         `Quantity: ${quantity}`,
-        `Price: ${this.money(product.effective_price)}`,
+        `Price: ${this.moneyBoth(product.effective_price)}`,
         `Page: ${window.location.href}`,
       ];
 

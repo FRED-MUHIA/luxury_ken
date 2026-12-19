@@ -17,9 +17,10 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
+        $category = Category::create($this->data($request));
         Cache::forget('home_page_data_v2');
 
-        return response()->json(Category::create($this->data($request)), 201);
+        return response()->json($category, 201);
     }
 
     public function show(Category $category)
@@ -50,6 +51,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug,'.$id],
             'image' => ['nullable', 'string'],
+            'logo' => ['nullable', 'string', 'max:2048'],
             'description' => ['nullable', 'string'],
             'featured' => ['boolean'],
             'status' => ['boolean'],

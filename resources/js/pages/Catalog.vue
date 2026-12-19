@@ -60,6 +60,6 @@ watch(() => [route.params.slug, route.query.q, route.query.color], () => {
     </aside>
     <div class="product-grid shop-product-grid"><ProductCard v-for="product in products.data" :key="product.id" :product="product" compact /></div>
     <div class="pager shop-pager"><button :disabled="!products.prev_page_url" @click="load(products.current_page - 1)">Previous</button><span>Page {{ products.current_page || 1 }} of {{ products.last_page || 1 }}</span><button :disabled="!products.next_page_url" @click="load(products.current_page + 1)">Next</button></div>
-    <div v-if="shop.compare.length" class="container compare-panel"><h2>Compare Products</h2><div class="compare-grid"><article v-for="item in shop.compare" :key="item.id"><strong>{{ item.name }}</strong><span>{{ shop.money(item.effective_price) }}</span><span>{{ item.average_rating }} stars</span><span>{{ item.product_type }}</span></article></div></div>
+    <div v-if="shop.compare.length" class="container compare-panel"><h2>Compare Products</h2><div class="compare-grid"><article v-for="item in shop.compare" :key="item.id"><strong>{{ item.name }}</strong><span>{{ shop.moneyBoth(item.effective_price) }}</span><span>{{ item.average_rating }} stars</span><span>{{ item.product_type }}</span></article></div></div>
   </section>
 </template>

@@ -3,16 +3,37 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function forYou()
+    {
+        $categoryIds = Category::where('status', true)
+            ->whereHas('products', fn ($query) => $query->where('status', 'active'))
+            ->inRandomOrder()
+            ->limit(8)
+            ->pluck('id');
+
+        $products = $categoryIds->map(fn ($categoryId) => Product::active()
+            ->with(['brand', 'category', 'images', 'specifications'])
+            ->where('category_id', $categoryId)
+            ->inRandomOrder()
+            ->first())
+            ->filter()
+            ->values();
+
+        return response()->json(['data' => $products]);
+    }
+
     public function index(Request $request)
     {
         $query = Product::active()->with(['brand', 'category', 'images', 'specifications']);
 
         $query->when($request->filled('category'), fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $request->category)));
+        $query->when($request->boolean('sale_only'), fn ($q) => $q->whereNotNull('sale_price')->where('sale_price', '>', 0));
         $query->when($request->filled('brand'), fn ($q) => $q->whereHas('brand', fn ($b) => $b->whereIn('slug', explode(',', $request->brand))));
         $query->when($request->filled('type'), fn ($q) => $q->where('product_type', $request->type));
         $query->when($request->filled('color'), fn ($q) => $q->whereHas('specifications', fn ($specification) => $specification

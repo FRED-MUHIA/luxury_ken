@@ -72,8 +72,9 @@ const categoryForm = reactive({
   name: '',
   slug: '',
   image: '',
+  logo: '',
   description: '',
-  featured: true,
+  featured: false,
   status: true,
 });
 
@@ -139,6 +140,7 @@ const pageBuilder = reactive({
     utility_links: [],
   },
   home: {
+    usd_kes_rate: 130.19,
     hero_image: '',
     hero_content_override: false,
     hero_title: '',
@@ -163,6 +165,8 @@ const pageBuilder = reactive({
     best_sellers_link: '',
     best_sellers_url: '',
     best_seller_product_ids: [],
+    trending_category_ids: [],
+    sale_image: '', sale_title: '', sale_description: '', sale_link_url: '', sale_button_text: '', sale_countdown_label: '', marquee_text: '',
     gift_image: '', gift_eyebrow: '', gift_title: '', gift_description: '', gift_button_text: '', gift_button_url: '',
     editorial_cards: [], brand_title: '', brand_cards: [],
     offers_title: '',
@@ -171,6 +175,7 @@ const pageBuilder = reactive({
     new_arrivals_title: '',
     new_arrivals_link: '',
     new_arrivals_eyebrow: '', new_arrivals_url: '',
+    new_arrival_product_ids: [],
     colors_eyebrow: '', colors_title: '', closing_image: '', closing_overlay_image: '', closing_eyebrow: '', closing_title: '', closing_button_text: '', closing_button_url: '',
   },
   footer: {
@@ -282,6 +287,13 @@ async function loadPageBuilder() {
   pageBuilder.header.nav_links = data.header.nav_links || [];
   pageBuilder.header.utility_links = data.header.utility_links || [];
   pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
+  pageBuilder.home.new_arrival_product_ids = Array.isArray(data.home.new_arrival_product_ids) ? data.home.new_arrival_product_ids : [];
+  if (Array.isArray(data.home.trending_category_ids)) {
+    pageBuilder.home.trending_category_ids = data.home.trending_category_ids.map(Number);
+  } else {
+    const homeData = (await api.get('/home')).data;
+    pageBuilder.home.trending_category_ids = (homeData.categories || []).slice(0, 4).map((category) => Number(category.id));
+  }
   pageBuilder.home.editorial_cards = data.home.editorial_cards || [];
   pageBuilder.home.brand_cards = data.home.brand_cards || [];
   pageBuilder.footer.shop_links = data.footer.shop_links || [];
@@ -417,8 +429,9 @@ function resetCategory() {
     name: '',
     slug: '',
     image: '',
+    logo: '',
     description: '',
-    featured: true,
+    featured: false,
     status: true,
   });
 }
@@ -430,6 +443,7 @@ function editCategory(category) {
     name: category.name,
     slug: category.slug || '',
     image: category.image || '',
+    logo: category.logo || '',
     description: category.description || '',
     featured: Boolean(category.featured),
     status: Boolean(category.status),
@@ -647,6 +661,16 @@ function moveBuilderLink(list, index, direction) {
   list.splice(targetIndex, 0, link);
 }
 
+function toggleTrendingCategory(categoryId, checked) {
+  const selected = pageBuilder.home.trending_category_ids;
+  const id = Number(categoryId);
+  if (checked && !selected.includes(id) && selected.length < 4) selected.push(id);
+  if (!checked) {
+    const index = selected.indexOf(id);
+    if (index !== -1) selected.splice(index, 1);
+  }
+}
+
 async function savePageBuilder() {
   clearMessages();
   pageBuilderSaving.value = true;
@@ -659,6 +683,8 @@ async function savePageBuilder() {
     pageBuilder.header.nav_links = data.header.nav_links || [];
     pageBuilder.header.utility_links = data.header.utility_links || [];
     pageBuilder.home.hero_features = data.home.hero_features || pageBuilder.home.hero_features;
+    pageBuilder.home.new_arrival_product_ids = Array.isArray(data.home.new_arrival_product_ids) ? data.home.new_arrival_product_ids : [];
+    pageBuilder.home.trending_category_ids = Array.isArray(data.home.trending_category_ids) ? data.home.trending_category_ids.map(Number) : [];
     pageBuilder.home.editorial_cards = data.home.editorial_cards || [];
     pageBuilder.home.brand_cards = data.home.brand_cards || [];
     pageBuilder.footer.shop_links = data.footer.shop_links || [];
@@ -1064,9 +1090,10 @@ function clearMessages() {
       <section v-if="tab === 'page-builder'" class="page-builder-layout">
         <form class="admin-panel page-builder-panel" @submit.prevent="saveBanner">
           <div class="panel-head">
-            <h2>{{ editingBannerId ? 'Edit Slider Image' : 'Add Slider Image' }}</h2>
+            <h2>{{ editingBannerId ? 'Edit Homepage Slider' : 'Add Homepage Slider' }}</h2>
             <button type="button" class="btn-light" @click="resetBanner">Reset</button>
           </div>
+          <p class="form-help">Each active slide uses its own image, title, subtitle, button text and link. Set its display order below.</p>
           <div class="form-grid">
             <label>Title<input v-model="bannerForm.title" required placeholder="New Season Layers"></label>
             <label>Subtitle<input v-model="bannerForm.subtitle" placeholder="Latitude, ThinkPad and Aspire notebooks"></label>
@@ -1080,7 +1107,11 @@ function clearMessages() {
           </div>
           <div v-if="bannerForm.image" class="slider-preview">
             <img :src="bannerForm.image" :alt="bannerForm.title || 'Slider preview'">
-            <div><strong>{{ bannerForm.title || 'Slider title' }}</strong><span>{{ bannerForm.subtitle }}</span></div>
+            <div>
+              <strong>{{ bannerForm.title || 'Slider title' }}</strong>
+              <span>{{ bannerForm.subtitle }}</span>
+              <em class="slider-preview-button">{{ bannerForm.button_text || 'Button text' }} →</em>
+            </div>
           </div>
           <button class="btn-primary" :disabled="savingBanner">
             {{ savingBanner ? 'Saving...' : editingBannerId ? 'Save Slider Changes' : 'Add Homepage Slider' }}
@@ -1155,11 +1186,11 @@ function clearMessages() {
 
         <form class="admin-panel page-builder-panel" @submit.prevent="savePageBuilder">
           <div class="panel-head">
-            <h2>Homepage Content</h2>
+            <div><h2>Homepage Content</h2><small>Hero fields here are used as fallbacks when no active slider is available.</small></div>
             <button class="btn-primary" :disabled="pageBuilderSaving">{{ pageBuilderSaving ? 'Saving...' : 'Save Website Changes' }}</button>
           </div>
           <div class="form-grid">
-            <label class="check-line"><input v-model="pageBuilder.home.hero_content_override" type="checkbox"> Use Page Builder title and description instead of the current slider campaign copy</label>
+            <label>KSh per USD (display conversion)<input v-model.number="pageBuilder.home.usd_kes_rate" type="number" min="1" step="0.01"><small>USD amounts are estimates; checkout remains in KSh.</small></label>
             <label>Hero Title<input v-model="pageBuilder.home.hero_title"></label>
             <label>Hero Image URL<input v-model="pageBuilder.home.hero_image" placeholder="Leave blank to use the active slider image"></label>
             <label>Upload Hero Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.hero_image = url))"></label>
@@ -1175,7 +1206,6 @@ function clearMessages() {
             <label>Hero Button Text<input v-model="pageBuilder.home.hero_button_text"></label>
             <label>Featured Categories Title<input v-model="pageBuilder.home.featured_categories_title"></label>
             <label>Featured Categories Link<input v-model="pageBuilder.home.featured_categories_link"></label>
-            <label>Trending Styles Heading<input v-model="pageBuilder.home.best_sellers_title"></label>
             <label>Trending Styles Link Text<input v-model="pageBuilder.home.best_sellers_link"></label>
             <label>Trending Styles Link Destination<input v-model="pageBuilder.home.best_sellers_url"></label>
             <label>Offers Title<input v-model="pageBuilder.home.offers_title"></label>
@@ -1187,6 +1217,18 @@ function clearMessages() {
             <label>New Arrivals Eyebrow<input v-model="pageBuilder.home.new_arrivals_eyebrow"></label>
             <label>New Arrivals Destination<input v-model="pageBuilder.home.new_arrivals_url"></label>
           </div>
+          <div class="repeat-head"><div><h3>Sale Feature</h3><small>Edit the campaign image, text, button and countdown label.</small></div></div>
+          <div class="form-grid">
+            <label>Sale Image URL<input v-model="pageBuilder.home.sale_image" placeholder="Leave blank to reuse the hero image"></label>
+            <label>Upload Sale Image<input type="file" accept="image/*" @change="uploadImage($event, 'banners', (url) => (pageBuilder.home.sale_image = url))"></label>
+            <label>Sale Heading<input v-model="pageBuilder.home.sale_title"></label>
+            <label>Sale Description<textarea v-model="pageBuilder.home.sale_description" rows="3"></textarea></label>
+            <label>Sale Button Text<input v-model="pageBuilder.home.sale_button_text"></label>
+            <label>Sale Button Link<input v-model="pageBuilder.home.sale_link_url"></label>
+            <label>Countdown Label<input v-model="pageBuilder.home.sale_countdown_label"></label>
+          </div>
+          <div class="repeat-head"><div><h3>Scrolling Marquee</h3><small>This phrase repeats across the homepage.</small></div></div>
+          <label>Marquee Text<input v-model="pageBuilder.home.marquee_text"></label>
           <div class="repeat-head"><div><h3>Gift Banner</h3><small>Edit its image, copy and destination.</small></div></div>
           <div class="form-grid">
             <label>Gift Image URL<input v-model="pageBuilder.home.gift_image"></label>
@@ -1210,16 +1252,34 @@ function clearMessages() {
             <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.home.editorial_cards, index)">Remove</button>
           </div>
           <div class="repeat-head">
-            <div><h3>Shop By Brand Cards</h3><small>Manage the category or brand tiles shown on the homepage.</small></div>
-            <button type="button" class="btn-light" :disabled="pageBuilder.home.brand_cards.length >= 8" @click="pageBuilder.home.brand_cards.push({ label: '', image: '', url: '/shop' })">Add Brand Card</button>
+            <div><h3>Shop By Brand</h3><small>Edit the section title and up to eight tiles. Each tile has a separate background image and logo; only the logo appears over the image.</small></div>
+            <button type="button" class="btn-light" :disabled="pageBuilder.home.brand_cards.length >= 8" @click="pageBuilder.home.brand_cards.push({ label: '', image: '', logo: '', url: '/shop' })">Add Brand Card</button>
           </div>
-          <label>Section Title<input v-model="pageBuilder.home.brand_title"></label>
-          <div v-for="(card, index) in pageBuilder.home.brand_cards" :key="`brand-card-${index}`" class="builder-link-row builder-image-row">
-            <input v-model="card.label" placeholder="Card label">
-            <input v-model="card.image" placeholder="Image URL">
-            <input type="file" accept="image/*" :aria-label="`Upload brand image ${index + 1}`" @change="uploadImage($event, 'banners', (url) => (card.image = url))">
-            <input v-model="card.url" placeholder="Destination link">
-            <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.home.brand_cards, index)">Remove</button>
+          <label>Section Title<input v-model="pageBuilder.home.brand_title" placeholder="SHOP BY BRAND"></label>
+          <div v-for="(card, index) in pageBuilder.home.brand_cards" :key="`brand-card-${index}`" class="brand-card-editor">
+            <div class="form-grid">
+              <label>Brand name for accessibility<input v-model="card.label" placeholder="Brand name (not shown as text)"></label>
+              <label>Destination link<input v-model="card.url" placeholder="/shop"></label>
+            </div>
+            <div class="brand-card-media-fields">
+              <div class="brand-card-upload">
+                <label :for="`brand-background-url-${index}`">Tile background image URL</label>
+                <input :id="`brand-background-url-${index}`" v-model="card.image" placeholder="Paste an image URL or upload below">
+                <input type="file" accept="image/*" :aria-label="`Upload tile background image ${index + 1}`" @change="uploadImage($event, 'brands', (url) => (card.image = url))">
+                <img v-if="card.image" :src="card.image" :alt="`Tile background preview for ${card.label || `brand ${index + 1}`}`" loading="lazy">
+              </div>
+              <div class="brand-card-upload">
+                <label :for="`brand-logo-url-${index}`">Brand logo image URL</label>
+                <input :id="`brand-logo-url-${index}`" v-model="card.logo" placeholder="Paste a logo URL or upload below">
+                <input type="file" accept="image/*" :aria-label="`Upload brand logo ${index + 1}`" @change="uploadImage($event, 'brands', (url) => (card.logo = url))">
+                <img v-if="card.logo" class="brand-card-logo-preview" :src="card.logo" :alt="`Logo preview for ${card.label || `brand ${index + 1}`}`" loading="lazy">
+              </div>
+            </div>
+            <div class="brand-card-editor-actions">
+              <button type="button" class="btn-light" :disabled="index === 0" :aria-label="`Move ${card.label || `brand ${index + 1}`} up`" @click="moveBuilderLink(pageBuilder.home.brand_cards, index, -1)">Move up</button>
+              <button type="button" class="btn-light" :disabled="index === pageBuilder.home.brand_cards.length - 1" :aria-label="`Move ${card.label || `brand ${index + 1}`} down`" @click="moveBuilderLink(pageBuilder.home.brand_cards, index, 1)">Move down</button>
+              <button type="button" class="btn-danger" @click="removeBuilderLink(pageBuilder.home.brand_cards, index)">Remove brand tile</button>
+            </div>
           </div>
           <div class="repeat-head"><div><h3>Color Section</h3></div></div>
           <div class="form-grid">
@@ -1239,22 +1299,53 @@ function clearMessages() {
           </div>
           <div class="homepage-product-picker">
             <div class="repeat-head">
-              <div><h3>Trending Styles Products</h3><small>Select up to four products in the order you want them shown. Leave empty to use products with the highest sales.</small></div>
-              <span>{{ pageBuilder.home.best_seller_product_ids.length }}/4 selected</span>
+              <div><h3>Just Landed Products</h3><small>Select up to eight products to show in the Just Landed section. Leave empty to show the newest products.</small></div>
+              <span>{{ pageBuilder.home.new_arrival_product_ids.length }}/8 selected</span>
             </div>
-            <p v-if="!products.data?.length" class="empty-state">Add products first, then select them here.</p>
+            <div class="homepage-product-search">
+              <input v-model="productSearch" type="search" placeholder="Search products by name or SKU">
+              <button class="btn-light" type="button" @click="searchProducts">Search</button>
+            </div>
+            <p v-if="!products.data?.length" class="empty-state">No products found.</p>
             <label v-for="product in products.data" :key="product.id" class="homepage-product-option">
               <input
-                v-model="pageBuilder.home.best_seller_product_ids"
+                v-model="pageBuilder.home.new_arrival_product_ids"
                 type="checkbox"
                 :value="product.id"
-                :disabled="!pageBuilder.home.best_seller_product_ids.includes(product.id) && pageBuilder.home.best_seller_product_ids.length >= 4"
+                :disabled="!pageBuilder.home.new_arrival_product_ids.includes(product.id) && pageBuilder.home.new_arrival_product_ids.length >= 8"
               >
               <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
               <span><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small></span>
             </label>
           </div>
           <label>Hero Address<textarea v-model="pageBuilder.home.hero_address" rows="3"></textarea></label>
+
+          <div class="homepage-product-picker homepage-category-picker">
+            <div class="repeat-head">
+              <div><h3>Trending Styles Categories</h3><small>Choose up to four categories. Use the arrows to set their order. Category photos and logos are edited in Catalogues.</small></div>
+              <span>{{ pageBuilder.home.trending_category_ids.length }}/4 selected</span>
+            </div>
+            <label>Trending Styles title shown on the homepage<input v-model="pageBuilder.home.best_sellers_title" placeholder="TRENDING STYLES"></label>
+            <div v-if="pageBuilder.home.trending_category_ids.length" class="trending-category-order">
+              <div v-for="(categoryId, index) in pageBuilder.home.trending_category_ids" :key="categoryId" class="trending-category-row">
+                <img v-if="categories.find((category) => Number(category.id) === Number(categoryId))?.image" :src="categories.find((category) => Number(category.id) === Number(categoryId)).image" alt="">
+                <strong>{{ categories.find((category) => Number(category.id) === Number(categoryId))?.name || `Category ${categoryId}` }}</strong>
+                <button type="button" class="btn-light" :disabled="index === 0" :aria-label="`Move category ${index + 1} up`" @click="moveBuilderLink(pageBuilder.home.trending_category_ids, index, -1)">↑</button>
+                <button type="button" class="btn-light" :disabled="index === pageBuilder.home.trending_category_ids.length - 1" :aria-label="`Move category ${index + 1} down`" @click="moveBuilderLink(pageBuilder.home.trending_category_ids, index, 1)">↓</button>
+                <button type="button" class="btn-danger" @click="toggleTrendingCategory(categoryId, false)">Remove</button>
+              </div>
+            </div>
+            <p v-if="!categories.length" class="empty-state">No categories are available yet. Add categories in Catalogues first.</p>
+            <label v-for="category in categories" :key="`trending-${category.id}`" class="homepage-category-option">
+              <input
+                type="checkbox"
+                :checked="pageBuilder.home.trending_category_ids.includes(Number(category.id))"
+                :disabled="!pageBuilder.home.trending_category_ids.includes(Number(category.id)) && pageBuilder.home.trending_category_ids.length >= 4"
+                @change="toggleTrendingCategory(category.id, $event.target.checked)"
+              >
+              <span><strong>{{ category.name }}</strong><small>{{ category.logo ? 'Photo and logo ready' : 'Set photo and logo in Catalogues' }}</small></span>
+            </label>
+          </div>
 
           <div class="repeat-head">
             <h3>Hero Feature Cards</h3>
@@ -1324,7 +1415,9 @@ function clearMessages() {
             </label>
             <label>Image URL<input v-model="categoryForm.image" placeholder="https://..."></label>
             <label>Upload Image<input type="file" accept="image/*" @change="uploadImage($event, 'categories', (url) => (categoryForm.image = url))"></label>
-            <label class="check-line"><input v-model="categoryForm.featured" type="checkbox"> Featured</label>
+            <label>Logo URL<input v-model="categoryForm.logo" placeholder="Transparent category logo URL"></label>
+            <label>Upload Logo<input type="file" accept="image/*,.svg" @change="uploadImage($event, 'categories', (url) => (categoryForm.logo = url))"></label>
+            <label class="check-line"><input v-model="categoryForm.featured" type="checkbox"> Show in Trending Styles</label>
             <label class="check-line"><input v-model="categoryForm.status" type="checkbox"> Active</label>
           </div>
           <label>Description<textarea v-model="categoryForm.description" rows="3"></textarea></label>
@@ -1351,7 +1444,7 @@ function clearMessages() {
           <h2>Categories</h2>
           <article v-for="category in catalogueCategories.data" :key="category.id" class="admin-list-row">
             <img :src="category.image" :alt="category.name">
-            <div><strong>{{ category.name }}</strong><small>{{ category.slug }} · {{ category.products_count || 0 }} products · {{ category.featured ? 'Featured' : 'Not featured' }} · {{ category.status ? 'Active' : 'Hidden' }}</small></div>
+            <div><strong>{{ category.name }}</strong><small>{{ category.slug }} · {{ category.products_count || 0 }} products · {{ category.featured ? 'Shown in Trending Styles' : 'Not in Trending Styles' }} · {{ category.status ? 'Active' : 'Hidden' }}</small></div>
             <button class="btn-light" @click="editCategory(category)">Edit</button>
             <button class="btn-danger" @click="deleteCategory(category)">Delete</button>
           </article>
