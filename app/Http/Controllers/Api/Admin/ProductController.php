@@ -112,11 +112,15 @@ class ProductController extends Controller
     {
         if ($request->has('images')) {
             $product->images()->delete();
-            foreach ($request->input('images', []) as $index => $image) {
+            $images = $request->input('images', []);
+            $primaryIndex = collect($images)->search(fn ($image) => filter_var($image['is_primary'] ?? false, FILTER_VALIDATE_BOOLEAN));
+            $primaryIndex = $primaryIndex === false && count($images) ? 0 : $primaryIndex;
+
+            foreach ($images as $index => $image) {
                 $product->images()->create([
                     'image_path' => $image['image_path'],
                     'alt_text' => $image['alt_text'] ?? $product->name,
-                    'is_primary' => $image['is_primary'] ?? $index === 0,
+                    'is_primary' => $index === $primaryIndex,
                     'sort_order' => $index,
                 ]);
             }

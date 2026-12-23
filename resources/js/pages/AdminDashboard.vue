@@ -394,6 +394,20 @@ function addProductImage() {
   productForm.images.push({ image_path: '', alt_text: '', is_primary: false });
 }
 
+function setPrimaryProductImage(index) {
+  productForm.images.forEach((image, imageIndex) => {
+    image.is_primary = imageIndex === index;
+  });
+}
+
+function removeProductImage(index) {
+  productForm.images.splice(index, 1);
+
+  if (productForm.images.length && !productForm.images.some((image) => image.is_primary)) {
+    productForm.images[0].is_primary = true;
+  }
+}
+
 async function uploadImage(event, folder, setUrl) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -1048,11 +1062,12 @@ function clearMessages() {
           </div>
 
           <div class="repeat-head"><h3>Product Images</h3><button type="button" class="btn-light" @click="addProductImage">Add Image</button></div>
-          <div v-for="(image, index) in productForm.images" :key="index" class="repeat-row">
+          <div v-for="(image, index) in productForm.images" :key="index" class="repeat-row product-image-row">
             <input v-model="image.image_path" placeholder="Image URL">
             <input v-model="image.alt_text" placeholder="Alt text">
-            <label><input v-model="image.is_primary" type="checkbox"> Primary</label>
+            <label class="product-image-primary"><input :checked="image.is_primary" type="radio" name="primary-product-image" @change="setPrimaryProductImage(index)"> Primary</label>
             <input type="file" accept="image/*" @change="uploadImage($event, 'products', (url) => (image.image_path = url))">
+            <button v-if="productForm.images.length > 1" type="button" class="btn-light product-image-remove" @click="removeProductImage(index)">Remove</button>
           </div>
 
           <button class="btn-primary">{{ editingId ? 'Update Product' : 'Add Product' }}</button>
