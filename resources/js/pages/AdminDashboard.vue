@@ -67,6 +67,7 @@ const productForm = reactive({
   images: [{ image_path: '', alt_text: '', is_primary: true }],
   specifications: [{ attribute: '', value: '' }],
 });
+const uploadingProductImage = computed(() => productForm.images.some((image) => image.uploading));
 
 const categoryForm = reactive({
   parent_id: '',
@@ -437,6 +438,18 @@ async function uploadImage(event, folder, setUrl) {
     error.value = err.response?.data?.message || 'Unable to upload image. Use JPG, PNG, WebP, GIF, SVG, AVIF, BMP or ICO under 10MB.';
   } finally {
     event.target.value = '';
+  }
+}
+
+async function uploadProductImage(event, image) {
+  image.uploading = true;
+
+  try {
+    await uploadImage(event, 'products', (url) => {
+      image.image_path = url;
+    });
+  } finally {
+    image.uploading = false;
   }
 }
 
@@ -1074,11 +1087,11 @@ function clearMessages() {
             <input v-model="image.image_path" placeholder="Image URL">
             <input v-model="image.alt_text" placeholder="Alt text">
             <label class="product-image-primary"><input :checked="image.is_primary" type="radio" name="primary-product-image" @change="setPrimaryProductImage(index)"> Primary</label>
-            <input type="file" accept="image/*" @change="uploadImage($event, 'products', (url) => (image.image_path = url))">
+            <div class="product-image-upload"><input type="file" accept="image/*" @change="uploadProductImage($event, image)"><small v-if="image.uploading">Uploading image…</small></div>
             <button v-if="productForm.images.length > 1" type="button" class="btn-light product-image-remove" @click="removeProductImage(index)">Remove</button>
           </div>
 
-          <button class="btn-primary" :disabled="savingProduct">{{ savingProduct ? 'Saving...' : editingId ? 'Save Product Changes' : 'Add Product' }}</button>
+          <button class="btn-primary" :disabled="savingProduct || uploadingProductImage">{{ uploadingProductImage ? 'Uploading image…' : savingProduct ? 'Saving...' : editingId ? 'Save Product Changes' : 'Add Product' }}</button>
         </form>
 
         <div class="admin-panel product-list-panel">

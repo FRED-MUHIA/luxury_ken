@@ -283,6 +283,7 @@
   .repeat-row.product-image-row { @apply md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_110px_minmax(220px,1fr)_auto]; }
   .product-image-primary { @apply flex items-center gap-2 text-sm; }
   .product-image-primary input { @apply w-auto; }
+  .product-image-upload small { @apply mt-1 block text-xs text-slate-500; }
   .product-image-remove { @apply self-start; }
   .repeat-row.two { @apply md:grid-cols-2; }
   .admin-list-row { @apply mt-3 grid grid-cols-[64px_minmax(0,1fr)_auto_auto] items-center gap-3 border border-slate-100 p-3; border-radius: 8px; }
