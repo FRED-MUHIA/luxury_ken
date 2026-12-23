@@ -17,6 +17,7 @@ const orders = ref({ data: [] });
 const categories = ref([]);
 const brands = ref([]);
 const editingId = ref(null);
+const savingProduct = ref(false);
 const editingCategoryId = ref(null);
 const editingBrandId = ref(null);
 const brandEditor = ref(null);
@@ -347,6 +348,8 @@ async function editProduct(product) {
 }
 
 async function saveProduct() {
+  if (savingProduct.value) return;
+
   clearMessages();
   const isEditing = Boolean(editingId.value);
   const targetPage = isEditing ? products.value.current_page || 1 : 1;
@@ -356,9 +359,12 @@ async function saveProduct() {
     specifications: productForm.specifications.filter((spec) => spec.attribute && spec.value),
   };
 
+  savingProduct.value = true;
+
   try {
     if (isEditing) {
-      await api.put(`/admin/products/${editingId.value}`, payload);
+      const { data } = await api.put(`/admin/products/${editingId.value}`, payload);
+      editingId.value = data.id;
       notice.value = 'Product updated and storefront data refreshed.';
     } else {
       await api.post('/admin/products', payload);
@@ -367,10 +373,12 @@ async function saveProduct() {
     }
 
     publishStorefrontUpdate();
-    resetProduct();
+    if (!isEditing) resetProduct();
     await Promise.all([loadProducts(targetPage), loadPosProducts(), loadDashboard()]);
   } catch (err) {
     error.value = err.response?.data?.message || 'Unable to save the product. Check the form and try again.';
+  } finally {
+    savingProduct.value = false;
   }
 }
 
@@ -1032,7 +1040,7 @@ function clearMessages() {
 
       <section v-if="tab === 'products'" class="admin-workspace">
         <form class="admin-panel product-editor" @submit.prevent="saveProduct">
-          <div class="panel-head"><h2>{{ editingId ? 'Edit Product' : 'Add Product' }}</h2><button type="button" class="btn-light" @click="resetProduct">Reset</button></div>
+          <div class="panel-head"><div><h2>{{ editingId ? 'Edit Product' : 'Add Product' }}</h2><small v-if="editingId">Editing product #{{ editingId }}. Save your changes below.</small><small v-else>Select Edit beside a product below to update it.</small></div><button type="button" class="btn-light" @click="resetProduct">{{ editingId ? 'Stop Editing' : 'Reset' }}</button></div>
           <div class="form-grid">
             <label>Name<input v-model="productForm.name" required></label>
             <label>SKU<input v-model="productForm.sku" required></label>
@@ -1070,7 +1078,7 @@ function clearMessages() {
             <button v-if="productForm.images.length > 1" type="button" class="btn-light product-image-remove" @click="removeProductImage(index)">Remove</button>
           </div>
 
-          <button class="btn-primary">{{ editingId ? 'Update Product' : 'Add Product' }}</button>
+          <button class="btn-primary" :disabled="savingProduct">{{ savingProduct ? 'Saving...' : editingId ? 'Save Product Changes' : 'Add Product' }}</button>
         </form>
 
         <div class="admin-panel product-list-panel">
