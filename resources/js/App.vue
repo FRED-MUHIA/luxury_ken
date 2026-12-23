@@ -44,14 +44,14 @@ watch(() => header.value.favicon, (favicon) => {
 </script>
 
 <template>
-  <SiteHeader />
+  <SiteHeader v-if="shop.siteContent" />
   <main>
     <RouterView />
   </main>
-  <div class="floating-contact">
+  <div v-if="shop.siteContent" class="floating-contact">
     <a class="float-whatsapp" :href="footer.whatsapp_url || 'https://wa.me/254700123456'" title="WhatsApp LUXURY"><i class="fa-brands fa-whatsapp"></i></a>
   </div>
-  <footer class="footer">
+  <footer v-if="shop.siteContent" class="footer">
     <div class="container grid gap-8 py-10 md:grid-cols-4">
       <div>
         <div class="brand text-white">

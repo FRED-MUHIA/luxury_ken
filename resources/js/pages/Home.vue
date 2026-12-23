@@ -24,6 +24,8 @@ const withFallbacks = (payload = {}) => ({
 });
 
 const data = ref(withFallbacks());
+const homeLoaded = ref(false);
+const homeLoadFailed = ref(false);
 const shop = useShopStore();
 const homeRoot = ref(null);
 const motionReady = ref(false);
@@ -83,11 +85,13 @@ async function loadHome() {
   try {
     data.value = withFallbacks((await api.get('/home')).data);
     activeSlide.value = 0;
+    homeLoaded.value = true;
+    homeLoadFailed.value = false;
   } catch (error) {
-    console.error('Unable to load homepage API data. Showing storefront fallback content.', error);
-    data.value = withFallbacks();
+    console.error('Unable to load homepage API data.', error);
+    if (!homeLoaded.value) homeLoadFailed.value = true;
   }
-  await loadJustLandedProducts();
+  if (homeLoaded.value) await loadJustLandedProducts();
 }
 
 async function loadJustLandedProducts() {
@@ -178,7 +182,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="homeRoot" class="store-home" :class="{ 'is-motion-ready': motionReady }">
+  <div v-if="homeLoaded" ref="homeRoot" class="store-home" :class="{ 'is-motion-ready': motionReady }">
     <section class="home-hero" data-reveal="hero">
       <img class="home-hero-image" :src="heroImage" alt="LUXURY seasonal clothing collection" loading="eager" fetchpriority="high" decoding="async">
       <div class="home-hero-shade"></div>
@@ -305,5 +309,9 @@ onUnmounted(() => {
       <img v-if="content.closing_overlay_image" class="home-closing-overlay-image" :src="content.closing_overlay_image" alt="" loading="lazy">
     </section>
 
+  </div>
+  <div v-else class="home-initial-loading" role="status" aria-live="polite">
+    <p v-if="homeLoadFailed">Store content could not be loaded. <button type="button" @click="loadHome">Try again</button></p>
+    <p v-else>Loading store…</p>
   </div>
 </template>
