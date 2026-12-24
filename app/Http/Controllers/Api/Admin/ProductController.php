@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -19,7 +20,7 @@ class ProductController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $query = Product::with(['brand', 'category', 'images', 'variants'])->latest();
+        $query = Product::with($this->productRelations())->latest();
 
         if ($search = trim($data['q'] ?? '')) {
             $query->where(function ($query) use ($search) {
@@ -51,12 +52,12 @@ class ProductController extends Controller
         $this->syncNested($product, $request);
         Cache::forget('home_page_data_v2');
 
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']), 201);
+        return response()->json($product->load($this->productRelations(true)), 201);
     }
 
     public function show(Product $product)
     {
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']));
+        return response()->json($product->load($this->productRelations(true)));
     }
 
     public function update(Request $request, Product $product)
@@ -65,7 +66,7 @@ class ProductController extends Controller
         $this->syncNested($product, $request);
         Cache::forget('home_page_data_v2');
 
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']));
+        return response()->json($product->load($this->productRelations(true)));
     }
 
     public function destroy(Product $product)
@@ -140,7 +141,7 @@ class ProductController extends Controller
             }
         }
 
-        if ($request->has('variants')) {
+        if ($request->has('variants') && Schema::hasTable('product_variants')) {
             $variants = collect($request->input('variants', []))
                 ->filter(fn ($variant) => trim($variant['size'] ?? '') !== '')
                 ->values();
@@ -155,5 +156,18 @@ class ProductController extends Controller
                 $product->update(['stock_quantity' => $variants->sum('stock_quantity')]);
             }
         }
+    }
+
+    private function productRelations(bool $includeSpecifications = false): array
+    {
+        $relations = ['brand', 'category', 'images'];
+        if ($includeSpecifications) {
+            $relations[] = 'specifications';
+        }
+        if (Schema::hasTable('product_variants')) {
+            $relations[] = 'variants';
+        }
+
+        return $relations;
     }
 }

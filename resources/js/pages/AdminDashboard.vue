@@ -1140,7 +1140,8 @@ function clearMessages() {
           <div class="panel-head product-list-head">
             <div>
               <h2>All Products</h2>
-              <small>{{ products.total || 0 }} product{{ products.total === 1 ? '' : 's' }}</small>
+              <small v-if="productsLoadError">Product list unavailable</small>
+              <small v-else>{{ products.total || 0 }} product{{ products.total === 1 ? '' : 's' }}</small>
             </div>
             <form class="admin-product-search" @submit.prevent="searchProducts">
               <input v-model="productSearch" type="search" placeholder="Search name, SKU, brand..." aria-label="Search products">

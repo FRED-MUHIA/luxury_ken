@@ -10,6 +10,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class PosController extends Controller
 {
@@ -68,7 +69,11 @@ class PosController extends Controller
 
     public function products(Request $request)
     {
-        $query = Product::active()->with(['brand', 'category', 'images', 'variants']);
+        $relations = ['brand', 'category', 'images'];
+        if (Schema::hasTable('product_variants')) {
+            $relations[] = 'variants';
+        }
+        $query = Product::active()->with($relations);
         $query->when($request->filled('q'), function ($q) use ($request) {
             $term = '%'.$request->q.'%';
             $q->where(fn ($nested) => $nested->where('name', 'like', $term)
@@ -256,11 +261,11 @@ class PosController extends Controller
             foreach ($items as $item) {
                 $product = Product::active()->lockForUpdate()->findOrFail($item['product']->id);
                 $variant = null;
-                if ($item['variant_id']) {
+                if ($item['variant_id'] && Schema::hasTable('product_variants')) {
                     $variant = $product->variants()->lockForUpdate()->findOrFail($item['variant_id']);
                     $available = $variant->stock_quantity;
                 } else {
-                    abort_if($product->variants()->exists(), 422, "Choose a size for {$product->name}.");
+                    abort_if(Schema::hasTable('product_variants') && $product->variants()->exists(), 422, "Choose a size for {$product->name}.");
                     $available = $product->stock_quantity;
                 }
                 $quantity = min($item['quantity'], $available);

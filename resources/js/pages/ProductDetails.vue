@@ -25,8 +25,15 @@ let stopStorefrontSync;
 
 const customerReview = computed(() => product.value?.reviews?.find((review) => review.user_id === shop.user?.id));
 const sizeOptions = computed(() => {
+  if (product.value?.variants?.length) {
+    return product.value.variants.map((variant) => ({
+      value: variant.size,
+      available: Number(variant.stock_quantity) > 0,
+      label: Number(variant.stock_quantity) > 0 ? `${variant.size} · ${variant.stock_quantity} available` : `${variant.size} · sold out`,
+    }));
+  }
   const sizes = product.value?.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'available sizes')?.value || '';
-  return sizes.split(',').map((size) => size.trim()).filter(Boolean);
+  return sizes.split(',').map((size) => size.trim()).filter(Boolean).map((size) => ({ value: size, label: size, available: true }));
 });
 const colorName = computed(() => product.value?.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'color')?.value || '');
 
@@ -132,7 +139,7 @@ onUnmounted(() => stopStorefrontSync?.());
       <div v-if="sizeOptions.length" class="product-choices">
         <div class="choice-heading"><strong>Choose your size</strong></div>
         <div class="size-options">
-          <button v-for="size in sizeOptions" :key="size" type="button" :class="{ selected: selectedSize === size }" @click="selectedSize = size">{{ size }}</button>
+          <button v-for="size in sizeOptions" :key="size.value" type="button" :disabled="!size.available" :class="{ selected: selectedSize === size.value, unavailable: !size.available }" @click="selectedSize = size.value">{{ size.label }}</button>
         </div>
         <p v-if="colorName" class="selected-color">Color <strong>{{ colorName }}</strong></p>
       </div>

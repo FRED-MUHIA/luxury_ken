@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
@@ -61,14 +62,19 @@ class ProductController extends Controller
 
     public function show(string $product)
     {
+        $relations = [
+            'brand',
+            'category',
+            'images',
+            'specifications',
+            'reviews' => fn ($query) => $query->where('approved', true)->latest()->with('user:id,name'),
+        ];
+        if (Schema::hasTable('product_variants')) {
+            $relations[] = 'variants';
+        }
+
         $product = Product::active()
-            ->with([
-                'brand',
-                'category',
-                'images',
-                'specifications',
-                'reviews' => fn ($query) => $query->where('approved', true)->latest()->with('user:id,name'),
-            ])
+            ->with($relations)
             ->where(fn ($query) => $query->where('slug', $product)->orWhere('id', $product))
             ->firstOrFail();
 
