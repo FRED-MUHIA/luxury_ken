@@ -1273,7 +1273,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--luxury-gold); bo
 .product-detail-page .review-stars,
 .product-detail-page .star-picker button.selected { color: #d7bd79; }
 .product-detail-page .stars span { color: #6f6a61; }
-.product-detail-page .size-options button { border-color: #d7d1c6; background: #fff; color: #1c1a16; }
+.product-detail-page .size-options button { border-color: #d7d1c6; background: #fff; color: #1c1a16; font-weight: 700; text-transform: uppercase; }
 .product-detail-page .size-options button.selected { border-color: #c9a44c; background: #c9a44c; color: #11100e; }
 .product-detail-page .size-options button:disabled { cursor: not-allowed; opacity: .5; text-decoration: line-through; }
 .product-quantity { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; color: #1c1a16; font-size: 14px; }
