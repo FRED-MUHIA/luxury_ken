@@ -26,10 +26,12 @@ let stopStorefrontSync;
 const customerReview = computed(() => product.value?.reviews?.find((review) => review.user_id === shop.user?.id));
 const sizeOptions = computed(() => {
   if (product.value?.variants?.length) {
-    return product.value.variants.map((variant) => ({
+    return product.value.variants
+      .filter((variant) => Number(variant.stock_quantity) > 0)
+      .map((variant) => ({
       value: variant.size,
-      available: Number(variant.stock_quantity) > 0,
-      label: Number(variant.stock_quantity) > 0 ? `${variant.size} · ${variant.stock_quantity} available` : `${variant.size} · sold out`,
+      available: true,
+      label: variant.size,
     }));
   }
   const sizes = product.value?.specifications?.find((spec) => spec.attribute?.toLowerCase() === 'available sizes')?.value || '';
