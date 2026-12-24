@@ -50,6 +50,11 @@ class Product extends Model
         return $this->hasMany(ProductSpecification::class)->orderBy('sort_order');
     }
 
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->orderBy('size');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);

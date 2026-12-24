@@ -42,6 +42,7 @@ const posterForm = reactive({
   active: true,
 });
 const posCart = ref([]);
+const selectedPosSizes = reactive({});
 const documentItems = ref([]);
 const invoice = ref(null);
 const invoiceSheet = ref(null);
@@ -61,6 +62,7 @@ const productForm = reactive({
   price: '',
   sale_price: '',
   stock_quantity: 0,
+  variants: [],
   product_type: '',
   featured: false,
   status: 'active',
@@ -68,6 +70,9 @@ const productForm = reactive({
   specifications: [{ attribute: '', value: '' }],
 });
 const uploadingProductImage = computed(() => productForm.images.some((image) => image.uploading));
+const productStockTotal = computed(() => productForm.variants.length
+  ? productForm.variants.reduce((sum, variant) => sum + Number(variant.stock_quantity || 0), 0)
+  : Number(productForm.stock_quantity || 0));
 
 const categoryForm = reactive({
   parent_id: '',
@@ -316,6 +321,7 @@ function resetProduct() {
     price: '',
     sale_price: '',
     stock_quantity: 0,
+    variants: [],
     product_type: '',
     featured: false,
     status: 'active',
@@ -339,6 +345,7 @@ async function editProduct(product) {
     price: data.price,
     sale_price: data.sale_price || '',
     stock_quantity: data.stock_quantity,
+    variants: data.variants?.map((variant) => ({ size: variant.size, stock_quantity: variant.stock_quantity })) || [],
     product_type: data.product_type || '',
     featured: data.featured,
     status: data.status,
@@ -356,8 +363,10 @@ async function saveProduct() {
   const targetPage = isEditing ? products.value.current_page || 1 : 1;
   const payload = {
     ...productForm,
+    stock_quantity: productStockTotal.value,
     images: productForm.images.filter((img) => img.image_path),
     specifications: productForm.specifications.filter((spec) => spec.attribute && spec.value),
+    variants: productForm.variants.filter((variant) => variant.size.trim()),
   };
 
   savingProduct.value = true;
@@ -455,6 +464,14 @@ async function uploadProductImage(event, image) {
 
 function addProductSpec() {
   productForm.specifications.push({ attribute: '', value: '' });
+}
+
+function addProductSize() {
+  productForm.variants.push({ size: '', stock_quantity: 0 });
+}
+
+function removeProductSize(index) {
+  productForm.variants.splice(index, 1);
 }
 
 function resetCategory() {
@@ -773,16 +790,21 @@ async function deleteClient(client) {
   }
 }
 
-function addToPos(product) {
+function addToPos(product, variant = null) {
   clearMessages();
-  if (product.stock_quantity < 1) {
+  if (product.variants?.length && !variant) {
+    error.value = `Select a size for ${product.name}.`;
+    return;
+  }
+  const stock = variant ? Number(variant.stock_quantity) : Number(product.stock_quantity);
+  if (stock < 1) {
     error.value = `${product.name} is out of stock.`;
     return;
   }
-  const existing = posCart.value.find((item) => item.product_id === product.id);
+  const existing = posCart.value.find((item) => item.product_id === product.id && item.variant_id === (variant?.id || null));
   if (existing) {
     if (existing.quantity >= existing.stock) {
-      error.value = `Only ${existing.stock} unit${existing.stock === 1 ? '' : 's'} of ${existing.name} are available.`;
+      error.value = `Only ${existing.stock} unit${existing.stock === 1 ? '' : 's'} of ${existing.name}${existing.size ? ` size ${existing.size}` : ''} are available.`;
       return;
     }
     existing.quantity += 1;
@@ -790,11 +812,13 @@ function addToPos(product) {
   }
   posCart.value.push({
     product_id: product.id,
+    variant_id: variant?.id || null,
     name: product.name,
+    size: variant?.size || '',
     sku: product.sku,
     quantity: 1,
     price: Number(product.effective_price),
-    stock: product.stock_quantity,
+    stock,
   });
 }
 
@@ -812,7 +836,8 @@ function quickAddPosProduct() {
   const product = posProducts.value.find((item) => item.sku.toLowerCase() === term)
     || (posProducts.value.length === 1 ? posProducts.value[0] : null);
   if (!product) return;
-  addToPos(product);
+  const availableSizes = (product.variants || []).filter((variant) => variant.stock_quantity > 0);
+  addToPos(product, product.variants?.length ? (availableSizes.length === 1 ? availableSizes[0] : null) : null);
   posSearch.value = '';
   loadPosProducts();
 }
@@ -876,7 +901,7 @@ async function checkoutPos() {
     client_id: hasSavedClient ? selectedClientId.value : undefined,
     client: hasSavedClient ? undefined : { name: isOnlineSale ? 'Online Customer' : 'Walk-in Client', email: '', phone: '' },
     sale_channel: isOnlineSale ? 'online' : 'in_store',
-    items: posCart.value.map((item) => ({ product_id: item.product_id, quantity: item.quantity, price: item.price })),
+    items: posCart.value.map((item) => ({ product_id: item.product_id, variant_id: item.variant_id || undefined, quantity: item.quantity, price: item.price })),
     coupon_code: posForm.coupon_code || undefined,
     discount_total: Number(posForm.discount_total || 0),
     payment_method: posForm.payment_method,
@@ -1061,10 +1086,17 @@ function clearMessages() {
             <label>Brand<select v-model="productForm.brand_id" required><option value="">Select</option><option v-for="brand in brands" :key="brand.id" :value="brand.id">{{ brand.name }}</option></select></label>
             <label>Price<input v-model="productForm.price" type="number" min="0" required></label>
             <label>Sale Price<input v-model="productForm.sale_price" type="number" min="0"></label>
-            <label>Stock<input v-model="productForm.stock_quantity" type="number" min="0" required></label>
+            <label>Stock<input :value="productForm.variants.length ? productStockTotal : productForm.stock_quantity" type="number" min="0" :disabled="productForm.variants.length > 0" @input="productForm.stock_quantity = Number($event.target.value)"></label>
             <label>Type<input v-model="productForm.product_type" placeholder="jacket, sweater, leggings..."></label>
             <label>Status<select v-model="productForm.status"><option value="active">Active</option><option value="draft">Draft</option><option value="inactive">Inactive</option></select></label>
             <label class="check-line"><input v-model="productForm.featured" type="checkbox"> Featured</label>
+          </div>
+          <div class="repeat-head"><h3>Sizes and Stock</h3><button type="button" class="btn-light" @click="addProductSize">Add Size</button></div>
+          <p class="admin-help">Enter each size once and set how many pieces are available. Total stock is calculated from these sizes.</p>
+          <div v-for="(variant, index) in productForm.variants" :key="index" class="repeat-row two">
+            <input v-model="variant.size" placeholder="Size e.g. S, M, 32, One Size" required>
+            <input v-model.number="variant.stock_quantity" type="number" min="0" placeholder="Pieces available" required>
+            <button type="button" class="btn-light" @click="removeProductSize(index)">Remove</button>
           </div>
           <label>Short Description<textarea v-model="productForm.short_description" rows="2"></textarea></label>
 
@@ -1507,12 +1539,20 @@ function clearMessages() {
             <input v-model="posSearch" type="search" placeholder="Search or scan SKU, then press Enter" @input="loadPosProducts" @keydown.enter.prevent="quickAddPosProduct">
           </div>
           <div class="pos-products">
-            <button v-for="product in posProducts" :key="product.id" class="pos-product" :class="{ 'out-of-stock': product.stock_quantity < 1 }" type="button" :disabled="product.stock_quantity < 1" @click="addToPos(product)">
+            <div v-for="product in posProducts" :key="product.id" class="pos-product" :class="{ 'out-of-stock': product.stock_quantity < 1 }">
               <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
               <span>{{ product.name }}</span>
               <small>{{ product.sku }} · {{ shop.money(product.effective_price) }}</small>
               <small :class="product.stock_quantity > 0 ? 'pos-stock' : 'pos-stock-empty'">{{ product.stock_quantity > 0 ? `${product.stock_quantity} in stock` : 'Out of stock' }}</small>
-            </button>
+              <template v-if="product.variants?.length">
+                <select v-model="selectedPosSizes[product.id]" :aria-label="`Choose size for ${product.name}`">
+                  <option value="">Choose size</option>
+                  <option v-for="variant in product.variants" :key="variant.id" :value="variant.id" :disabled="variant.stock_quantity < 1">{{ variant.size }} · {{ variant.stock_quantity }} available</option>
+                </select>
+                <button class="btn-light" type="button" :disabled="!selectedPosSizes[product.id]" @click="addToPos(product, product.variants.find((variant) => variant.id === Number(selectedPosSizes[product.id])))">Add Size</button>
+              </template>
+              <button v-else class="btn-light" type="button" :disabled="product.stock_quantity < 1" @click="addToPos(product)">Add</button>
+            </div>
           </div>
           <p v-if="!posProducts.length" class="empty-state">No products match this search.</p>
         </div>
@@ -1523,8 +1563,8 @@ function clearMessages() {
           <p v-if="selectedClientId === 'online'" class="pos-client-summary"><i class="fa-solid fa-globe"></i> This sale will be recorded as an online order.</p>
           <p v-if="selectedPosClient" class="pos-client-summary">{{ selectedPosClient.phone || 'No phone' }} · {{ selectedPosClient.email || 'No email' }}</p>
           <p v-if="!posCart.length" class="empty-state pos-empty-cart">Select a product to begin a sale.</p>
-          <article v-for="(item, index) in posCart" :key="item.product_id" class="pos-line">
-            <div><strong>{{ item.name }}</strong><small>{{ item.sku }}</small></div>
+          <article v-for="(item, index) in posCart" :key="`${item.product_id}-${item.variant_id || 0}`" class="pos-line">
+            <div><strong>{{ item.name }}<template v-if="item.size"> — {{ item.size }}</template></strong><small>{{ item.sku }}</small></div>
             <div class="pos-quantity"><button type="button" @click="changePosQuantity(item, -1)">−</button><input v-model.number="item.quantity" type="number" min="1" :max="item.stock" @change="validatePosQuantity(item)"><button type="button" @click="changePosQuantity(item, 1)">+</button></div>
             <input v-model.number="item.price" type="number" min="0" aria-label="Unit price">
             <strong class="pos-line-total">{{ shop.money(item.quantity * item.price) }}</strong>
@@ -1730,9 +1770,9 @@ function clearMessages() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="item in invoice.items" :key="item.sku || item.id">
+                  <tr v-for="item in invoice.items" :key="`${item.sku || item.id}-${item.size || ''}`">
                     <td>
-                      <strong>{{ item.name || item.product_name }}</strong>
+                      <strong>{{ item.name || item.product_name }}<template v-if="item.size"> — {{ item.size }}</template></strong>
                       <small>{{ item.sku }}</small>
                     </td>
                     <td>{{ item.quantity }}</td>

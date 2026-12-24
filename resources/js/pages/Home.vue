@@ -31,11 +31,19 @@ const homeRoot = ref(null);
 const motionReady = ref(false);
 const activeSlide = ref(0);
 const saleProductIndex = ref(0);
-const activeJustLandedTab = ref('For You');
+const activeJustLandedTab = ref('New In');
 const justLandedProducts = ref([]);
 const justLandedLoading = ref(false);
 const saleNow = ref(Date.now());
-const justLandedTabs = ['For You', 'New In', 'Sale', 'Dresses', 'Jeans', 'Sets'];
+const justLandedTabs = computed(() => {
+  const fixedTabs = ['For You', 'New In', 'Sale'];
+  const categoryNames = shop.categories
+    .map((category) => category.name?.trim())
+    .filter(Boolean)
+    .filter((name) => !fixedTabs.some((tab) => tab.toLowerCase() === name.toLowerCase()));
+
+  return [...fixedTabs, ...new Map(categoryNames.map((name) => [name.toLowerCase(), name])).values()];
+});
 const content = computed(() => data.value.content?.home || {});
 const currentBanner = computed(() => data.value.banners[activeSlide.value] || null);
 const heroImage = computed(() => currentBanner.value?.image || content.value.hero_image || '/images/banners/luxury-apparel-hero-winter.jpg');
@@ -123,11 +131,8 @@ async function loadJustLandedProducts() {
     if (tab === 'Sale') {
       params.sale_only = 1;
     } else {
-      const categories = (await api.get('/categories')).data;
-      const categoryTerms = { Dresses: ['dress'], Jeans: ['jean'], Sets: ['set'] }[tab] || [tab.toLowerCase()];
-      const category = categories.find((item) => [item.name, item.slug].filter(Boolean).some((value) => categoryTerms.some((term) => value.toLowerCase().includes(term))));
+      const category = shop.categories.find((item) => item.name?.trim().toLowerCase() === tab.toLowerCase());
       if (category) params.category = category.slug;
-      else params.type = { Dresses: 'dress', Jeans: 'jeans', Sets: 'set' }[tab] || tab.toLowerCase();
     }
 
     const response = await api.get('/products', { params });

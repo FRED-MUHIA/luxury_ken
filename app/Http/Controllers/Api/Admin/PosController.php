@@ -68,7 +68,7 @@ class PosController extends Controller
 
     public function products(Request $request)
     {
-        $query = Product::active()->with(['brand', 'category', 'images']);
+        $query = Product::active()->with(['brand', 'category', 'images', 'variants']);
         $query->when($request->filled('q'), function ($q) use ($request) {
             $term = '%'.$request->q.'%';
             $q->where(fn ($nested) => $nested->where('name', 'like', $term)
@@ -191,7 +191,8 @@ class PosController extends Controller
             'client.county' => ['nullable', 'string', 'max:120'],
             'sale_channel' => ['nullable', 'in:in_store,online'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'distinct', 'exists:products,id'],
+            'items.*.product_id' => ['required', 'exists:products,id'],
+            'items.*.variant_id' => ['nullable', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.price' => ['nullable', 'numeric', 'min:0'],
             'coupon_code' => ['nullable', 'string'],
@@ -208,6 +209,7 @@ class PosController extends Controller
 
             return [
                 'product' => $product,
+                'variant_id' => $item['variant_id'] ?? null,
                 'quantity' => $item['quantity'],
                 'price' => isset($item['price']) ? (float) $item['price'] : $product->effective_price,
             ];
@@ -253,17 +255,31 @@ class PosController extends Controller
 
             foreach ($items as $item) {
                 $product = Product::active()->lockForUpdate()->findOrFail($item['product']->id);
-                $quantity = min($item['quantity'], $product->stock_quantity);
-                abort_if($quantity < $item['quantity'], 422, "{$product->name} has insufficient stock.");
+                $variant = null;
+                if ($item['variant_id']) {
+                    $variant = $product->variants()->lockForUpdate()->findOrFail($item['variant_id']);
+                    $available = $variant->stock_quantity;
+                } else {
+                    abort_if($product->variants()->exists(), 422, "Choose a size for {$product->name}.");
+                    $available = $product->stock_quantity;
+                }
+                $quantity = min($item['quantity'], $available);
+                abort_if($quantity < $item['quantity'], 422, "{$product->name}".($variant ? " size {$variant->size}" : '').' has insufficient stock.');
                 $order->items()->create([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
                     'sku' => $product->sku,
+                    'size' => $variant?->size,
                     'quantity' => $quantity,
                     'price' => $item['price'],
                     'total' => $quantity * $item['price'],
                 ]);
-                $product->decrement('stock_quantity', $quantity);
+                if ($variant) {
+                    $variant->decrement('stock_quantity', $quantity);
+                    $product->decrement('stock_quantity', $quantity);
+                } else {
+                    $product->decrement('stock_quantity', $quantity);
+                }
                 $product->increment('sold_count', $quantity);
             }
 
@@ -347,6 +363,7 @@ class PosController extends Controller
             'items' => $order->items->map(fn ($item) => [
                 'name' => $item->product_name,
                 'sku' => $item->sku,
+                'size' => $item->size,
                 'quantity' => $item->quantity,
                 'price' => (float) $item->price,
                 'total' => (float) $item->total,
@@ -385,7 +402,8 @@ class PosController extends Controller
         ];
 
         foreach ($order->items as $item) {
-            $lines[] = "{$item->quantity} x {$item->product_name} ({$item->sku}) - KES ".number_format((float) $item->total, 2);
+            $size = $item->size ? " · size {$item->size}" : '';
+            $lines[] = "{$item->quantity} x {$item->product_name}{$size} ({$item->sku}) - KES ".number_format((float) $item->total, 2);
         }
 
         $lines[] = '';

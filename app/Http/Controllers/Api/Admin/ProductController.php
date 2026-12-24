@@ -19,7 +19,7 @@ class ProductController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
-        $query = Product::with(['brand', 'category', 'images'])->latest();
+        $query = Product::with(['brand', 'category', 'images', 'variants'])->latest();
 
         if ($search = trim($data['q'] ?? '')) {
             $query->where(function ($query) use ($search) {
@@ -51,12 +51,12 @@ class ProductController extends Controller
         $this->syncNested($product, $request);
         Cache::forget('home_page_data_v2');
 
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications']), 201);
+        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']), 201);
     }
 
     public function show(Product $product)
     {
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications']));
+        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']));
     }
 
     public function update(Request $request, Product $product)
@@ -65,7 +65,7 @@ class ProductController extends Controller
         $this->syncNested($product, $request);
         Cache::forget('home_page_data_v2');
 
-        return response()->json($product->load(['brand', 'category', 'images', 'specifications']));
+        return response()->json($product->load(['brand', 'category', 'images', 'specifications', 'variants']));
     }
 
     public function destroy(Product $product)
@@ -100,6 +100,9 @@ class ProductController extends Controller
             'specifications' => ['nullable', 'array'],
             'specifications.*.attribute' => ['required_with:specifications', 'string', 'max:255'],
             'specifications.*.value' => ['required_with:specifications', 'string'],
+            'variants' => ['nullable', 'array'],
+            'variants.*.size' => ['required_with:variants', 'string', 'max:40', 'distinct'],
+            'variants.*.stock_quantity' => ['required_with:variants', 'integer', 'min:0'],
         ]);
 
         $data['slug'] = $data['slug'] ?? Str::slug($data['name']);
@@ -134,6 +137,22 @@ class ProductController extends Controller
                     'value' => $spec['value'],
                     'sort_order' => $index,
                 ]);
+            }
+        }
+
+        if ($request->has('variants')) {
+            $variants = collect($request->input('variants', []))
+                ->filter(fn ($variant) => trim($variant['size'] ?? '') !== '')
+                ->values();
+            $product->variants()->whereNotIn('size', $variants->pluck('size'))->delete();
+            foreach ($variants as $variant) {
+                $product->variants()->updateOrCreate(
+                    ['size' => trim($variant['size'])],
+                    ['stock_quantity' => (int) $variant['stock_quantity']]
+                );
+            }
+            if ($variants->isNotEmpty()) {
+                $product->update(['stock_quantity' => $variants->sum('stock_quantity')]);
             }
         }
     }

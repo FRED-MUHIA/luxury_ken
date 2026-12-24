@@ -1,13 +1,13 @@
 {
-  "_ProductCard-7x572eGv.js": {
-    "file": "assets/ProductCard-7x572eGv.js",
+  "_ProductCard-sx0ooIxC.js": {
+    "file": "assets/ProductCard-sx0ooIxC.js",
     "name": "ProductCard",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_jspdf.es.min-khzDVuom.js": {
-    "file": "assets/jspdf.es.min-khzDVuom.js",
+  "_jspdf.es.min-EJOvqmW-.js": {
+    "file": "assets/jspdf.es.min-EJOvqmW-.js",
     "name": "jspdf.es.min",
     "isDynamicEntry": true,
     "imports": [
@@ -36,12 +36,12 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-B9X9nbNO.js",
+    "file": "assets/index.es-KTfqZJuI.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
-      "_jspdf.es.min-khzDVuom.js",
+      "_jspdf.es.min-EJOvqmW-.js",
       "resources/js/app.js"
     ]
   },
@@ -73,7 +73,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-Drhvl6ix.js",
+    "file": "assets/app-VeTjUB08.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -98,7 +98,7 @@
     ]
   },
   "resources/js/pages/Account.vue": {
-    "file": "assets/Account-BSRSSdij.js",
+    "file": "assets/Account-DSZIFYXZ.js",
     "name": "Account",
     "src": "resources/js/pages/Account.vue",
     "isDynamicEntry": true,
@@ -107,7 +107,7 @@
     ]
   },
   "resources/js/pages/AdminDashboard.vue": {
-    "file": "assets/AdminDashboard-CDWxioJq.js",
+    "file": "assets/AdminDashboard-B_0AjNnF.js",
     "name": "AdminDashboard",
     "src": "resources/js/pages/AdminDashboard.vue",
     "isDynamicEntry": true,
@@ -116,11 +116,11 @@
     ],
     "dynamicImports": [
       "node_modules/html2canvas-pro/dist/html2canvas-pro.esm.js",
-      "_jspdf.es.min-khzDVuom.js"
+      "_jspdf.es.min-EJOvqmW-.js"
     ]
   },
   "resources/js/pages/Cart.vue": {
-    "file": "assets/Cart-BceqHjSv.js",
+    "file": "assets/Cart-gVbwOYPo.js",
     "name": "Cart",
     "src": "resources/js/pages/Cart.vue",
     "isDynamicEntry": true,
@@ -129,17 +129,17 @@
     ]
   },
   "resources/js/pages/Catalog.vue": {
-    "file": "assets/Catalog-vt2RLRBQ.js",
+    "file": "assets/Catalog-BiRJnKN_.js",
     "name": "Catalog",
     "src": "resources/js/pages/Catalog.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_ProductCard-7x572eGv.js"
+      "_ProductCard-sx0ooIxC.js"
     ]
   },
   "resources/js/pages/Categories.vue": {
-    "file": "assets/Categories-dzFP1FPq.js",
+    "file": "assets/Categories-BgFVMC4A.js",
     "name": "Categories",
     "src": "resources/js/pages/Categories.vue",
     "isDynamicEntry": true,
@@ -148,7 +148,7 @@
     ]
   },
   "resources/js/pages/Checkout.vue": {
-    "file": "assets/Checkout-DyWTX-sZ.js",
+    "file": "assets/Checkout-BH2CvSLS.js",
     "name": "Checkout",
     "src": "resources/js/pages/Checkout.vue",
     "isDynamicEntry": true,
@@ -157,23 +157,23 @@
     ]
   },
   "resources/js/pages/Home.vue": {
-    "file": "assets/Home-BSG4d5Q1.js",
+    "file": "assets/Home-D9UsaUuq.js",
     "name": "Home",
     "src": "resources/js/pages/Home.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_ProductCard-7x572eGv.js"
+      "_ProductCard-sx0ooIxC.js"
     ]
   },
   "resources/js/pages/ProductDetails.vue": {
-    "file": "assets/ProductDetails-LnN996e5.js",
+    "file": "assets/ProductDetails-DfhHge3X.js",
     "name": "ProductDetails",
     "src": "resources/js/pages/ProductDetails.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_ProductCard-7x572eGv.js"
+      "_ProductCard-sx0ooIxC.js"
     ]
   }
 }
