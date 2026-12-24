@@ -10,14 +10,14 @@ const route = useRoute();
 const shop = useShopStore();
 const products = ref({ data: [] });
 const showFilters = ref(false);
-const filters = ref({ brand: '', min_price: '', max_price: '', availability: '', rating: '', type: '', color: route.query.color || '', sort: 'newest' });
+const filters = ref({ category: route.params.slug || '', brand: '', min_price: '', max_price: '', availability: '', rating: '', type: '', color: route.query.color || '', sort: 'newest' });
 const categoryTitle = computed(() => route.params.slug
   ? route.params.slug.replaceAll('-', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
   : 'Shop All Styles');
 let stopStorefrontSync;
 
 async function load(page = 1) {
-  const params = { ...filters.value, page, q: route.query.q, category: route.params.slug };
+  const params = { ...filters.value, page, q: route.query.q };
   products.value = (await api.get('/products', { params })).data;
 }
 
@@ -28,6 +28,7 @@ onMounted(async () => {
 });
 onUnmounted(() => stopStorefrontSync?.());
 watch(() => [route.params.slug, route.query.q, route.query.color], () => {
+  filters.value.category = route.params.slug || '';
   filters.value.color = route.query.color || '';
   load();
 });
@@ -50,6 +51,7 @@ watch(() => [route.params.slug, route.query.q, route.query.color], () => {
     </div>
     <aside v-if="showFilters" class="filters shop-filter-panel">
       <h2>Filters</h2>
+      <label>Category<select v-model="filters.category" @change="load()"><option value="">All Categories</option><option v-for="category in shop.categories" :key="category.id" :value="category.slug">{{ category.name }}</option></select></label>
       <label>Collection<select v-model="filters.brand" @change="load()"><option value="">All</option><option v-for="brand in shop.brands" :value="brand.slug">{{ brand.name }}</option></select></label>
       <label>Style<input v-model="filters.type" placeholder="jacket, sweater, leggings..." @change="load()"></label>
       <label>Color<input v-model="filters.color" placeholder="green, black, oatmeal..." @change="load()"></label>

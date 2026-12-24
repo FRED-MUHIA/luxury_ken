@@ -158,6 +158,9 @@ onMounted(async () => {
   stopStorefrontSync = onStorefrontUpdate(loadHome);
   rotationTimer = setInterval(() => {
     if (data.value.banners.length > 1) setSlide(activeSlide.value + 1);
+    if (saleProducts.value.length > 2) {
+      saleProductIndex.value = (saleProductIndex.value + 1) % saleProducts.value.length;
+    }
   }, 7000);
   await nextTick();
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

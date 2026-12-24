@@ -8,6 +8,8 @@ const shop = useShopStore();
 const tab = ref('overview');
 const dashboard = ref(null);
 const products = ref({ data: [] });
+const productsLoading = ref(false);
+const productsLoadError = ref('');
 const catalogueCategories = ref({ data: [] });
 const catalogueBrands = ref({ data: [] });
 const banners = ref({ data: [] });
@@ -237,9 +239,17 @@ async function loadDashboard() {
 }
 
 async function loadProducts(page = 1) {
-  products.value = (await api.get('/admin/products', {
-    params: { all: 1, q: productSearch.value.trim() || undefined },
-  })).data;
+  productsLoading.value = true;
+  productsLoadError.value = '';
+  try {
+    products.value = (await api.get('/admin/products', {
+      params: { all: 1, q: productSearch.value.trim() || undefined },
+    })).data;
+  } catch (err) {
+    productsLoadError.value = err.response?.data?.message || 'Products could not be loaded. Refresh the page and try again.';
+  } finally {
+    productsLoading.value = false;
+  }
 }
 
 async function searchProducts() {
@@ -1139,7 +1149,9 @@ function clearMessages() {
             </form>
           </div>
           <div class="admin-product-list">
-            <p v-if="!products.data?.length" class="empty-state">No products found.</p>
+            <p v-if="productsLoading" class="empty-state">Loading products…</p>
+            <p v-else-if="productsLoadError" class="admin-error">{{ productsLoadError }}</p>
+            <p v-else-if="!products.data?.length" class="empty-state">No products found.</p>
             <article v-for="product in products.data" :key="product.id" class="admin-list-row">
               <img :src="product.primary_image || product.images?.[0]?.image_path" :alt="product.name">
               <div><strong>{{ product.name }}</strong><small>{{ product.sku }} · {{ product.brand?.name }} · {{ product.status }} · {{ shop.money(product.effective_price) }}</small></div>
