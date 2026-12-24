@@ -15,6 +15,21 @@ export const useShopStore = defineStore('shop', {
   getters: {
     cartCount: (state) => state.cart.items.reduce((total, item) => total + item.quantity, 0),
     isAdmin: (state) => state.user?.role === 'admin',
+    sellerWhatsAppNumber: (state) => {
+      const configured = state.siteContent?.footer?.whatsapp_url;
+      if (!configured) return SELLER_WHATSAPP_NUMBER;
+
+      let phone = configured;
+      try {
+        const url = new URL(configured);
+        phone = url.searchParams.get('phone') || url.pathname.split('/').filter(Boolean).at(-1) || '';
+      } catch {
+        // The setting may contain a phone number instead of a full URL.
+      }
+
+      const normalized = String(phone).replace(/\D/g, '');
+      return normalized || SELLER_WHATSAPP_NUMBER;
+    },
   },
   actions: {
     money(value) {
@@ -28,7 +43,7 @@ export const useShopStore = defineStore('shop', {
       return `${this.money(value)} / ${this.moneyUsd(value)}`;
     },
     whatsappUrl(message) {
-      return `https://wa.me/${SELLER_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      return `https://wa.me/${this.sellerWhatsAppNumber}?text=${encodeURIComponent(message)}`;
     },
     productWhatsAppUrl(product, quantity = 1, options = {}) {
       const lines = [
